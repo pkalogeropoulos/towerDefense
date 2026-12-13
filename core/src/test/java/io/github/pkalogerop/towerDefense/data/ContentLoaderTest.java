@@ -1,0 +1,166 @@
+package io.github.pkalogerop.towerDefense.data;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.world.EnemyType;
+import io.github.pkalogerop.towerDefense.world.TowerType;
+import io.github.pkalogerop.towerDefense.world.Wave;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+/**
+ * The loader turns JSON text into records, converts tiles to world units, and rejects bad data with a
+ * message that points at the exact spot. Text blocks ({@code """ ... """}, Java 15+) keep the JSON readable.
+ */
+class ContentLoaderTest {
+
+    private static final float TILE = TowerDefenseGame.TILE_SIZE;
+
+    private static final String TOWERS = """
+            { "towers": [ {
+                "id": "gun", "name": "Gun", "projectileSpeed": 8, "turnSpeed": 540,
+                "sprites": { "base": "b.png", "head": "h.png", "projectile": "p.png" },
+                "levels": [
+                  { "cost": 50, "range": 2.5, "fireRate": 3, "damage": 2 },
+                  { "cost": 40, "range": 3,   "fireRate": 4, "damage": 3 }
+                ]
+            } ] }
+            """;
+
+    private static final String ENEMIES = """
+            { "enemies": [
+                { "id": "soldier", "maxHp": 10, "speed": 1.5, "livesCost": 1, "reward": 5, "sprites": ["s.png"] },
+                { "id": "tank", "maxHp": 40, "speed": 0.8, "livesCost": 3, "reward": 25, "sprites": ["t1.png", "t2.png"] }
+            ] }
+            """;
+
+    private static final String LEVEL = """
+            { "map": "maps/m.tmx", "startingGold": 150, "startingLives": 20, "waveClearBonus": 30,
+              "waves": [
+                { "groups": [ { "enemy": "soldier", "count": 6, "interval": 0.8 } ] },
+                { "groups": [ { "enemy": "soldier", "count": 2, "interval": 1 },
+                              { "enemy": "tank", "count": 1, "interval": 0, "delay": 2 } ] }
+              ] }
+            """;
+
+    private static GameContent content() {
+        return ContentLoader.parseContent(TOWERS, "towers.json", ENEMIES, "enemies.json");
+    }
+
+    // ------------------------------------------------------------------------------- valid data
+
+    @Test
+    void loadsTowersAndConvertsTilesToWorldUnits() {
+        TowerType gun = content().towers().get(0);
+        assertEquals("gun", gun.id());
+        assertEquals("Gun", gun.name());
+        assertEquals(8 * TILE, gun.projectileSpeed(), 0.001f);
+        assertEquals(540f, gun.turnSpeed(), 0.001f, "degrees per second: no conversion");
+        assertEquals("h.png", gun.headSprite());
+        assertEquals(2, gun.levels().size());
+        assertEquals(new TowerType.Level(50, 2.5f * TILE, 3f, 2f), gun.levels().get(0));
+        assertEquals(40, gun.levels().get(1).cost());
+    }
+
+    @Test
+    void loadsEnemiesInFileOrder() {
+        List<EnemyType> enemies = content().enemies();
+        assertEquals(List.of("soldier", "tank"), enemies.stream().map(EnemyType::id).toList());
+        EnemyType tank = enemies.get(1);
+        assertEquals(40, tank.maxHp());
+        assertEquals(0.8f * TILE, tank.speed(), 0.001f);
+        assertEquals(3, tank.livesCost());
+        assertEquals(25, tank.reward());
+        assertEquals(List.of("t1.png", "t2.png"), tank.sprites());
+    }
+
+    @Test
+    void loadsALevelAndResolvesEnemyIds() {
+        GameContent content = content();
+        LevelData level = ContentLoader.parseLevel(LEVEL, "level.json", content);
+        assertEquals("maps/m.tmx", level.mapFile());
+        assertEquals(150, level.startingGold());
+        assertEquals(20, level.startingLives());
+        assertEquals(30, level.waveClearBonus());
+        assertEquals(2, level.waves().size());
+
+        Wave.SpawnGroup first = level.waves().get(0).groups().get(0);
+        assertEquals(content.enemy("soldier").orElseThrow(), first.type());
+        assertEquals(6, first.count());
+        assertEquals(0f, first.delayBefore(), 0.001f, "'delay' is optional, default 0");
+
+        Wave.SpawnGroup tanks = level.waves().get(1).groups().get(1);
+        assertEquals("tank", tanks.type().id());
+        assertEquals(2f, tanks.delayBefore(), 0.001f);
+    }
+
+    // ------------------------------------------------------------------------------- bad data
+
+    private static String towersError(String towersJson) {
+        return assertThrows(DataException.class,
+                () -> ContentLoader.parseContent(towersJson, "towers.json", ENEMIES, "enemies.json")).getMessage();
+    }
+
+    private static String levelError(String levelJson) {
+        return assertThrows(DataException.class,
+                () -> ContentLoader.parseLevel(levelJson, "level.json", content())).getMessage();
+    }
+
+    @Test
+    void negativeDamageNamesTowerAndLevel() {
+        String json = TOWERS.replace("\"damage\": 3", "\"damage\": -3");
+        assertEquals("towers.json: tower 'gun', level 2: 'damage' must be >= 0 (was -3)", towersError(json));
+    }
+
+    @Test
+    void missingFieldIsReported() {
+        String json = TOWERS.replace("\"turnSpeed\": 540,", "");
+        assertEquals("towers.json: tower 'gun': missing 'turnSpeed'", towersError(json));
+    }
+
+    @Test
+    void textWhereANumberBelongsIsReported() {
+        String json = TOWERS.replace("\"range\": 2.5", "\"range\": \"far\"");
+        assertEquals("towers.json: tower 'gun', level 1: 'range' must be a number (was \"far\")", towersError(json));
+    }
+
+    @Test
+    void fractionWhereAWholeNumberBelongsIsReported() {
+        String json = TOWERS.replace("\"cost\": 50", "\"cost\": 50.5");
+        assertEquals("towers.json: tower 'gun', level 1: 'cost' must be a whole number (was 50.5)", towersError(json));
+    }
+
+    @Test
+    void emptyLevelsListIsReported() {
+        String json = TOWERS.replaceAll("(?s)\"levels\": \\[.*?\\]\\s*\\}", "\"levels\": [] }");
+        assertEquals("towers.json: tower 'gun': 'levels' must contain at least one level", towersError(json));
+    }
+
+    @Test
+    void duplicateIdsAreReported() {
+        String twoEnemies = ENEMIES.replace("\"id\": \"tank\"", "\"id\": \"soldier\"");
+        String message = assertThrows(DataException.class,
+                () -> ContentLoader.parseContent(TOWERS, "towers.json", twoEnemies, "enemies.json")).getMessage();
+        assertEquals("enemies.json: enemy 'soldier': duplicate id 'soldier'", message);
+    }
+
+    @Test
+    void unknownEnemyInAWaveListsTheKnownOnes() {
+        String json = LEVEL.replace("\"enemy\": \"tank\"", "\"enemy\": \"tnak\"");
+        assertEquals("level.json: wave 2, group 2: unknown enemy 'tnak' (known: soldier, tank)", levelError(json));
+    }
+
+    @Test
+    void zeroCountIsReported() {
+        String json = LEVEL.replace("\"count\": 6", "\"count\": 0");
+        assertEquals("level.json: wave 1, group 1: 'count' must be >= 1 (was 0)", levelError(json));
+    }
+
+    @Test
+    void brokenJsonIsReportedWithTheFileName() {
+        String message = levelError("{ \"map\": ");
+        assertEquals(true, message.startsWith("level.json: invalid JSON"), message);
+    }
+}

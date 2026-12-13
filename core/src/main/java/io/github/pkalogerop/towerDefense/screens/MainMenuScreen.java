@@ -44,7 +44,7 @@ public class MainMenuScreen extends BaseScreen {
     }
 
     private void startGame() {
-        game.changeScreen(new GameScreen(game));
+        game.changeScreen(new GameScreen(game, TowerDefenseGame.FIRST_LEVEL));
     }
 
     /** Keyboard shortcuts. Only reached for keys the UI didn't consume (see BaseScreen.show()). */

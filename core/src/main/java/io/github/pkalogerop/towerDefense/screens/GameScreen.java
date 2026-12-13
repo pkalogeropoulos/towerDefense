@@ -20,6 +20,9 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.data.ContentLoader;
+import io.github.pkalogerop.towerDefense.data.GameContent;
+import io.github.pkalogerop.towerDefense.data.LevelData;
 import io.github.pkalogerop.towerDefense.ui.GameOverPanel;
 import io.github.pkalogerop.towerDefense.ui.Hud;
 import io.github.pkalogerop.towerDefense.ui.TowerPanel;
@@ -31,7 +34,6 @@ import io.github.pkalogerop.towerDefense.world.Level;
 import io.github.pkalogerop.towerDefense.world.Projectile;
 import io.github.pkalogerop.towerDefense.world.Tower;
 import io.github.pkalogerop.towerDefense.world.TowerType;
-import io.github.pkalogerop.towerDefense.world.Waves;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -50,11 +52,12 @@ import java.util.Map;
  * The two are mutually exclusive. Right click (or Esc) clears both.
  *
  * <p>Input path: click → Stage (buttons/panels) → if not handled → {@link #screenInput()} (map + keys).
+ *
+ * <p>All numbers (towers, enemies, waves, gold, lives) come from the JSON files in assets/data.
+ * F5 reloads them and restarts the level: edit, F5, play.
  */
 public class GameScreen extends BaseScreen {
 
-    private static final int STARTING_LIVES = 20;
-    private static final int STARTING_GOLD = 150;
     private static final float HP_BAR_WIDTH = 32f;
     private static final float HP_BAR_HEIGHT = 4f;
     private static final Color SELECTION_COLOR = new Color(0.4f, 0.8f, 1f, 1f);
@@ -67,6 +70,11 @@ public class GameScreen extends BaseScreen {
     private static final float HEAD_ANGLE_OFFSET = -90f;
     private static final float HEAD_PIVOT_Y = 22f;
 
+    private static final float MESSAGE_SECONDS = 1.5f;
+    private static final float ERROR_MESSAGE_SECONDS = 8f;
+
+    /** The level's JSON file, kept for "Play again" and F5. */
+    private final String levelFile;
     private final Level level;
     private final GameWorld world;
     /** Draws the Tiled map. Shares our SpriteBatch, so it does not own (or dispose) it. */
@@ -99,16 +107,20 @@ public class GameScreen extends BaseScreen {
     private boolean showGrid = false;
     private boolean showPath = false;
 
-    public GameScreen(TowerDefenseGame game) {
+    /** @param levelFile the level's JSON file inside assets, e.g. {@link TowerDefenseGame#FIRST_LEVEL} */
+    public GameScreen(TowerDefenseGame game, String levelFile) {
         super(game);
-        level = Level.load("maps/level1.tmx");
-        world = new GameWorld(level.getPath(), level, Waves.level1(), STARTING_LIVES, STARTING_GOLD);
+        this.levelFile = levelFile;
+        LevelData data = ContentLoader.loadLevel(levelFile, game.content);
+        level = Level.load(data.mapFile());
+        world = new GameWorld(level.getPath(), level, data.waves(),
+                data.startingLives(), data.startingGold(), data.waveClearBonus());
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
 
         List<String> files = new ArrayList<>();
-        for (EnemyType type : EnemyType.ALL) files.addAll(type.sprites());
-        for (TowerType type : TowerType.ALL) files.addAll(type.sprites());
+        for (EnemyType type : game.content.enemies()) files.addAll(type.sprites());
+        for (TowerType type : game.content.towers()) files.addAll(type.sprites());
         for (String file : files) {
             if (!textures.containsKey(file)) {
                 Texture texture = new Texture(file);
@@ -118,13 +130,14 @@ public class GameScreen extends BaseScreen {
         }
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
-        hud = new Hud(game.skin, TowerType.ALL, this::toggleBuildMode, world::startNextWave, this::goToMenu);
+        hud = new Hud(game.skin, game.content.towers(), this::toggleBuildMode, world::startNextWave, this::goToMenu);
         towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
         gameOverPanel = new GameOverPanel(game.skin, this::playAgain, this::goToMenu);
         messageLabel = new Label("", game.skin);
         messageLabel.setColor(UiSkin.WARNING);
-        messageLabel.setAlignment(Align.center);
-        messageLabel.setBounds(0, MAP_ROWS * TILE_SIZE - 44, TowerDefenseGame.WORLD_WIDTH, 30);
+        messageLabel.setAlignment(Align.top);
+        messageLabel.setWrap(true); // long messages (data errors) break into several lines
+        messageLabel.setBounds(40, MAP_ROWS * TILE_SIZE - 100, TowerDefenseGame.WORLD_WIDTH - 80, 90);
         messageLabel.setTouchable(Touchable.disabled); // purely visual: clicks go through it
 
         // Actors added later are drawn on top.
@@ -172,10 +185,14 @@ public class GameScreen extends BaseScreen {
                 else goToMenu();
             }
             case Input.Keys.SPACE -> world.startNextWave(); // ignored mid-wave
-            case Input.Keys.NUM_1, Input.Keys.NUM_2 -> {
+            case Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3, Input.Keys.NUM_4, Input.Keys.NUM_5,
+                 Input.Keys.NUM_6, Input.Keys.NUM_7, Input.Keys.NUM_8, Input.Keys.NUM_9 -> {
+                // Key 1 = first tower in towers.json, key 2 = second, ...
+                List<TowerType> towers = game.content.towers();
                 int index = keycode - Input.Keys.NUM_1;
-                if (index < TowerType.ALL.size()) toggleBuildMode(TowerType.ALL.get(index));
+                if (index < towers.size()) toggleBuildMode(towers.get(index));
             }
+            case Input.Keys.F5 -> reloadData();
             case Input.Keys.U -> upgradeSelected();
             case Input.Keys.S -> sellSelected();
             case Input.Keys.G -> showGrid = !showGrid;
@@ -243,22 +260,43 @@ public class GameScreen extends BaseScreen {
     }
 
     private void playAgain() {
-        game.changeScreen(new GameScreen(game));
+        game.changeScreen(new GameScreen(game, levelFile));
+    }
+
+    /**
+     * Developer shortcut (F5): re-reads every JSON file and restarts the level with the new numbers.
+     * If anything is invalid, the error is shown on screen and the current game simply continues.
+     */
+    private void reloadData() {
+        GameContent oldContent = game.content;
+        try {
+            game.content = ContentLoader.loadContent();
+            game.changeScreen(new GameScreen(game, levelFile)); // also loads and validates the level file
+        } catch (RuntimeException e) { // DataException, or e.g. a missing map/sprite file
+            game.content = oldContent;
+            Gdx.app.error("Data", "Reload failed", e);
+            showMessage(e.getMessage(), ERROR_MESSAGE_SECONDS);
+        }
     }
 
     private void goToMenu() {
         game.changeScreen(new MainMenuScreen(game));
     }
 
-    /**
-     * Shows a short warning that fades out. Scene2D "actions" animate actors over time: here wait 1 s,
-     * then fade out over 0.5 s. They run in stage.act(), which BaseScreen calls every frame.
-     */
+    /** Shows a short warning that fades out. */
     private void showMessage(String text) {
+        showMessage(text, MESSAGE_SECONDS);
+    }
+
+    /**
+     * Shows a message for {@code seconds}. Scene2D "actions" animate actors over time: here wait, then fade
+     * out over the last 0.5 s. They run in stage.act(), which BaseScreen calls every frame.
+     */
+    private void showMessage(String text, float seconds) {
         messageLabel.setText(text);
         messageLabel.clearActions();
         messageLabel.getColor().a = 1f;
-        messageLabel.addAction(Actions.sequence(Actions.delay(1f), Actions.fadeOut(0.5f)));
+        messageLabel.addAction(Actions.sequence(Actions.delay(seconds - 0.5f), Actions.fadeOut(0.5f)));
     }
 
     private boolean isGameOver() {

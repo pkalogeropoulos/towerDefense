@@ -1,0 +1,36 @@
+{
+  "towers": [
+    {
+      "id": "gun",
+      "name": "Gun",
+      "projectileSpeed": 8,
+      "turnSpeed": 540,
+      "sprites": {
+        "base": "sprites/tower_base_gun.png",
+        "head": "sprites/tower_head_gun.png",
+        "projectile": "sprites/bullet_gun.png"
+      },
+      "levels": [
+        { "cost": 50, "range": 2.5,  "fireRate": 3,   "damage": 2 },
+        { "cost": 40, "range": 2.75, "fireRate": 3.5, "damage": 3 },
+        { "cost": 70, "range": 3,    "fireRate": 4,   "damage": 4.5 }
+      ]
+    },
+    {
+      "id": "cannon",
+      "name": "Cannon",
+      "projectileSpeed": 6,
+      "turnSpeed": 240,
+      "sprites": {
+        "base": "sprites/tower_base_cannon.png",
+        "head": "sprites/tower_head_cannon.png",
+        "projectile": "sprites/bullet_cannon.png"
+      },
+      "levels": [
+        { "cost": 120, "range": 3.5,  "fireRate": 0.7, "damage": 12 },
+        { "cost": 90,  "range": 3.75, "fireRate": 0.8, "damage": 18 },
+        { "cost": 150, "range": 4,    "fireRate": 0.9, "damage": 28 }
+      ]
+    }
+  ]
+}

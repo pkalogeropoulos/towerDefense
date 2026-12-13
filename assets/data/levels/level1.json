@@ -1,0 +1,19 @@
+{
+  "map": "maps/level1.tmx",
+  "startingGold": 150,
+  "startingLives": 20,
+  "waveClearBonus": 30,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier", "count": 6, "interval": 0.8 }
+    ] },
+    { "groups": [
+        { "enemy": "soldier", "count": 10, "interval": 0.7 },
+        { "enemy": "scout",   "count": 4,  "interval": 0.5, "delay": 1.5 }
+    ] },
+    { "groups": [
+        { "enemy": "soldier", "count": 8, "interval": 0.7 },
+        { "enemy": "tank",    "count": 3, "interval": 2.5, "delay": 2 }
+    ] }
+  ]
+}

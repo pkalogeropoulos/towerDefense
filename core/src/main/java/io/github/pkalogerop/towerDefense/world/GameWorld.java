@@ -17,8 +17,6 @@ public class GameWorld {
 
     public enum State { BETWEEN_WAVES, WAVE_RUNNING, WON, LOST }
 
-    /** Gold paid every time a wave is fully cleared. */
-    public static final int WAVE_CLEAR_BONUS = 30;
 
     private final List<Vector2> path;
     private final BuildArea buildArea;
@@ -30,6 +28,7 @@ public class GameWorld {
     private final List<Projectile> projectiles = new ArrayList<>();
     private final List<Projectile> projectilesView = Collections.unmodifiableList(projectiles);
 
+    private final int waveClearBonus;
     private int lives;
     private int gold;
     /** Number of waves started so far (1-based number of the current/last wave). */
@@ -37,13 +36,23 @@ public class GameWorld {
     private WaveSpawner spawner;
     private State state = State.BETWEEN_WAVES;
 
-    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves, int startingLives, int startingGold) {
+    /**
+     * @param path           enemy route, in world units
+     * @param buildArea      which tiles accept towers
+     * @param waves          in order
+     * @param startingLives  lives at the start
+     * @param startingGold   gold at the start
+     * @param waveClearBonus gold paid every time a wave is fully cleared
+     */
+    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves,
+                     int startingLives, int startingGold, int waveClearBonus) {
         if (waves.isEmpty()) throw new IllegalArgumentException("a level needs at least one wave");
         this.path = path;
         this.buildArea = buildArea;
         this.waves = List.copyOf(waves);
         this.lives = startingLives;
         this.gold = startingGold;
+        this.waveClearBonus = waveClearBonus;
     }
 
     /** Starts the next wave. Only allowed between waves; returns false (and does nothing) otherwise. */
@@ -138,7 +147,7 @@ public class GameWorld {
             state = State.LOST;
         } else if (state == State.WAVE_RUNNING && spawner.isFinished() && enemies.isEmpty()) {
             spawner = null;
-            gold += WAVE_CLEAR_BONUS;
+            gold += waveClearBonus;
             state = wavesStarted >= waves.size() ? State.WON : State.BETWEEN_WAVES;
         }
         // The world stops updating once the game is over, so shots still in flight would hang frozen in

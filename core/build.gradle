@@ -20,6 +20,9 @@ dependencies {
 // Run tests with the JUnit 5 engine (Gradle's equivalent of configuring Maven Surefire).
 test {
   useJUnitPlatform()
+  // Run tests from the assets folder, like the game does, so they see the same relative paths
+  // ("data/towers.json", "sprites/soldier.png", ...). ShippedDataTest relies on this.
+  workingDir = rootProject.file('assets')
   testLogging { events "failed"; exceptionFormat "full" }
 }
 

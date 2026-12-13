@@ -5,6 +5,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import io.github.pkalogerop.towerDefense.data.ContentLoader;
+import io.github.pkalogerop.towerDefense.data.GameContent;
 import io.github.pkalogerop.towerDefense.screens.MainMenuScreen;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 
@@ -26,18 +28,24 @@ public class TowerDefenseGame extends Game {
     public static final int MAP_COLS = 20;
     public static final int MAP_ROWS = 10;
 
+    /** The level the Play button starts. */
+    public static final String FIRST_LEVEL = "data/levels/level1.json";
+
     /** Draws textures and text. */
     public SpriteBatch batch;
     /** Draws lines, rectangles and circles. Good for debug views and placeholders. */
     public ShapeRenderer shapes;
     /** UI styles and fonts, shared by every screen's Scene2D stage. */
     public UiSkin skin;
+    /** Tower and enemy types from the JSON data files. Replaced when the data is reloaded (F5 in game). */
+    public GameContent content;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
         skin = new UiSkin();
+        content = ContentLoader.loadContent(); // invalid data stops the game here, with a precise message
         setScreen(new MainMenuScreen(this));
     }
 
