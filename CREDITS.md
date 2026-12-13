@@ -1,0 +1,27 @@
+# Credits
+
+## Code
+
+- [libGDX](https://libgdx.com/) (Apache License 2.0), including gdx-freetype and gdx-tools (TexturePacker)
+- [LWJGL 3](https://www.lwjgl.org/) (BSD 3-Clause), desktop backend
+- Project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff); desktop packaging via the
+  Construo Gradle plugin (`io.github.fourlastor.construo`)
+
+## Assets
+
+All third-party assets are by **Kenney** ([kenney.nl](https://kenney.nl)) under
+**Creative Commons Zero (CC0 1.0)**: free for personal and commercial use, credit appreciated but not required.
+
+| Pack | Used for | Source |
+|---|---|---|
+| Tower Defense (top-down) | terrain tiles, towers, enemies, bullets, effects | https://kenney.nl/assets/tower-defense-top-down |
+| Kenney Fonts | UI font *Kenney Future* | https://kenney.nl/assets/kenney-fonts |
+| Sci-Fi Sounds | shots, hits, explosions | https://kenney.nl/assets/sci-fi-sounds |
+| Interface Sounds | clicks, build, upgrade, sell, errors | https://kenney.nl/assets/interface-sounds |
+| Music Jingles | victory and defeat jingles | https://kenney.nl/assets/music-jingles |
+
+The license files ship inside the downloaded packs (`raw/<pack>/License.txt`); the Kenney Fonts download
+contains no license file, its CC0 license is stated on the pack's page above.
+
+Modifications: four road inner-corner tiles (ids 300–303 in `assets/tiles/terrain.png`) were created by merging
+Kenney edge tiles; level maps were assembled from the tileset.

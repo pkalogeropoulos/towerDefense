@@ -1,0 +1,141 @@
+# Architecture
+
+How the code is organised, and the reasons behind the main decisions. Package names are relative to
+`io.github.pkalogerop.towerDefense`.
+
+## Modules
+
+| Gradle module | Contents |
+|---|---|
+| `core` | The whole game. Depends only on libGDX (plus FreeType), so it could run on other platforms. |
+| `lwjgl3` | The desktop launcher: `Lwjgl3Launcher` opens the window and starts `TowerDefenseGame`. Also holds packaging (Construo) settings. |
+
+## Big picture: model, view, data
+
+```text
+ assets/data/*.json ──► data.ContentLoader ──► records (TowerType, EnemyType, LevelData, ...)
+                                                     │
+ Tiled map (.tmx) ────► world.Level ─────────────────┤
+                                                     ▼
+              input ──► screens.GameScreen ──► world.GameWorld  (rules, state)
+                         (view + UI state)  ◄── GameEvents       (what happened)
+                              │
+                              ▼
+            draw: map, sprites, effects, Scene2D UI; play sounds
+```
+
+- **Model (`world`)**: `GameWorld` owns enemies, towers, projectiles, gold, lives, waves and the game state
+  (`BETWEEN_WAVES`, `WAVE_RUNNING`, `WON`, `LOST`). It knows nothing about screens, textures, input or sound,
+  which is why almost all rules are covered by plain JUnit tests.
+- **View (`screens`, `ui`, `effects`, `audio`)**: `GameScreen` turns input into calls on the world, calls
+  `world.update(delta)` every frame, and draws what the world contains. Interface state (build mode, selected
+  tower, pause, speed) lives here, not in the world, because it is about the UI, not the rules.
+- **Data (`data`)**: every gameplay number comes from JSON, validated on load (see below).
+
+## The frame (`screens.BaseScreen.render`)
+
+1. Clear the window, apply the `FitViewport`, set the batch/shape projection to world units.
+2. `update(dt)`: game logic. `dt` is capped at 0.05 s so a stalled frame (e.g. dragging the window)
+   can't make enemies jump through corners.
+3. `draw()`: the game world.
+4. `stage.act(dt)` and `stage.draw()`: the Scene2D UI, on top.
+5. `afterFrame()`: e.g. read and reset the GL profiler for the F3 overlay.
+
+**Virtual resolution**: the game always works in a 1280×720 world (`TowerDefenseGame.WORLD_WIDTH/HEIGHT`).
+`FitViewport` scales it to any window and adds black bars when the aspect ratio differs. The map is
+20×10 tiles of 64 units (1280×640); the 80 units above it are the HUD.
+
+**Frame-rate independence**: every movement is `speed * delta`. Enemies and projectiles carry leftover
+distance past waypoints, and timers (spawns, tower cooldowns) use `timer += interval`, so speeds and rates
+stay exact at any frame rate. 2× speed runs two normal steps per frame rather than one step of `2 * delta`.
+
+## Game rules worth knowing
+
+- **Targeting**: towers pick the enemy in range that has walked furthest (`Enemy.getDistanceTravelled`),
+  using squared distances (`dst2`) to avoid square roots.
+- **Turning**: turrets rotate at the type's `turnSpeed`, the shortest way round, and only fire when within
+  `Tower.AIM_TOLERANCE_DEG` of the target. Idle or turning towers can't bank shots.
+- **Projectiles** home in on their target. If the target dies or escapes first, they fly to its last known
+  position and disappear without dealing damage. Damage is fixed when fired, so upgrades don't affect shots
+  already in the air.
+- **Update order** in `GameWorld.update`: spawn → move enemies → towers fire → projectiles hit → remove
+  finished enemies/projectiles. Removing last means every system sees the same enemy list during a frame.
+- **Gold** only changes inside `GameWorld` (`buildTower`, `upgradeTower`, `sellTower`, kill rewards, wave
+  bonus). `Tower.upgrade()` is package-private, so the UI can't upgrade without paying.
+
+## Game events (observer pattern)
+
+`GameWorld` announces what happens through `world.GameEvents` (`shotFired`, `projectileHit`, `enemyKilled`,
+`enemyEscaped`, `towerBuilt/Upgraded/Sold`, `waveStarted/Cleared`, `gameWon/Lost`). `GameScreen` listens
+(inner class `ScreenEvents`) to play sounds, spawn effects, show floating text, record progress and open the
+result panel. Tests listen with a recorder (`GameEventsTest`). The rules never reference audio or visuals.
+
+## Input
+
+Input is event-driven. `BaseScreen.show()` installs an `InputMultiplexer(stage, screenInput())`:
+every click and key goes to the **Scene2D stage first** (buttons, panels); only what the UI did not handle
+reaches the screen's own `InputAdapter` (map clicks, keyboard shortcuts).
+Panels call `UiSkin.blockClicksThrough(panel)` so that clicks on their background are "handled" and never
+fall through to the map.
+
+## UI (Scene2D)
+
+- `ui.UiSkin` is the style sheet, built in code: FreeType fonts (rendered at 2× and drawn at half size, so
+  they stay sharp when the window is larger), 9-patch panel and button backgrounds generated from tiny
+  pixmaps, slider/checkbox styles, a code-drawn star. Screens only refer to style names.
+- `Hud` (top bar), `TowerPanel` (selected tower), `GameOverPanel` (result), `PausePanel`, `SettingsPanel`
+  are Tables. They never touch the world: buttons call back into the screen (lambdas/method references).
+- Labels are only updated when their value changes (`setText` re-lays out text; doing it every frame for
+  an unchanged value creates garbage).
+- Settings is an overlay panel, not a screen, because it opens from inside a running game and
+  `changeScreen` disposes the screen being left.
+
+## Rendering and the texture atlas
+
+All sprites are packed into one texture (`assets/atlas/sprites.png` + `.atlas`) by the Gradle task
+`packTextures` (root `build.gradle`), which runs automatically before anything that reads `assets/`.
+One texture lets the `SpriteBatch` draw every sprite without switching textures, i.e. in very few draw calls.
+Measured with the F3 overlay before the atlas: 16 draw calls with an empty map (mostly UI), 35 mid-wave;
+the sprite share of that is what the atlas removes. (The UI could get the same treatment by packing the skin's
+fonts and backgrounds into one texture with `PixmapPacker`.)
+Packing keeps each image's full 64×64 frame (no whitespace stripping) so measured pivots stay valid, and
+duplicates edge pixels into the padding to avoid seams on rotated sprites.
+
+The Tiled map uses its own tileset texture (`assets/tiles/terrain.png`), drawn by `OrthogonalTiledMapRenderer`
+with our shared batch.
+
+## Resource ownership (GPU memory)
+
+Textures, fonts, batches, sounds and maps hold native/GPU memory that the garbage collector does not free;
+each has exactly one owner that calls `dispose()`:
+
+| Owner | Resources |
+|---|---|
+| `TowerDefenseGame` | `SpriteBatch`, `ShapeRenderer`, `UiSkin` (fonts + UI textures), `SoundBank` |
+| each screen (`BaseScreen`) | its `Stage` (which does not own the shared batch) |
+| `GameScreen` | `Level` (map + tileset texture), sprite `TextureAtlas`, map renderer |
+
+`TowerDefenseGame.changeScreen(next)` switches screens and disposes the old one after the current frame
+(`postRunnable`), because it is usually called from inside the old screen.
+
+## Data loading and validation
+
+`data.ContentLoader` reads JSON with libGDX's `JsonReader` and maps it to records by hand: Java records have
+no no-argument constructors for automatic mappers, and hand mapping gives precise errors such as
+`towers.json: tower 'gun', level 2: 'damage' must be >= 0 (was -3)`. Data is validated once, at the boundary;
+record constructors re-check basic invariants as a safety net. The `parse...` methods take strings, so tests
+need no files. `ShippedDataTest` loads the real files and checks every referenced sprite, sound and map exists.
+
+## Saves
+
+`save.Progress` (unlocks, stars, best result) and `save.Settings` are plain rules on top of a
+`save.KeyValueStore` interface. The game uses `PreferencesStore` (libGDX `Preferences`); tests use a map.
+Level progress is keyed by the level `id` in `levels.json`, so never rename an id once players have saves.
+
+## Testing
+
+`gradlew core:test` runs JUnit 5 from the `assets/` folder. Coverage is concentrated where bugs hurt most:
+movement and timing (`EnemyTest`, `WaveSpawnerTest`), combat (`TowerTest`, `ProjectileTest`), rules and
+economy (`GameWorldTest`, `EconomyTest`, `GameEventsTest`), data (`ContentLoaderTest`, `ShippedDataTest`)
+and saves (`ProgressTest`). Tests define their own tower/enemy types (`TestTypes`), so balancing the JSON never
+breaks them. Rendering and UI are verified by playing.
