@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class WaveSpawnerTest {
 
-    private static final EnemyType A = new EnemyType("a", 1, 1f, 1, List.of());
-    private static final EnemyType B = new EnemyType("b", 1, 1f, 1, List.of());
+    private static final EnemyType A = TestTypes.enemy("a", 1, 1f, 1, 0);
+    private static final EnemyType B = TestTypes.enemy("b", 1, 1f, 1, 0);
 
     private final List<EnemyType> spawned = new ArrayList<>();
 

@@ -12,23 +12,24 @@ import java.util.List;
  * @param maxHp     hit points when spawned
  * @param speed     world units per second (TILE_SIZE = one tile per second)
  * @param livesCost lives the player loses if this enemy escapes
+ * @param reward    gold the player earns for killing it
  * @param sprites   image layers drawn bottom to top, all rotated to face the direction of travel
  */
-public record EnemyType(String id, int maxHp, float speed, int livesCost, List<String> sprites) {
+public record EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites) {
 
     // Hard-coded for now; step 6 moves these into a JSON data file.
     public static final EnemyType SOLDIER =
-            new EnemyType("soldier", 10, 1.5f * TILE_SIZE, 1, List.of("sprites/soldier.png"));
+            new EnemyType("soldier", 10, 1.5f * TILE_SIZE, 1, 5, List.of("sprites/soldier.png"));
     public static final EnemyType SCOUT =
-            new EnemyType("scout", 6, 2.5f * TILE_SIZE, 1, List.of("sprites/scout.png"));
+            new EnemyType("scout", 6, 2.5f * TILE_SIZE, 1, 4, List.of("sprites/scout.png"));
     public static final EnemyType TANK =
-            new EnemyType("tank", 40, 0.8f * TILE_SIZE, 3, List.of("sprites/tank_body.png", "sprites/tank_turret.png"));
+            new EnemyType("tank", 40, 0.8f * TILE_SIZE, 3, 25, List.of("sprites/tank_body.png", "sprites/tank_turret.png"));
 
     public static final List<EnemyType> ALL = List.of(SOLDIER, SCOUT, TANK);
 
     /** "Compact constructor": runs before the fields are assigned. A good place for validation. */
     public EnemyType {
-        if (maxHp <= 0 || speed <= 0 || livesCost < 0) throw new IllegalArgumentException("invalid stats for " + id);
+        if (maxHp <= 0 || speed <= 0 || livesCost < 0 || reward < 0) throw new IllegalArgumentException("invalid stats for " + id);
         sprites = List.copyOf(sprites);
     }
 }

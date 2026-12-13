@@ -17,6 +17,9 @@ public class GameWorld {
 
     public enum State { BETWEEN_WAVES, WAVE_RUNNING, WON, LOST }
 
+    /** Gold paid every time a wave is fully cleared. */
+    public static final int WAVE_CLEAR_BONUS = 30;
+
     private final List<Vector2> path;
     private final BuildArea buildArea;
     private final List<Wave> waves;
@@ -28,17 +31,19 @@ public class GameWorld {
     private final List<Projectile> projectilesView = Collections.unmodifiableList(projectiles);
 
     private int lives;
+    private int gold;
     /** Number of waves started so far (1-based number of the current/last wave). */
     private int wavesStarted;
     private WaveSpawner spawner;
     private State state = State.BETWEEN_WAVES;
 
-    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves, int startingLives) {
+    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves, int startingLives, int startingGold) {
         if (waves.isEmpty()) throw new IllegalArgumentException("a level needs at least one wave");
         this.path = path;
         this.buildArea = buildArea;
         this.waves = List.copyOf(waves);
         this.lives = startingLives;
+        this.gold = startingGold;
     }
 
     /** Starts the next wave. Only allowed between waves; returns false (and does nothing) otherwise. */
@@ -55,11 +60,38 @@ public class GameWorld {
         return buildArea.isBuildable(col, row) && towerAt(col, row) == null;
     }
 
-    /** Builds a tower if the tile allows it and the game is not over. Returns whether it was built. */
+    public boolean canAfford(int cost) {
+        return gold >= cost;
+    }
+
+    /**
+     * Builds a tower if the tile allows it, the player can pay, and the game is not over.
+     * Returns whether it was built. All gold changes happen in this class, so no UI bug can create a free tower.
+     */
     public boolean buildTower(TowerType type, int col, int row) {
-        if (state == State.WON || state == State.LOST || !canBuild(col, row)) return false;
+        if (isOver() || !canBuild(col, row) || !canAfford(type.buildCost())) return false;
+        gold -= type.buildCost();
         towers.add(new Tower(type, col, row));
         return true;
+    }
+
+    /** Upgrades the tower one level if it is not maxed and the player can pay. Returns whether it worked. */
+    public boolean upgradeTower(Tower tower) {
+        if (isOver() || !towers.contains(tower) || tower.isMaxLevel() || !canAfford(tower.upgradeCost())) return false;
+        gold -= tower.upgradeCost();
+        tower.upgrade();
+        return true;
+    }
+
+    /** Removes the tower and refunds {@link Tower#sellValue()}. Returns whether it worked. */
+    public boolean sellTower(Tower tower) {
+        if (isOver() || !towers.remove(tower)) return false;
+        gold += tower.sellValue();
+        return true;
+    }
+
+    private boolean isOver() {
+        return state == State.WON || state == State.LOST;
     }
 
     /** The tower on this tile, or null. */
@@ -76,7 +108,7 @@ public class GameWorld {
      * Removing last means that during one frame every system sees the same list of enemies.
      */
     public void update(float delta) {
-        if (state == State.WON || state == State.LOST) return;
+        if (isOver()) return;
 
         if (spawner != null) spawner.update(delta, type -> enemies.add(new Enemy(type, path)));
 
@@ -96,7 +128,8 @@ public class GameWorld {
                 lives -= enemy.getType().livesCost();
                 it.remove();
             } else if (enemy.isDead()) {
-                it.remove(); // step 5: award gold here
+                gold += enemy.getType().reward();
+                it.remove();
             }
         }
 
@@ -105,11 +138,12 @@ public class GameWorld {
             state = State.LOST;
         } else if (state == State.WAVE_RUNNING && spawner.isFinished() && enemies.isEmpty()) {
             spawner = null;
+            gold += WAVE_CLEAR_BONUS;
             state = wavesStarted >= waves.size() ? State.WON : State.BETWEEN_WAVES;
         }
         // The world stops updating once the game is over, so shots still in flight would hang frozen in
         // the air. Between waves they keep flying (and fizzle out) because update() keeps running.
-        if (state == State.WON || state == State.LOST) projectiles.clear();
+        if (isOver()) projectiles.clear();
     }
 
     /** Living enemies, read-only. */
@@ -125,6 +159,10 @@ public class GameWorld {
     /** Projectiles in flight, read-only. */
     public List<Projectile> getProjectiles() {
         return projectilesView;
+    }
+
+    public int getGold() {
+        return gold;
     }
 
     public int getLives() {

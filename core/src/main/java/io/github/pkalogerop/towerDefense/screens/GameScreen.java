@@ -31,12 +31,22 @@ import java.util.Map;
 /**
  * The gameplay screen ("view"). Passes input to the {@link GameWorld} ("model"), advances it every frame,
  * and draws what it contains: the map, towers, enemies, projectiles, HUD, plus debug overlays.
+ *
+ * <p>It also holds the UI state, which is about the interface rather than the game rules:
+ * <ul>
+ *   <li><b>build mode</b> ({@link #buildType} != null): clicks on free tiles build that tower</li>
+ *   <li><b>selection</b> ({@link #selectedTower} != null): U upgrades it, S sells it</li>
+ * </ul>
+ * The two are mutually exclusive. Right click clears both.
  */
 public class GameScreen extends BaseScreen {
 
     private static final int STARTING_LIVES = 20;
+    private static final int STARTING_GOLD = 150;
     private static final float HP_BAR_WIDTH = 32f;
     private static final float HP_BAR_HEIGHT = 4f;
+    private static final float MESSAGE_SECONDS = 1.5f;
+    private static final Color SELECTION_COLOR = new Color(0.4f, 0.8f, 1f, 1f);
 
     /**
      * Kenney's turret heads point UP (90 degrees) while libGDX's angle 0 points RIGHT, so we subtract 90.
@@ -55,14 +65,20 @@ public class GameScreen extends BaseScreen {
     private final Map<String, Texture> textures = new HashMap<>();
     private final Map<String, TextureRegion> regions = new HashMap<>();
 
-    /** Tower type placed by the next click; switched with keys 1 and 2. */
-    private TowerType selectedType = TowerType.GUN;
+    /** Tower type placed by clicks, or null when not in build mode. */
+    private TowerType buildType;
+    /** Tower that U/S act on, or null. */
+    private Tower selectedTower;
+
+    /** Short feedback such as "Not enough gold", shown for {@link #MESSAGE_SECONDS}. */
+    private String message = "";
+    private float messageTimer;
 
     // Tile under the mouse, or -1 when the mouse is outside the map.
     private int hoverCol = -1;
     private int hoverRow = -1;
 
-    /** Reused every frame, so we don't create a new object 60 times per second. */
+    /** Reused every frame, so we don't create new objects 60 times per second. */
     private final Vector2 mouse = new Vector2();
     private final Vector2 previewPos = new Vector2();
 
@@ -73,7 +89,7 @@ public class GameScreen extends BaseScreen {
     public GameScreen(TowerDefenseGame game) {
         super(game);
         level = Level.load("maps/level1.tmx");
-        world = new GameWorld(level.getPath(), level, Waves.level1(), STARTING_LIVES);
+        world = new GameWorld(level.getPath(), level, Waves.level1(), STARTING_LIVES, STARTING_GOLD);
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
 
@@ -89,6 +105,8 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    // ------------------------------------------------------------------------------------------ input
+
     @Override
     protected void update(float delta) {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
@@ -100,17 +118,70 @@ public class GameScreen extends BaseScreen {
             return;
         }
         if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) world.startNextWave(); // ignored mid-wave
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) selectedType = TowerType.GUN;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) selectedType = TowerType.CANNON;
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) enterBuildMode(TowerType.GUN);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) enterBuildMode(TowerType.CANNON);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.U)) upgradeSelected();
+        if (Gdx.input.isKeyJustPressed(Input.Keys.S)) sellSelected();
         if (Gdx.input.isKeyJustPressed(Input.Keys.G)) showGrid = !showGrid;
         if (Gdx.input.isKeyJustPressed(Input.Keys.P)) showPath = !showPath;
 
         updateHover();
-        if (hoverCol != -1 && Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) {
-            world.buildTower(selectedType, hoverCol, hoverRow); // does nothing on a blocked/occupied tile
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
+            buildType = null;
+            selectedTower = null;
         }
+        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) handleLeftClick();
 
+        if (messageTimer > 0) messageTimer -= delta;
         world.update(delta);
+    }
+
+    private void enterBuildMode(TowerType type) {
+        buildType = type;
+        selectedTower = null;
+    }
+
+    private void handleLeftClick() {
+        if (hoverCol == -1) return; // outside the map (HUD strip or letterbox bars)
+
+        Tower clicked = world.towerAt(hoverCol, hoverRow);
+        if (clicked != null) {
+            // Clicking a tower always selects it, even in build mode.
+            selectedTower = clicked;
+            buildType = null;
+        } else if (buildType != null) {
+            // The world enforces the rules; we only check first to pick a helpful message.
+            if (!world.canBuild(hoverCol, hoverRow)) {
+                showMessage("Can't build here");
+            } else if (!world.canAfford(buildType.buildCost())) {
+                showMessage("Not enough gold");
+            } else {
+                world.buildTower(buildType, hoverCol, hoverRow); // stay in build mode to place more
+            }
+        } else {
+            selectedTower = null; // click on empty ground = deselect
+        }
+    }
+
+    private void upgradeSelected() {
+        if (selectedTower == null) return;
+        if (selectedTower.isMaxLevel()) {
+            showMessage("Max level");
+        } else if (!world.canAfford(selectedTower.upgradeCost())) {
+            showMessage("Not enough gold");
+        } else {
+            world.upgradeTower(selectedTower);
+        }
+    }
+
+    private void sellSelected() {
+        if (selectedTower == null) return;
+        if (world.sellTower(selectedTower)) selectedTower = null; // it no longer exists
+    }
+
+    private void showMessage(String text) {
+        message = text;
+        messageTimer = MESSAGE_SECONDS;
     }
 
     private boolean isGameOver() {
@@ -131,6 +202,8 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    // ---------------------------------------------------------------------------------------- drawing
+
     @Override
     protected void draw() {
         // Draw order = back to front: later things appear on top.
@@ -139,17 +212,18 @@ public class GameScreen extends BaseScreen {
 
         drawGridAndHover();
         if (showPath) drawPath();
+        drawSelection();
         drawSprites();
         drawBuildPreview();
         drawHpBars();
         drawHud();
     }
 
-    /** Grid lines and the red "can't build here" tile. Translucent, so blending must be on. */
+    /** Grid lines and, in build mode, the red "can't build here" tile. Translucent, so blending must be on. */
     private void drawGridAndHover() {
         Gdx.gl.glEnable(GL20.GL_BLEND);
 
-        if (hoverCol != -1 && !world.canBuild(hoverCol, hoverRow) && !isGameOver()) {
+        if (buildType != null && hoverCol != -1 && !world.canBuild(hoverCol, hoverRow) && !isGameOver()) {
             game.shapes.begin(ShapeType.Filled);
             game.shapes.setColor(1f, 0.2f, 0.2f, 0.35f);
             game.shapes.rect(hoverCol * TILE_SIZE, hoverRow * TILE_SIZE, TILE_SIZE, TILE_SIZE);
@@ -181,6 +255,33 @@ public class GameScreen extends BaseScreen {
         }
         for (Vector2 p : path) game.shapes.circle(p.x, p.y, 6f);
         game.shapes.end();
+    }
+
+    /** The selected tower: its current range and a highlighted tile. */
+    private void drawSelection() {
+        if (selectedTower == null) return;
+        Vector2 pos = selectedTower.getPosition();
+        drawRange(pos.x, pos.y, selectedTower.range(), SELECTION_COLOR);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        game.shapes.begin(ShapeType.Filled);
+        game.shapes.setColor(0.4f, 0.8f, 1f, 0.35f);
+        game.shapes.rect(selectedTower.getCol() * TILE_SIZE, selectedTower.getRow() * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        game.shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
+    }
+
+    /** A translucent disc with a stronger outline. */
+    private void drawRange(float cx, float cy, float range, Color color) {
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        game.shapes.begin(ShapeType.Filled);
+        game.shapes.setColor(color.r, color.g, color.b, 0.12f);
+        game.shapes.circle(cx, cy, range, 64);
+        game.shapes.end();
+        game.shapes.begin(ShapeType.Line);
+        game.shapes.setColor(color.r, color.g, color.b, 0.6f);
+        game.shapes.circle(cx, cy, range, 64);
+        game.shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     /** Towers, enemies and projectiles, all in ONE batch begin/end: fewer GPU round-trips. */
@@ -219,29 +320,21 @@ public class GameScreen extends BaseScreen {
     }
 
     /**
-     * Over a tile where the selected tower can be built: its range as a translucent circle, plus a
-     * half-transparent "ghost" of the tower. Seeing the range before placing is what makes placement tactical.
+     * In build mode, over a free tile: the tower's level-1 range plus a half-transparent "ghost".
+     * Both turn red when the player can't afford it.
      */
     private void drawBuildPreview() {
-        if (hoverCol == -1 || isGameOver() || !world.canBuild(hoverCol, hoverRow)) return;
+        if (buildType == null || hoverCol == -1 || isGameOver() || !world.canBuild(hoverCol, hoverRow)) return;
         float cx = hoverCol * TILE_SIZE + TILE_SIZE / 2f, cy = hoverRow * TILE_SIZE + TILE_SIZE / 2f;
-        float range = selectedType.range();
+        boolean affordable = world.canAfford(buildType.buildCost());
 
-        Gdx.gl.glEnable(GL20.GL_BLEND);
-        game.shapes.begin(ShapeType.Filled);
-        game.shapes.setColor(1f, 1f, 1f, 0.12f);
-        game.shapes.circle(cx, cy, range, 64);
-        game.shapes.end();
-        game.shapes.begin(ShapeType.Line);
-        game.shapes.setColor(1f, 1f, 1f, 0.6f);
-        game.shapes.circle(cx, cy, range, 64);
-        game.shapes.end();
-        Gdx.gl.glDisable(GL20.GL_BLEND);
+        drawRange(cx, cy, buildType.levels().get(0).range(), affordable ? Color.WHITE : Color.RED);
 
         game.batch.begin();
-        game.batch.setColor(1f, 1f, 1f, 0.6f); // tints everything drawn next: here, 60% opacity
-        drawTower(selectedType, previewPos.set(cx, cy), 90f);
-        game.batch.setColor(Color.WHITE);      // the batch is shared: always reset
+        // setColor tints everything drawn next: here 60% opacity, and red if unaffordable.
+        if (affordable) game.batch.setColor(1f, 1f, 1f, 0.6f); else game.batch.setColor(1f, 0.3f, 0.3f, 0.6f);
+        drawTower(buildType, previewPos.set(cx, cy), 90f);
+        game.batch.setColor(Color.WHITE); // the batch is shared: always reset
         game.batch.end();
     }
 
@@ -261,30 +354,56 @@ public class GameScreen extends BaseScreen {
     }
 
     private void drawHud() {
+        float w = TowerDefenseGame.WORLD_WIDTH;
         game.batch.begin();
-        String status = "Lives: " + world.getLives()
+
+        // Line 1: game status.
+        String status = "Gold: " + world.getGold()
+                + "     Lives: " + world.getLives()
                 + "     Wave: " + world.getWaveNumber() + "/" + world.getWaveCount()
-                + "     Enemies: " + world.getEnemies().size()
-                + "     Towers: " + world.getTowers().size();
+                + "     Enemies: " + world.getEnemies().size();
         game.font.draw(game.batch, status, 16, 700);
-        game.font.draw(game.batch, "Build: " + selectedType.name() + "     (1: Gun   2: Cannon)", 16, 676);
         game.font.draw(game.batch, "G: grid   P: path   ESC: menu", 1000, 700);
 
+        // Line 2: depends on the UI mode.
+        game.font.draw(game.batch, modeLine(), 16, 676);
+
+        // Centre: wave hint, or the big end-of-game text.
         String hint = switch (world.getState()) {
             case BETWEEN_WAVES -> "Press SPACE to start wave " + (world.getWaveNumber() + 1);
             case WAVE_RUNNING -> "";
             case WON -> "VICTORY!   Press ENTER for the menu";
             case LOST -> "GAME OVER   Press ENTER for the menu";
         };
-        float w = TowerDefenseGame.WORLD_WIDTH;
         if (isGameOver()) {
             game.font.getData().setScale(2.5f);
             game.font.draw(game.batch, hint, 0, 380, w, Align.center, false);
             game.font.getData().setScale(1f); // the font is shared: always reset
+        } else if (messageTimer > 0) {
+            // A feedback message temporarily takes the hint's place.
+            game.font.setColor(1f, 0.45f, 0.4f, 1f);
+            game.font.draw(game.batch, message, 0, 700, w, Align.center, false);
+            game.font.setColor(Color.WHITE); // shared font: reset
         } else {
             game.font.draw(game.batch, hint, 0, 700, w, Align.center, false);
         }
         game.batch.end();
+    }
+
+    private String modeLine() {
+        if (selectedTower != null) {
+            Tower t = selectedTower;
+            String stats = String.format("%s  L%d   dmg %.1f   %.1f shots/s   range %.2f tiles",
+                    t.getType().name(), t.getLevel(), t.damage(), t.fireRate(), t.range() / TILE_SIZE);
+            String upgrade = t.isMaxLevel() ? "MAX LEVEL" : "U: upgrade (" + t.upgradeCost() + "g)";
+            return stats + "      " + upgrade + "   S: sell (+" + t.sellValue() + "g)   Right-click: deselect";
+        }
+        if (buildType != null) {
+            return "Building: " + buildType.name() + " (" + buildType.buildCost() + "g)"
+                    + "   click a free tile   Right-click: cancel";
+        }
+        return "1: Gun (" + TowerType.GUN.buildCost() + "g)   2: Cannon (" + TowerType.CANNON.buildCost() + "g)"
+                + "   Click a tower to select it";
     }
 
     @Override

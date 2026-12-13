@@ -11,15 +11,15 @@ import org.junit.jupiter.api.Test;
 class ProjectileTest {
 
     /** Projectiles fly 1000 units/s and deal 3 damage. */
-    private static final TowerType SHOOTER = new TowerType("shooter", "Shooter", 500f, 1f, 3f, 1000f, "", "", "");
-    private static final EnemyType WALKER = new EnemyType("walker", 10, 100f, 1, List.of());
+    private static final TowerType SHOOTER = TestTypes.tower("shooter", 500f, 1f, 3f, 1000f);
+    private static final EnemyType WALKER = TestTypes.enemy("walker", 10, 100f, 1, 0);
     /** The enemy starts at (100, 0); we only move it when a test wants it to. */
     private static final List<Vector2> ROAD = List.of(new Vector2(100, 0), new Vector2(1000, 0));
 
     @Test
     void fliesToTheTargetAndDealsDamage() {
         Enemy enemy = new Enemy(WALKER, ROAD);
-        Projectile shot = new Projectile(SHOOTER, new Vector2(0, 0), enemy);
+        Projectile shot = new Projectile(SHOOTER, 3f, new Vector2(0, 0), enemy);
 
         shot.update(0.05f); // 50 of 100 units
         assertFalse(shot.isDone());
@@ -33,7 +33,7 @@ class ProjectileTest {
     @Test
     void followsAMovingTarget() {
         Enemy enemy = new Enemy(WALKER, ROAD);
-        Projectile shot = new Projectile(SHOOTER, new Vector2(0, 0), enemy);
+        Projectile shot = new Projectile(SHOOTER, 3f, new Vector2(0, 0), enemy);
         enemy.update(0.5f); // enemy moves to (150, 0) before the shot arrives
         shot.update(0.2f);  // 200 units: enough to reach it
         assertTrue(shot.isDone());
@@ -44,7 +44,7 @@ class ProjectileTest {
     @Test
     void targetThatDiedInFlightTakesNoDamage() {
         Enemy enemy = new Enemy(WALKER, ROAD);
-        Projectile shot = new Projectile(SHOOTER, new Vector2(0, 0), enemy);
+        Projectile shot = new Projectile(SHOOTER, 3f, new Vector2(0, 0), enemy);
         shot.update(0.05f);
         enemy.takeDamage(10); // another tower's shot landed first
         shot.update(1f);

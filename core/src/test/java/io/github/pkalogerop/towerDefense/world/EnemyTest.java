@@ -12,7 +12,7 @@ class EnemyTest {
 
     private static final float EPS = 0.001f;
     /** 100 units/second makes the numbers easy to follow. */
-    private static final EnemyType WALKER = new EnemyType("walker", 10, 100f, 2, List.of());
+    private static final EnemyType WALKER = TestTypes.enemy("walker", 10, 100f, 2, 0);
 
     /** An L-shaped path: 100 right, then 100 up, then 100 right. */
     private static final List<Vector2> PATH = List.of(

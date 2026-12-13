@@ -12,14 +12,16 @@ import com.badlogic.gdx.math.Vector2;
 public class Projectile {
 
     private final TowerType source;
+    private final float damage;
     private final Enemy target;
     private final Vector2 position;
     /** Where we are flying to: the target's position, frozen once the target is gone. */
     private final Vector2 destination;
     private boolean done;
 
-    public Projectile(TowerType source, Vector2 start, Enemy target) {
+    public Projectile(TowerType source, float damage, Vector2 start, Enemy target) {
         this.source = source;
+        this.damage = damage;
         this.target = target;
         this.position = new Vector2(start);
         this.destination = new Vector2(target.getPosition());
@@ -35,7 +37,7 @@ public class Projectile {
         if (step >= dist) {
             position.set(destination);
             done = true;
-            if (targetValid) target.takeDamage(source.damage());
+            if (targetValid) target.takeDamage(damage);
         } else {
             position.x += (destination.x - position.x) / dist * step;
             position.y += (destination.y - position.y) / dist * step;

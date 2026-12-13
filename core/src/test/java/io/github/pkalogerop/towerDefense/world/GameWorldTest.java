@@ -14,8 +14,8 @@ class GameWorldTest {
 
     /** 100 units long, walked at 100 units/s: an enemy escapes 1 second after spawning. */
     private static final List<Vector2> PATH = List.of(new Vector2(0, 0), new Vector2(100, 0));
-    private static final EnemyType GRUNT = new EnemyType("grunt", 10, 100f, 1, List.of());
-    private static final EnemyType BOSS = new EnemyType("boss", 10, 100f, 5, List.of());
+    private static final EnemyType GRUNT = TestTypes.enemy("grunt", 10, 100f, 1, 5);
+    private static final EnemyType BOSS = TestTypes.enemy("boss", 10, 100f, 5, 50);
     private static final BuildArea ANYWHERE = (col, row) -> true;
 
     private static Wave wave(EnemyType type, int count) {
@@ -29,7 +29,7 @@ class GameWorldTest {
 
     @Test
     void nothingHappensBeforeTheFirstWave() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 3)), 10);
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 3)), 10, 0);
         run(world, 5);
         assertEquals(State.BETWEEN_WAVES, world.getState());
         assertTrue(world.getEnemies().isEmpty());
@@ -38,7 +38,7 @@ class GameWorldTest {
 
     @Test
     void escapedEnemiesCostLives() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 3), wave(GRUNT, 1)), 10);
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 3), wave(GRUNT, 1)), 10, 0);
         assertTrue(world.startNextWave());
         assertEquals(State.WAVE_RUNNING, world.getState());
         run(world, 0.5f);
@@ -52,7 +52,7 @@ class GameWorldTest {
 
     @Test
     void cannotStartAWaveWhileOneIsRunning() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1), wave(GRUNT, 1)), 10);
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1), wave(GRUNT, 1)), 10, 0);
         assertTrue(world.startNextWave());
         assertFalse(world.startNextWave());
         assertEquals(1, world.getWaveNumber());
@@ -60,7 +60,7 @@ class GameWorldTest {
 
     @Test
     void clearingTheLastWaveWins() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1), wave(GRUNT, 1)), 10);
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1), wave(GRUNT, 1)), 10, 0);
         world.startNextWave();
         run(world, 2);
         world.startNextWave();
@@ -72,7 +72,7 @@ class GameWorldTest {
 
     @Test
     void losingAllLivesLoses() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(BOSS, 3)), 10); // 3 x 5 lives > 10
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(BOSS, 3)), 10, 0); // 3 x 5 lives > 10
         world.startNextWave();
         run(world, 3);
         assertEquals(State.LOST, world.getState());
@@ -81,7 +81,7 @@ class GameWorldTest {
 
     @Test
     void enemiesKilledBeforeEscapingCostNothing() {
-        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1)), 10);
+        GameWorld world = new GameWorld(PATH, ANYWHERE, List.of(wave(GRUNT, 1)), 10, 0);
         world.startNextWave();
         world.update(0.1f);
         world.getEnemies().get(0).takeDamage(100);
@@ -94,7 +94,7 @@ class GameWorldTest {
     @Test
     void buildsOnlyOnFreeBuildableTiles() {
         BuildArea notColumn3 = (col, row) -> col != 3;
-        GameWorld world = new GameWorld(PATH, notColumn3, List.of(wave(GRUNT, 1)), 10);
+        GameWorld world = new GameWorld(PATH, notColumn3, List.of(wave(GRUNT, 1)), 10, 1000);
 
         assertFalse(world.buildTower(TowerType.GUN, 3, 0), "blocked tile");
         assertTrue(world.buildTower(TowerType.GUN, 2, 0));
@@ -108,8 +108,8 @@ class GameWorldTest {
     void towerKillsEnemyBeforeItEscapes() {
         // A long road along row 0 (6.4 s to walk) and a strong tower right next to it.
         List<Vector2> road = List.of(new Vector2(0, 32), new Vector2(640, 32));
-        TowerType strong = new TowerType("strong", "Strong", 200f, 5f, 5f, 2000f, "", "", "");
-        GameWorld world = new GameWorld(road, ANYWHERE, List.of(wave(GRUNT, 3)), 10);
+        TowerType strong = TestTypes.tower("strong", 200f, 5f, 5f, 2000f);
+        GameWorld world = new GameWorld(road, ANYWHERE, List.of(wave(GRUNT, 3)), 10, 0);
         assertTrue(world.buildTower(strong, 5, 1));
 
         world.startNextWave();
