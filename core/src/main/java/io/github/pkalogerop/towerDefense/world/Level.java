@@ -1,0 +1,141 @@
+package io.github.pkalogerop.towerDefense.world;
+
+import com.badlogic.gdx.maps.MapLayer;
+import com.badlogic.gdx.maps.MapObject;
+import com.badlogic.gdx.maps.MapProperties;
+import com.badlogic.gdx.maps.objects.PolylineMapObject;
+import com.badlogic.gdx.maps.tiled.TiledMap;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.maps.tiled.TmxMapLoader;
+import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Disposable;
+import com.badlogic.gdx.utils.GdxRuntimeException;
+import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * A playable level, read from a Tiled map.
+ *
+ * <p>The rest of the game asks this class two questions: "where do enemies walk?" ({@link #getPath()})
+ * and "can I build here?" ({@link #isBuildable(int, int)}). Enemies and towers never touch Tiled
+ * classes directly, so if we ever change how levels are stored, only this class changes.
+ *
+ * <p>Expected map layout (checked on load):
+ * <ul>
+ *   <li>20 x 10 tiles of 64 x 64 pixels</li>
+ *   <li>a tile layer named {@code ground}; tiles whose tileset property {@code buildable} is true accept towers</li>
+ *   <li>an object layer named {@code path} with exactly one polyline: the enemies' route, in order</li>
+ * </ul>
+ */
+public class Level implements Disposable {
+
+    public static final String GROUND_LAYER = "ground";
+    public static final String PATH_LAYER = "path";
+    public static final String BUILDABLE_PROPERTY = "buildable";
+
+    private final String name;
+    private final TiledMap map;
+    private final List<Vector2> path;
+    /** Indexed [col][row], with row 0 at the BOTTOM (same as our world coordinates). */
+    private final boolean[][] buildable;
+
+    /** Loads a level from a .tmx file inside the assets folder, e.g. {@code "maps/level1.tmx"}. */
+    public static Level load(String file) {
+        return new Level(file, new TmxMapLoader().load(file));
+    }
+
+    /** Takes ownership of {@code map}: {@link #dispose()} will dispose it. */
+    public Level(String name, TiledMap map) {
+        this.name = name;
+        this.map = map;
+        try {
+            checkSize();
+            this.buildable = readBuildable();
+            this.path = readPath();
+        } catch (RuntimeException e) {
+            map.dispose(); // don't leak the texture when the map is rejected
+            throw e;
+        }
+    }
+
+    private void checkSize() {
+        MapProperties p = map.getProperties();
+        int cols = p.get("width", Integer.class);
+        int rows = p.get("height", Integer.class);
+        int tileW = p.get("tilewidth", Integer.class);
+        int tileH = p.get("tileheight", Integer.class);
+        if (cols != TowerDefenseGame.MAP_COLS || rows != TowerDefenseGame.MAP_ROWS
+                || tileW != TowerDefenseGame.TILE_SIZE || tileH != TowerDefenseGame.TILE_SIZE) {
+            throw fail("map must be " + TowerDefenseGame.MAP_COLS + "x" + TowerDefenseGame.MAP_ROWS + " tiles of "
+                    + TowerDefenseGame.TILE_SIZE + "px, but is " + cols + "x" + rows + " tiles of " + tileW + "x" + tileH + "px");
+        }
+    }
+
+    private boolean[][] readBuildable() {
+        MapLayer layer = map.getLayers().get(GROUND_LAYER);
+        if (!(layer instanceof TiledMapTileLayer)) throw fail("missing tile layer '" + GROUND_LAYER + "'");
+        TiledMapTileLayer ground = (TiledMapTileLayer) layer;
+
+        boolean[][] result = new boolean[TowerDefenseGame.MAP_COLS][TowerDefenseGame.MAP_ROWS];
+        for (int col = 0; col < TowerDefenseGame.MAP_COLS; col++) {
+            for (int row = 0; row < TowerDefenseGame.MAP_ROWS; row++) {
+                // libGDX already flips Tiled's rows: getCell(col, 0) is the BOTTOM row, like our world.
+                TiledMapTileLayer.Cell cell = ground.getCell(col, row);
+                result[col][row] = cell != null && cell.getTile() != null
+                        && cell.getTile().getProperties().get(BUILDABLE_PROPERTY, false, Boolean.class);
+            }
+        }
+        return result;
+    }
+
+    private List<Vector2> readPath() {
+        MapLayer layer = map.getLayers().get(PATH_LAYER);
+        if (layer == null) throw fail("missing object layer '" + PATH_LAYER + "'");
+
+        PolylineMapObject polyline = null;
+        for (MapObject object : layer.getObjects()) {
+            if (object instanceof PolylineMapObject) {
+                if (polyline != null) throw fail("layer '" + PATH_LAYER + "' must contain exactly one polyline, found several");
+                polyline = (PolylineMapObject) object;
+            }
+        }
+        if (polyline == null) throw fail("layer '" + PATH_LAYER + "' has no polyline");
+
+        // Transformed vertices = points in world units, with the object's position applied and Y already
+        // flipped by the loader (Tiled's Y grows downward, ours grows upward). Layout: x0, y0, x1, y1, ...
+        float[] v = polyline.getPolyline().getTransformedVertices();
+        if (v.length < 4) throw fail("the path needs at least 2 points");
+        List<Vector2> points = new ArrayList<>(v.length / 2);
+        for (int i = 0; i < v.length; i += 2) points.add(new Vector2(v[i], v[i + 1]));
+        return Collections.unmodifiableList(points);
+    }
+
+    private GdxRuntimeException fail(String reason) {
+        return new GdxRuntimeException(name + ": " + reason);
+    }
+
+    public TiledMap getMap() {
+        return map;
+    }
+
+    /**
+     * Enemy route as waypoints in world units, in walking order. The first and last points may lie outside
+     * the map so enemies walk in from (and out of) the screen edge. Do not modify the returned vectors.
+     */
+    public List<Vector2> getPath() {
+        return path;
+    }
+
+    /** True if a tower may be built on this tile. Tiles outside the map are never buildable. */
+    public boolean isBuildable(int col, int row) {
+        return col >= 0 && row >= 0 && col < TowerDefenseGame.MAP_COLS && row < TowerDefenseGame.MAP_ROWS
+                && buildable[col][row];
+    }
+
+    @Override
+    public void dispose() {
+        map.dispose(); // frees the tileset texture(s) the loader created
+    }
+}

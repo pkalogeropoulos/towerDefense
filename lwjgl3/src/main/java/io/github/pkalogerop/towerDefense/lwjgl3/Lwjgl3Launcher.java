@@ -30,7 +30,7 @@ public class Lwjgl3Launcher {
 
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
-        configuration.setTitle("towerDefense");
+        configuration.setTitle("Tower Defense");
         //// Vsync limits the frames per second to what your hardware can display, and helps eliminate
         //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
         configuration.useVsync(true);
@@ -41,7 +41,11 @@ public class Lwjgl3Launcher {
         //// useful for testing performance, but can also be very stressful to some hardware.
         //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
 
-        configuration.setWindowedMode(640, 480);
+        // 1280x720 matches our virtual world size (TowerDefenseGame.WORLD_WIDTH/HEIGHT), so at this size
+        // one world unit = one pixel. The window can be resized; the FitViewport scales the game to fit.
+        configuration.setWindowedMode(1280, 720);
+        // Don't let the window get so small that the UI becomes unreadable. -1 = no maximum.
+        configuration.setWindowSizeLimits(960, 540, -1, -1);
         //// You can change these files; they are in lwjgl3/src/main/resources/ .
         //// They can also be loaded from the root of assets/ .
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
