@@ -1,10 +1,10 @@
 {
   "enemies": [
     { "id": "soldier", "maxHp": 10, "speed": 1.5, "livesCost": 1, "reward": 5,
-      "sprites": ["sprites/soldier.png"] },
+      "sprites": ["soldier"] },
     { "id": "scout",   "maxHp": 6,  "speed": 2.5, "livesCost": 1, "reward": 4,
-      "sprites": ["sprites/scout.png"] },
+      "sprites": ["scout"] },
     { "id": "tank",    "maxHp": 40, "speed": 0.8, "livesCost": 3, "reward": 25,
-      "sprites": ["sprites/tank_body.png", "sprites/tank_turret.png"] }
+      "sprites": ["tank_body", "tank_turret"] }
   ]
 }

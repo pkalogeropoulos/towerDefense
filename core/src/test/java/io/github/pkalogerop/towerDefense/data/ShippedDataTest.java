@@ -3,6 +3,8 @@ package io.github.pkalogerop.towerDefense.data;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.badlogic.gdx.files.FileHandle;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData;
 import io.github.pkalogerop.towerDefense.world.EnemyType;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.io.IOException;
@@ -11,6 +13,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -31,6 +35,19 @@ class ShippedDataTest {
                 read(ContentLoader.ENEMIES_FILE), ContentLoader.ENEMIES_FILE);
     }
 
+    /**
+     * Region names in the packed atlas. TextureAtlasData only PARSES the .atlas text file (no GPU needed), and
+     * {@code new FileHandle(File)} works without a running libGDX application.
+     */
+    private static Set<String> atlasRegions() {
+        FileHandle atlasFile = new FileHandle(Path.of("atlas/sprites.atlas").toFile());
+        assertTrue(atlasFile.exists(), "atlas/sprites.atlas missing: run gradlew packTextures");
+        TextureAtlasData data = new TextureAtlasData(atlasFile, atlasFile.parent(), false);
+        Set<String> names = new java.util.HashSet<>();
+        for (TextureAtlasData.Region region : data.getRegions()) names.add(region.name);
+        return names;
+    }
+
     @Test
     void towersAndEnemiesAreValidAndTheirSpritesExist() throws IOException {
         GameContent content = shippedContent();
@@ -43,7 +60,11 @@ class ShippedDataTest {
             assertTrue(Files.exists(Path.of(t.fireSound())), "missing sound file: " + t.fireSound());
         }
         for (EnemyType e : content.enemies()) sprites.addAll(e.sprites());
-        for (String sprite : sprites) assertTrue(Files.exists(Path.of(sprite)), "missing sprite file: " + sprite);
+        Set<String> regions = atlasRegions();
+        for (String sprite : sprites) {
+            assertTrue(regions.contains(sprite), "sprite '" + sprite + "' is not in the atlas (atlas has: "
+                    + regions.stream().sorted().collect(Collectors.joining(", ")) + ")");
+        }
     }
 
     @Test

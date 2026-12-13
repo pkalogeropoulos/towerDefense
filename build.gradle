@@ -7,8 +7,43 @@ buildscript {
     maven { url = 'https://central.sonatype.com/repository/maven-snapshots/' }
   }
   dependencies {
+    // libGDX's tools (TexturePacker) for the packTextures task below. Only the BUILD uses them; they are
+    // not part of the game.
+    classpath "com.badlogicgames.gdx:gdx-tools:$gdxVersion"
+  }
+}
 
+import com.badlogic.gdx.graphics.Texture
+import com.badlogic.gdx.tools.texturepacker.TexturePacker
 
+// Packs every image in assets-raw/sprites into ONE texture (assets/atlas/sprites.png) plus an index file
+// (assets/atlas/sprites.atlas) listing where each image ("region") is. Region name = file name without .png.
+// One texture means the SpriteBatch can draw all sprites without switching textures, i.e. in one draw call.
+// inputs/outputs let Gradle skip the task when no image changed ("up-to-date").
+tasks.register('packTextures') {
+  group = 'build'
+  description = 'Packs assets-raw/sprites into assets/atlas/sprites.atlas'
+  def input = file('assets-raw/sprites')
+  def output = file('assets/atlas')
+  inputs.dir(input)
+  outputs.dir(output)
+  doLast {
+    def settings = new TexturePacker.Settings()
+    settings.maxWidth = 1024
+    settings.maxHeight = 1024
+    // 2px gap between images, filled with copies of their edge pixels ("duplicatePadding"), so filtering
+    // never samples a neighbour's pixels: that is what causes thin lines around scaled/rotated sprites.
+    settings.paddingX = 2
+    settings.paddingY = 2
+    settings.duplicatePadding = true
+    // Linear = smooth when rotated or scaled (our turrets and enemies rotate all the time).
+    settings.filterMin = Texture.TextureFilter.Linear
+    settings.filterMag = Texture.TextureFilter.Linear
+    // Keep each image's full 64x64 frame, so our pivot measurements (e.g. HEAD_PIVOT_Y) stay valid.
+    settings.stripWhitespaceX = false
+    settings.stripWhitespaceY = false
+    delete(output)
+    TexturePacker.process(settings, input.path, output.path, 'sprites')
   }
 }
 
@@ -49,6 +84,8 @@ configure(subprojects) {
     }
   }
   processResources.dependsOn 'generateAssetList'
+  // generateAssetList (and processResources) read the assets folder, which packTextures writes into.
+  generateAssetList.dependsOn ':packTextures'
 
   compileJava {
     options.incremental = true

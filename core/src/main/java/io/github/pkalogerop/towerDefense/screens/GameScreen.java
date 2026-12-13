@@ -10,16 +10,18 @@ import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.GdxRuntimeException;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
 import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
@@ -77,10 +79,12 @@ public class GameScreen extends BaseScreen {
     /** From the head's pivot to the end of the barrel (head image: barrel ends 5 px below its top). */
     private static final float BARREL_LENGTH = 37f;
 
-    // Effect sprites (view only, not in the data files).
-    private static final String FX_FLASH = "sprites/fx_flash.png";
-    private static final String FX_SPARK = "sprites/fx_spark.png";
-    private static final String FX_SCORCH = "sprites/fx_scorch.png";
+    /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
+    private static final String ATLAS_FILE = "atlas/sprites.atlas";
+    // Effect sprites (view only, not in the data files): atlas region names.
+    private static final String FX_FLASH = "fx_flash";
+    private static final String FX_SPARK = "fx_spark";
+    private static final String FX_SCORCH = "fx_scorch";
     /** The flash flame's rounded base is 14 px above the bottom of its image: that point sits on the barrel end. */
     private static final float FLASH_BASE_Y = 14f;
     private static final float FIRE_SOUND_VOLUME = 0.35f;
@@ -95,8 +99,12 @@ public class GameScreen extends BaseScreen {
     /** Draws the Tiled map. Shares our SpriteBatch, so it does not own (or dispose) it. */
     private final OrthogonalTiledMapRenderer mapRenderer;
 
-    /** Sprite images by asset path. This screen created the textures, so it must dispose them. */
-    private final Map<String, Texture> textures = new HashMap<>();
+    /**
+     * One texture holding every sprite, plus where each one is. This screen loaded it, so it disposes it.
+     * Drawing only from this texture lets the SpriteBatch draw all sprites without switching textures.
+     */
+    private final TextureAtlas atlas;
+    /** Sprite regions by name, looked up once (findRegion searches a list, too slow for every frame). */
     private final Map<String, TextureRegion> regions = new HashMap<>();
 
     // UI (Scene2D actors, added to the stage).
@@ -104,8 +112,9 @@ public class GameScreen extends BaseScreen {
     private final TowerPanel towerPanel;
     private final GameOverPanel gameOverPanel;
     private final Label messageLabel;
-    /** F3 overlay: FPS and GL work per frame. */
+    /** F3 overlay: FPS and GL work per frame, in a dark panel at the top left of the map. */
     private final Label debugLabel;
+    private final Table debugPanel;
 
     /** Scorch marks: drawn on the ground, under towers and enemies. */
     private final Effects groundEffects = new Effects();
@@ -146,16 +155,19 @@ public class GameScreen extends BaseScreen {
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
 
-        List<String> files = new ArrayList<>();
-        for (EnemyType type : game.content.enemies()) files.addAll(type.sprites());
-        for (TowerType type : game.content.towers()) files.addAll(type.sprites());
-        files.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH));
-        for (String file : files) {
-            if (!textures.containsKey(file)) {
-                Texture texture = new Texture(file);
-                textures.put(file, texture);
-                regions.put(file, new TextureRegion(texture));
+        atlas = new TextureAtlas(ATLAS_FILE);
+        List<String> names = new ArrayList<>();
+        for (EnemyType type : game.content.enemies()) names.addAll(type.sprites());
+        for (TowerType type : game.content.towers()) names.addAll(type.sprites());
+        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH));
+        for (String name : names) {
+            TextureRegion region = atlas.findRegion(name);
+            if (region == null) {
+                atlas.dispose();
+                throw new GdxRuntimeException(ATLAS_FILE + " has no sprite '" + name
+                        + "' (add assets-raw/sprites/" + name + ".png and run gradlew packTextures)");
             }
+            regions.put(name, region);
         }
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
@@ -176,11 +188,16 @@ public class GameScreen extends BaseScreen {
         stage.addActor(messageLabel);
         stage.addActor(gameOverPanel);
 
-        debugLabel = new Label("", game.skin, "small");
-        debugLabel.setPosition(8, 8);
-        debugLabel.setTouchable(Touchable.disabled);
-        debugLabel.setVisible(false);
-        stage.addActor(debugLabel);
+        // A Label on its own has size 0x0 until something lays it out, so it goes inside a Table ("panel"
+        // background) that we pack() whenever the text changes.
+        debugLabel = new Label("", game.skin);
+        debugPanel = new Table(game.skin);
+        debugPanel.setBackground("panel");
+        debugPanel.pad(4, 4, 4, 4);
+        debugPanel.add(debugLabel);
+        debugPanel.setTouchable(Touchable.disabled);
+        debugPanel.setVisible(false);
+        stage.addActor(debugPanel);
         if (game.profiler.isEnabled()) game.profiler.disable(); // in case the previous screen left it on
 
         world.setEvents(new ScreenEvents());
@@ -237,7 +254,8 @@ public class GameScreen extends BaseScreen {
             case Input.Keys.G -> showGrid = !showGrid;
             case Input.Keys.P -> showPath = !showPath;
             case Input.Keys.F -> toggleSpeed();
-            case Input.Keys.F3 -> toggleDebugOverlay();
+            // F3, or ` (backtick, left of 1) for laptops where F-keys need Fn.
+            case Input.Keys.F3, Input.Keys.GRAVE -> toggleDebugOverlay();
             default -> {
                 return false; // not ours
             }
@@ -367,8 +385,8 @@ public class GameScreen extends BaseScreen {
     }
 
     private void toggleDebugOverlay() {
-        boolean on = !debugLabel.isVisible();
-        debugLabel.setVisible(on);
+        boolean on = !debugPanel.isVisible();
+        debugPanel.setVisible(on);
         if (on) game.profiler.enable(); else game.profiler.disable();
     }
 
@@ -385,9 +403,14 @@ public class GameScreen extends BaseScreen {
         hud.update(world, buildType, speed);
         towerPanel.update(isGameOver() ? null : selectedTower, world);
         gameOverPanel.update(world);
-        if (debugLabel.isVisible()) {
-            debugLabel.setText("FPS " + Gdx.graphics.getFramesPerSecond()
-                    + "   draw calls " + lastDrawCalls + "   texture switches " + lastTextureBindings);
+        if (debugPanel.isVisible()) {
+            String text = "FPS " + Gdx.graphics.getFramesPerSecond()
+                    + "    draw calls " + lastDrawCalls + "    texture switches " + lastTextureBindings;
+            if (!debugLabel.textEquals(text)) { // only re-layout when the numbers changed
+                debugLabel.setText(text);
+                debugPanel.pack();
+                debugPanel.setPosition(8, MAP_ROWS * TILE_SIZE - debugPanel.getHeight() - 8);
+            }
         }
     }
 
@@ -650,10 +673,10 @@ public class GameScreen extends BaseScreen {
     @Override
     public void dispose() {
         world.setEvents(null); // no more callbacks into a disposed screen
-        if (game.profiler.isEnabled() && debugLabel.isVisible()) game.profiler.disable(); // only if WE turned it on
+        if (game.profiler.isEnabled() && debugPanel.isVisible()) game.profiler.disable(); // only if WE turned it on
         super.dispose();       // the stage
         mapRenderer.dispose(); // does NOT dispose game.batch: we passed it in, so the renderer doesn't own it
         level.dispose();       // frees the map and its tileset texture
-        for (Texture texture : textures.values()) texture.dispose();
+        atlas.dispose();       // the one sprite texture
     }
 }

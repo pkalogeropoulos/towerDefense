@@ -7,9 +7,9 @@
       "turnSpeed": 540,
       "fireSound": "sounds/gun_shot.ogg",
       "sprites": {
-        "base": "sprites/tower_base_gun.png",
-        "head": "sprites/tower_head_gun.png",
-        "projectile": "sprites/bullet_gun.png"
+        "base": "tower_base_gun",
+        "head": "tower_head_gun",
+        "projectile": "bullet_gun"
       },
       "levels": [
         { "cost": 50, "range": 2.5,  "fireRate": 3,   "damage": 2 },
@@ -24,9 +24,9 @@
       "turnSpeed": 240,
       "fireSound": "sounds/cannon_shot.ogg",
       "sprites": {
-        "base": "sprites/tower_base_cannon.png",
-        "head": "sprites/tower_head_cannon.png",
-        "projectile": "sprites/bullet_cannon.png"
+        "base": "tower_base_cannon",
+        "head": "tower_head_cannon",
+        "projectile": "bullet_cannon"
       },
       "levels": [
         { "cost": 120, "range": 3.5,  "fireRate": 0.7, "damage": 12 },
