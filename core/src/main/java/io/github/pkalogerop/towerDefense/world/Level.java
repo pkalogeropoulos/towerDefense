@@ -27,12 +27,14 @@ import java.util.List;
  *   <li>20 x 10 tiles of 64 x 64 pixels</li>
  *   <li>a tile layer named {@code ground}; tiles whose tileset property {@code buildable} is true accept towers</li>
  *   <li>an object layer named {@code path} with exactly one polyline: the enemies' route, in order</li>
+ *   <li>optionally a tile layer named {@code decor} (bushes, rocks): a tile with decoration blocks building</li>
  * </ul>
  */
 public class Level implements Disposable, BuildArea {
 
     public static final String GROUND_LAYER = "ground";
     public static final String PATH_LAYER = "path";
+    public static final String DECOR_LAYER = "decor";
     public static final String BUILDABLE_PROPERTY = "buildable";
 
     private final String name;
@@ -77,14 +79,19 @@ public class Level implements Disposable, BuildArea {
         MapLayer layer = map.getLayers().get(GROUND_LAYER);
         if (!(layer instanceof TiledMapTileLayer)) throw fail("missing tile layer '" + GROUND_LAYER + "'");
         TiledMapTileLayer ground = (TiledMapTileLayer) layer;
+        MapLayer decorLayer = map.getLayers().get(DECOR_LAYER);
+        if (decorLayer != null && !(decorLayer instanceof TiledMapTileLayer)) throw fail("'" + DECOR_LAYER + "' must be a tile layer");
+        TiledMapTileLayer decor = (TiledMapTileLayer) decorLayer; // null when the map has no decor layer
 
         boolean[][] result = new boolean[TowerDefenseGame.MAP_COLS][TowerDefenseGame.MAP_ROWS];
         for (int col = 0; col < TowerDefenseGame.MAP_COLS; col++) {
             for (int row = 0; row < TowerDefenseGame.MAP_ROWS; row++) {
                 // libGDX already flips Tiled's rows: getCell(col, 0) is the BOTTOM row, like our world.
                 TiledMapTileLayer.Cell cell = ground.getCell(col, row);
-                result[col][row] = cell != null && cell.getTile() != null
+                boolean groundAllows = cell != null && cell.getTile() != null
                         && cell.getTile().getProperties().get(BUILDABLE_PROPERTY, false, Boolean.class);
+                boolean decorated = decor != null && decor.getCell(col, row) != null;
+                result[col][row] = groundAllows && !decorated;
             }
         }
         return result;

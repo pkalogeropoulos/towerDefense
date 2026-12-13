@@ -35,15 +35,19 @@ public final class ContentLoader {
 
     public static final String TOWERS_FILE = "data/towers.json";
     public static final String ENEMIES_FILE = "data/enemies.json";
+    public static final String LEVELS_FILE = "data/levels.json";
 
     private ContentLoader() {
     }
 
     // ------------------------------------------------------------------- entry points for the game
 
-    /** Loads {@link #TOWERS_FILE} and {@link #ENEMIES_FILE} from the assets folder. */
+    /** Loads {@link #TOWERS_FILE}, {@link #ENEMIES_FILE} and {@link #LEVELS_FILE} from the assets folder. */
     public static GameContent loadContent() {
-        return parseContent(read(TOWERS_FILE), TOWERS_FILE, read(ENEMIES_FILE), ENEMIES_FILE);
+        return new GameContent(
+                parseTowers(read(TOWERS_FILE), TOWERS_FILE),
+                parseEnemies(read(ENEMIES_FILE), ENEMIES_FILE),
+                parseLevelList(read(LEVELS_FILE), LEVELS_FILE));
     }
 
     /** Loads a level file from the assets folder, e.g. {@code "data/levels/level1.json"}. */
@@ -58,8 +62,24 @@ public final class ContentLoader {
 
     // ------------------------------------------------------------------------------------- parsing
 
+    /** Towers and enemies only, with an empty level list (for tests that don't need levels). */
     public static GameContent parseContent(String towersJson, String towersName, String enemiesJson, String enemiesName) {
-        return new GameContent(parseTowers(towersJson, towersName), parseEnemies(enemiesJson, enemiesName));
+        return new GameContent(parseTowers(towersJson, towersName), parseEnemies(enemiesJson, enemiesName), List.of());
+    }
+
+    /** The ordered level list: ids must be unique, since saved progress is keyed by id. */
+    public static List<LevelInfo> parseLevelList(String json, String fileName) {
+        Node root = parseRoot(json, fileName);
+        List<LevelInfo> levels = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        for (Node l : root.array("levels", "level")) {
+            String id = l.string("id");
+            l = l.renamed(fileName + ": level '" + id + "'");
+            if (!ids.add(id)) throw l.error("duplicate id '" + id + "'");
+            levels.add(new LevelInfo(id, l.string("name"), l.string("file")));
+        }
+        if (levels.isEmpty()) throw root.error("'levels' must contain at least one level");
+        return levels;
     }
 
     static List<TowerType> parseTowers(String json, String fileName) {

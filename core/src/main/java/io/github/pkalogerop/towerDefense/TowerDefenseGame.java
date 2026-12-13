@@ -9,6 +9,9 @@ import com.badlogic.gdx.graphics.profiling.GLProfiler;
 import io.github.pkalogerop.towerDefense.audio.SoundBank;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
+import io.github.pkalogerop.towerDefense.save.PreferencesStore;
+import io.github.pkalogerop.towerDefense.save.Progress;
+import io.github.pkalogerop.towerDefense.save.Settings;
 import io.github.pkalogerop.towerDefense.screens.MainMenuScreen;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 
@@ -30,8 +33,8 @@ public class TowerDefenseGame extends Game {
     public static final int MAP_COLS = 20;
     public static final int MAP_ROWS = 10;
 
-    /** The level the Play button starts. */
-    public static final String FIRST_LEVEL = "data/levels/level1.json";
+    /** Unique prefix for this game's saved files (Preferences are shared by all libGDX apps of a user). */
+    private static final String SAVE_PREFIX = "io.github.pkalogerop.towerDefense.";
 
     /** Draws textures and text. */
     public SpriteBatch batch;
@@ -48,6 +51,10 @@ public class TowerDefenseGame extends Game {
      * because counting every GL call costs a little performance itself.
      */
     public GLProfiler profiler;
+    /** Player settings (volume, fullscreen, ...), saved to Preferences. */
+    public Settings settings;
+    /** Unlocked levels and stars, saved to Preferences. */
+    public Progress progress;
 
     @Override
     public void create() {
@@ -57,7 +64,20 @@ public class TowerDefenseGame extends Game {
         content = ContentLoader.loadContent(); // invalid data stops the game here, with a precise message
         sounds = new SoundBank();
         profiler = new GLProfiler(Gdx.graphics);
+        settings = new Settings(new PreferencesStore(SAVE_PREFIX + "settings"));
+        progress = new Progress(new PreferencesStore(SAVE_PREFIX + "progress"), content.levels());
+        sounds.setMasterVolume(settings.volume());
+        applyDisplayMode();
         setScreen(new MainMenuScreen(this));
+    }
+
+    /** Fullscreen at the monitor's current resolution, or a 1280x720 window, as the settings say. */
+    public void applyDisplayMode() {
+        if (settings.fullscreen()) {
+            if (!Gdx.graphics.isFullscreen()) Gdx.graphics.setFullscreenMode(Gdx.graphics.getDisplayMode());
+        } else if (Gdx.graphics.isFullscreen()) {
+            Gdx.graphics.setWindowedMode((int) WORLD_WIDTH, (int) WORLD_HEIGHT);
+        }
     }
 
     /**

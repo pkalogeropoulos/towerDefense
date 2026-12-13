@@ -68,17 +68,27 @@ class ShippedDataTest {
     }
 
     @Test
-    void everyLevelIsValidAndItsMapExists() throws IOException {
+    void everyListedLevelIsValidAndItsMapExists() throws IOException {
         GameContent content = shippedContent();
-        List<Path> levels;
-        try (Stream<Path> files = Files.list(Path.of("data/levels"))) {
-            levels = files.filter(p -> p.toString().endsWith(".json")).sorted().toList();
-        }
-        assertFalse(levels.isEmpty(), "no level files in data/levels");
+        List<LevelInfo> levels = ContentLoader.parseLevelList(read(ContentLoader.LEVELS_FILE), ContentLoader.LEVELS_FILE);
 
-        for (Path file : levels) {
-            LevelData level = ContentLoader.parseLevel(read(file.toString()), file.toString(), content);
-            assertTrue(Files.exists(Path.of(level.mapFile())), file + ": missing map file " + level.mapFile());
+        for (LevelInfo info : levels) {
+            assertTrue(Files.exists(Path.of(info.file())), "levels.json: level '" + info.id() + "': missing file " + info.file());
+            LevelData level = ContentLoader.parseLevel(read(info.file()), info.file(), content);
+            assertTrue(Files.exists(Path.of(level.mapFile())), info.file() + ": missing map file " + level.mapFile());
+        }
+    }
+
+    /** A level file that isn't in levels.json can never be played: almost certainly a mistake. */
+    @Test
+    void everyLevelFileIsListed() throws IOException {
+        Set<String> listed = ContentLoader.parseLevelList(read(ContentLoader.LEVELS_FILE), ContentLoader.LEVELS_FILE)
+                .stream().map(LevelInfo::file).collect(Collectors.toSet());
+        try (Stream<Path> files = Files.list(Path.of("data/levels"))) {
+            for (Path file : files.filter(p -> p.toString().endsWith(".json")).toList()) {
+                String asset = "data/levels/" + file.getFileName();
+                assertTrue(listed.contains(asset), asset + " is not listed in " + ContentLoader.LEVELS_FILE);
+            }
         }
     }
 }

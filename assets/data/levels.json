@@ -1,0 +1,7 @@
+{
+  "levels": [
+    { "id": "level1", "name": "First Steps", "file": "data/levels/level1.json" },
+    { "id": "level2", "name": "Serpentine",  "file": "data/levels/level2.json" },
+    { "id": "level3", "name": "Horseshoe",   "file": "data/levels/level3.json" }
+  ]
+}

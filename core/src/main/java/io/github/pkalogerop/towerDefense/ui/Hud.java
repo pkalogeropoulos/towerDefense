@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The top bar: gold / lives / wave on the left, the tower shop in the middle, wave and menu buttons on the right.
+ * The top bar: gold / lives / wave on the left, the tower shop in the middle, wave, speed and pause on the right.
  *
  * <p>It never changes the game itself: buttons call back into the screen (the {@code on...} lambdas), and the
  * screen asks the GameWorld. Each frame the screen calls {@link #update} so the bar shows the current values.
@@ -39,7 +39,7 @@ public class Hud extends Table {
     private int shownSpeed = -1;
 
     public Hud(UiSkin skin, List<TowerType> towerTypes, Consumer<TowerType> onShop, Runnable onNextWave,
-               Runnable onSpeed, Runnable onMenu) {
+               Runnable onSpeed, Runnable onPause) {
         super(skin);
         setBackground("panel");
         setBounds(0, TowerDefenseGame.MAP_ROWS * TowerDefenseGame.TILE_SIZE, TowerDefenseGame.WORLD_WIDTH, HEIGHT);
@@ -89,16 +89,16 @@ public class Hud extends Table {
                 onSpeed.run();
             }
         });
-        TextButton menuButton = new TextButton("Menu", skin, "small");
-        menuButton.addListener(new ChangeListener() {
+        TextButton pauseButton = new TextButton("Pause", skin, "small");
+        pauseButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
-                onMenu.run();
+                onPause.run();
             }
         });
         add(nextWaveButton).height(48).padRight(10);
         add(speedButton).width(78).height(40).padRight(10);
-        add(menuButton).height(40);
+        add(pauseButton).height(40);
     }
 
     /**

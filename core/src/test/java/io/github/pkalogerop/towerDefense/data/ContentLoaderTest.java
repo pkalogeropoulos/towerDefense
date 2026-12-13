@@ -160,6 +160,25 @@ class ContentLoaderTest {
     }
 
     @Test
+    void loadsTheLevelListInOrder() {
+        List<LevelInfo> levels = ContentLoader.parseLevelList("""
+                { "levels": [ { "id": "l1", "name": "One", "file": "data/levels/l1.json" },
+                              { "id": "l2", "name": "Two", "file": "data/levels/l2.json" } ] }
+                """, "levels.json");
+        assertEquals(List.of(new LevelInfo("l1", "One", "data/levels/l1.json"),
+                new LevelInfo("l2", "Two", "data/levels/l2.json")), levels);
+    }
+
+    @Test
+    void duplicateLevelIdsAreReported() {
+        String message = assertThrows(DataException.class, () -> ContentLoader.parseLevelList("""
+                { "levels": [ { "id": "l1", "name": "One", "file": "a.json" },
+                              { "id": "l1", "name": "Two", "file": "b.json" } ] }
+                """, "levels.json")).getMessage();
+        assertEquals("levels.json: level 'l1': duplicate id 'l1'", message);
+    }
+
+    @Test
     void brokenJsonIsReportedWithTheFileName() {
         String message = levelError("{ \"map\": ");
         assertEquals(true, message.startsWith("level.json: invalid JSON"), message);

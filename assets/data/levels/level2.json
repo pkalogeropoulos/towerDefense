@@ -1,0 +1,25 @@
+{
+  "map": "maps/level2.tmx",
+  "startingGold": 150,
+  "startingLives": 20,
+  "waveClearBonus": 35,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier", "count": 10, "interval": 0.6 }
+    ] },
+    { "groups": [
+        { "enemy": "soldier", "count": 12, "interval": 0.5 },
+        { "enemy": "scout",   "count": 8,  "interval": 0.35, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "scout",   "count": 8,  "interval": 0.35 },
+        { "enemy": "soldier", "count": 14, "interval": 0.45, "delay": 1 },
+        { "enemy": "tank",    "count": 5,  "interval": 2.2, "delay": 1.5 }
+    ] },
+    { "groups": [
+        { "enemy": "tank",    "count": 6,  "interval": 1.8 },
+        { "enemy": "soldier", "count": 24, "interval": 0.3, "delay": 1 },
+        { "enemy": "scout",   "count": 16, "interval": 0.22, "delay": 1 }
+    ] }
+  ]
+}

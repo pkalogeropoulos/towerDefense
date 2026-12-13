@@ -29,8 +29,11 @@ import io.github.pkalogerop.towerDefense.effects.Effects;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
 import io.github.pkalogerop.towerDefense.data.LevelData;
+import io.github.pkalogerop.towerDefense.data.LevelInfo;
 import io.github.pkalogerop.towerDefense.ui.GameOverPanel;
 import io.github.pkalogerop.towerDefense.ui.Hud;
+import io.github.pkalogerop.towerDefense.ui.PausePanel;
+import io.github.pkalogerop.towerDefense.ui.SettingsPanel;
 import io.github.pkalogerop.towerDefense.ui.TowerPanel;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 import io.github.pkalogerop.towerDefense.world.Enemy;
@@ -92,8 +95,10 @@ public class GameScreen extends BaseScreen {
     private static final float MESSAGE_SECONDS = 1.5f;
     private static final float ERROR_MESSAGE_SECONDS = 8f;
 
-    /** The level's JSON file, kept for "Play again" and F5. */
-    private final String levelFile;
+    /** Position in data/levels.json, kept for Retry, Next level and F5. */
+    private final int levelIndex;
+    private final LevelInfo levelInfo;
+    private final int startingLives;
     private final Level level;
     private final GameWorld world;
     /** Draws the Tiled map. Shares our SpriteBatch, so it does not own (or dispose) it. */
@@ -111,6 +116,8 @@ public class GameScreen extends BaseScreen {
     private final Hud hud;
     private final TowerPanel towerPanel;
     private final GameOverPanel gameOverPanel;
+    private final PausePanel pausePanel;
+    private final SettingsPanel settingsPanel;
     private final Label messageLabel;
     /** F3 overlay: FPS and GL work per frame, in a dark panel at the top left of the map. */
     private final Label debugLabel;
@@ -123,6 +130,8 @@ public class GameScreen extends BaseScreen {
 
     /** Game speed multiplier, 1 or 2 (key F / HUD button). */
     private int speed = 1;
+    /** While true the world and effects don't advance; the UI keeps working. */
+    private boolean paused;
     /** Profiler numbers of the last finished frame, shown by the F3 overlay. */
     private int lastDrawCalls;
     private int lastTextureBindings;
@@ -144,11 +153,13 @@ public class GameScreen extends BaseScreen {
     private boolean showGrid = false;
     private boolean showPath = false;
 
-    /** @param levelFile the level's JSON file inside assets, e.g. {@link TowerDefenseGame#FIRST_LEVEL} */
-    public GameScreen(TowerDefenseGame game, String levelFile) {
+    /** @param levelIndex position of the level in data/levels.json (0 = first level) */
+    public GameScreen(TowerDefenseGame game, int levelIndex) {
         super(game);
-        this.levelFile = levelFile;
-        LevelData data = ContentLoader.loadLevel(levelFile, game.content);
+        this.levelIndex = levelIndex;
+        this.levelInfo = game.content.levels().get(levelIndex);
+        LevelData data = ContentLoader.loadLevel(levelInfo.file(), game.content);
+        this.startingLives = data.startingLives();
         level = Level.load(data.mapFile());
         world = new GameWorld(level.getPath(), level, data.waves(),
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
@@ -172,9 +183,11 @@ public class GameScreen extends BaseScreen {
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
         hud = new Hud(game.skin, game.content.towers(), this::toggleBuildMode, world::startNextWave,
-                this::toggleSpeed, this::goToMenu);
+                this::toggleSpeed, this::pause);
         towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
-        gameOverPanel = new GameOverPanel(game.skin, this::playAgain, this::goToMenu);
+        gameOverPanel = new GameOverPanel(game.skin, this::nextLevel, this::playAgain, this::goToLevelSelect);
+        pausePanel = new PausePanel(game.skin, this::resumeGame, this::playAgain, this::openSettings, this::goToLevelSelect);
+        settingsPanel = new SettingsPanel(game, this::closeSettings);
         messageLabel = new Label("", game.skin);
         messageLabel.setColor(UiSkin.WARNING);
         messageLabel.setAlignment(Align.top);
@@ -187,6 +200,8 @@ public class GameScreen extends BaseScreen {
         stage.addActor(hud);
         stage.addActor(messageLabel);
         stage.addActor(gameOverPanel);
+        stage.addActor(pausePanel);
+        stage.addActor(settingsPanel);
 
         // A Label on its own has size 0x0 until something lays it out, so it goes inside a Table ("panel"
         // background) that we pack() whenever the text changes.
@@ -201,6 +216,7 @@ public class GameScreen extends BaseScreen {
         if (game.profiler.isEnabled()) game.profiler.disable(); // in case the previous screen left it on
 
         world.setEvents(new ScreenEvents());
+        if (game.settings.showFps()) toggleDebugOverlay();
     }
 
     // ------------------------------------------------------------------------------------------ input
@@ -211,7 +227,7 @@ public class GameScreen extends BaseScreen {
         return new InputAdapter() {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-                if (isGameOver()) return true;
+                if (isGameOver() || paused) return true; // the map is frozen behind a panel
                 updateHover();
                 if (button == Input.Buttons.RIGHT) {
                     clearModes();
@@ -229,16 +245,28 @@ public class GameScreen extends BaseScreen {
     }
 
     private boolean handleKey(int keycode) {
-        if (isGameOver()) {
-            if (keycode == Input.Keys.ENTER) playAgain();
-            else if (keycode == Input.Keys.ESCAPE) goToMenu();
+        if (settingsPanel.isOpen()) {
+            if (keycode == Input.Keys.ESCAPE) closeSettings(); // back to the pause panel
             return true;
+        }
+        if (isGameOver()) {
+            if (keycode == Input.Keys.ENTER) {
+                if (world.getState() == GameWorld.State.WON && hasNextLevel()) nextLevel();
+                else playAgain();
+            } else if (keycode == Input.Keys.ESCAPE) {
+                goToLevelSelect();
+            }
+            return true;
+        }
+        if (paused) {
+            if (keycode == Input.Keys.ESCAPE) resumeGame();
+            return true; // no shortcuts while paused
         }
         switch (keycode) {
             case Input.Keys.ESCAPE -> {
-                // First Esc cancels build mode / selection; Esc with nothing to cancel opens the menu.
+                // First Esc cancels build mode / selection; Esc with nothing to cancel pauses.
                 if (buildType != null || selectedTower != null) clearModes();
-                else goToMenu();
+                else pause();
             }
             case Input.Keys.SPACE -> world.startNextWave(); // ignored mid-wave
             case Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3, Input.Keys.NUM_4, Input.Keys.NUM_5,
@@ -319,7 +347,47 @@ public class GameScreen extends BaseScreen {
     }
 
     private void playAgain() {
-        game.changeScreen(new GameScreen(game, levelFile));
+        game.changeScreen(new GameScreen(game, levelIndex));
+    }
+
+    private boolean hasNextLevel() {
+        return levelIndex + 1 < game.content.levels().size();
+    }
+
+    private void nextLevel() {
+        if (hasNextLevel()) game.changeScreen(new GameScreen(game, levelIndex + 1));
+    }
+
+    /**
+     * Freezes the game and shows the pause panel. Also called by libGDX when the window is minimised:
+     * {@link com.badlogic.gdx.Screen#pause()}, so the game never runs on while the player is away.
+     */
+    @Override
+    public void pause() {
+        if (paused || isGameOver()) return;
+        paused = true;
+        clearModes();
+        pausePanel.setVisible(true);
+        pausePanel.toFront();
+    }
+
+    /**
+     * Not named resume(): Screen.resume() is called by libGDX when the window comes back, and the game should
+     * stay paused until the player chooses Resume.
+     */
+    private void resumeGame() {
+        paused = false;
+        pausePanel.setVisible(false);
+    }
+
+    private void openSettings() {
+        pausePanel.setVisible(false);
+        settingsPanel.open();
+    }
+
+    private void closeSettings() {
+        settingsPanel.close();
+        if (paused) pausePanel.setVisible(true);
     }
 
     /**
@@ -330,7 +398,7 @@ public class GameScreen extends BaseScreen {
         GameContent oldContent = game.content;
         try {
             game.content = ContentLoader.loadContent();
-            game.changeScreen(new GameScreen(game, levelFile)); // also loads and validates the level file
+            game.changeScreen(new GameScreen(game, Math.min(levelIndex, game.content.levels().size() - 1))); // validates the level too
         } catch (RuntimeException e) { // DataException, or e.g. a missing map/sprite file
             game.content = oldContent;
             Gdx.app.error("Data", "Reload failed", e);
@@ -338,8 +406,8 @@ public class GameScreen extends BaseScreen {
         }
     }
 
-    private void goToMenu() {
-        game.changeScreen(new MainMenuScreen(game));
+    private void goToLevelSelect() {
+        game.changeScreen(new LevelSelectScreen(game));
     }
 
     /** Shows a short warning that fades out. */
@@ -393,16 +461,17 @@ public class GameScreen extends BaseScreen {
     @Override
     protected void update(float delta) {
         updateHover();
-        // 2x speed = two normal steps per frame, NOT one step of 2 * delta: each step stays as small (and
-        // accurate) as at 1x, the same reason we cap delta in BaseScreen.
-        for (int i = 0; i < speed; i++) world.update(delta);
-        groundEffects.update(delta * speed);
-        airEffects.update(delta * speed);
+        if (!paused) {
+            // 2x speed = two normal steps per frame, NOT one step of 2 * delta: each step stays as small (and
+            // accurate) as at 1x, the same reason we cap delta in BaseScreen.
+            for (int i = 0; i < speed; i++) world.update(delta);
+            groundEffects.update(delta * speed);
+            airEffects.update(delta * speed);
+        }
 
         // Refresh the UI from the (possibly changed) game state.
         hud.update(world, buildType, speed);
         towerPanel.update(isGameOver() ? null : selectedTower, world);
-        gameOverPanel.update(world);
         if (debugPanel.isVisible()) {
             String text = "FPS " + Gdx.graphics.getFramesPerSecond()
                     + "    draw calls " + lastDrawCalls + "    texture switches " + lastTextureBindings;
@@ -646,11 +715,14 @@ public class GameScreen extends BaseScreen {
         @Override
         public void gameWon() {
             game.sounds.playPlain(Sfx.VICTORY);
+            int stars = game.progress.recordWin(levelInfo.id(), world.getLives(), startingLives); // saved + unlocks next
+            gameOverPanel.showWin(levelInfo.name(), stars, world.getLives(), startingLives, hasNextLevel());
         }
 
         @Override
         public void gameLost() {
             game.sounds.playPlain(Sfx.DEFEAT);
+            gameOverPanel.showLoss(levelInfo.name(), world.getWaveNumber(), world.getWaveCount());
         }
     }
 
