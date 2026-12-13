@@ -4,9 +4,21 @@ eclipse.project.name = appName + '-core'
 dependencies {
   api "com.badlogicgames.gdx:gdx:$gdxVersion"
 
+  // Unit tests (JUnit 5). Like Maven's <scope>test</scope>: only on the test classpath, never shipped.
+  // The "platform" BOM pins all JUnit module versions together, like Maven's <dependencyManagement>.
+  testImplementation platform("org.junit:junit-bom:$junitVersion")
+  testImplementation "org.junit.jupiter:junit-jupiter"
+  testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+
   if(enableGraalNative == 'true') {
     implementation "io.github.berstanio:gdx-svmhelper-annotations:$graalHelperVersion"
   }
+}
+
+// Run tests with the JUnit 5 engine (Gradle's equivalent of configuring Maven Surefire).
+test {
+  useJUnitPlatform()
+  testLogging { events "failed"; exceptionFormat "full" }
 }
 
 jar {

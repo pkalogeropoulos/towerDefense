@@ -30,6 +30,9 @@ public abstract class BaseScreen extends ScreenAdapter {
      */
     protected final Viewport viewport;
 
+    /** Longest time step the game logic is allowed to take in one frame (seconds). */
+    private static final float MAX_DELTA = 0.05f;
+
     private final Color background = new Color(0.10f, 0.12f, 0.15f, 1f);
 
     protected BaseScreen(TowerDefenseGame game) {
@@ -58,7 +61,9 @@ public abstract class BaseScreen extends ScreenAdapter {
         // 4. Paint the game background inside the viewport only.
         paintBackground();
 
-        update(delta);
+        // Cap delta: while the window is dragged or the PC hiccups, a frame can take 0.5 s or more.
+        // Without the cap, enemies would jump far ahead in one step. The game slows down a little instead.
+        update(Math.min(delta, MAX_DELTA));
         draw();
     }
 
