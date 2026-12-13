@@ -5,6 +5,7 @@
       "name": "Gun",
       "projectileSpeed": 8,
       "turnSpeed": 540,
+      "fireSound": "sounds/gun_shot.ogg",
       "sprites": {
         "base": "sprites/tower_base_gun.png",
         "head": "sprites/tower_head_gun.png",
@@ -21,6 +22,7 @@
       "name": "Cannon",
       "projectileSpeed": 6,
       "turnSpeed": 240,
+      "fireSound": "sounds/cannon_shot.ogg",
       "sprites": {
         "base": "sprites/tower_base_cannon.png",
         "head": "sprites/tower_head_cannon.png",

@@ -20,7 +20,7 @@ class ContentLoaderTest {
 
     private static final String TOWERS = """
             { "towers": [ {
-                "id": "gun", "name": "Gun", "projectileSpeed": 8, "turnSpeed": 540,
+                "id": "gun", "name": "Gun", "projectileSpeed": 8, "turnSpeed": 540, "fireSound": "f.ogg",
                 "sprites": { "base": "b.png", "head": "h.png", "projectile": "p.png" },
                 "levels": [
                   { "cost": 50, "range": 2.5, "fireRate": 3, "damage": 2 },
@@ -59,6 +59,7 @@ class ContentLoaderTest {
         assertEquals(8 * TILE, gun.projectileSpeed(), 0.001f);
         assertEquals(540f, gun.turnSpeed(), 0.001f, "degrees per second: no conversion");
         assertEquals("h.png", gun.headSprite());
+        assertEquals("f.ogg", gun.fireSound());
         assertEquals(2, gun.levels().size());
         assertEquals(new TowerType.Level(50, 2.5f * TILE, 3f, 2f), gun.levels().get(0));
         assertEquals(40, gun.levels().get(1).cost());

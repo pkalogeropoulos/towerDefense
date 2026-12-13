@@ -24,6 +24,6 @@ final class TestTypes {
     /** A free, single-level tower type without sprites, with a given turn speed (degrees per second). */
     static TowerType tower(String id, float range, float fireRate, float damage, float projectileSpeed, float turnSpeed) {
         return new TowerType(id, id, projectileSpeed, turnSpeed,
-                List.of(new TowerType.Level(0, range, fireRate, damage)), "", "", "");
+                List.of(new TowerType.Level(0, range, fireRate, damage)), "", "", "", "");
     }
 }

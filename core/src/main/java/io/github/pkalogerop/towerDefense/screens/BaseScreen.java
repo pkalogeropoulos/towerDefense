@@ -7,7 +7,11 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import io.github.pkalogerop.towerDefense.audio.SoundBank;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -54,6 +58,15 @@ public abstract class BaseScreen extends ScreenAdapter {
         // Apply once now so the camera is valid before the first resize() call.
         this.viewport.update((int) TowerDefenseGame.WORLD_WIDTH, (int) TowerDefenseGame.WORLD_HEIGHT, true);
         this.stage = new Stage(viewport, game.batch);
+
+        // One listener for EVERY button on this screen: Scene2D events "bubble" up from the clicked actor
+        // through its parents to the root, so the root sees all of them.
+        stage.getRoot().addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (actor instanceof Button) game.sounds.playPlain(SoundBank.Sfx.CLICK);
+            }
+        });
     }
 
     /** Game logic for this frame. {@code delta} = seconds since last frame (about 0.016 at 60 FPS). */
@@ -88,6 +101,12 @@ public abstract class BaseScreen extends ScreenAdapter {
         // 5. UI on top: act() runs actor logic/animations, draw() renders them.
         stage.act(dt);
         stage.draw();
+
+        afterFrame();
+    }
+
+    /** Called after everything was drawn (e.g. to read and reset the GL profiler). Default: nothing. */
+    protected void afterFrame() {
     }
 
     private void paintBackground() {

@@ -38,7 +38,10 @@ class ShippedDataTest {
         assertFalse(content.enemies().isEmpty());
 
         List<String> sprites = new ArrayList<>();
-        for (TowerType t : content.towers()) sprites.addAll(t.sprites());
+        for (TowerType t : content.towers()) {
+            sprites.addAll(t.sprites());
+            assertTrue(Files.exists(Path.of(t.fireSound())), "missing sound file: " + t.fireSound());
+        }
         for (EnemyType e : content.enemies()) sprites.addAll(e.sprites());
         for (String sprite : sprites) assertTrue(Files.exists(Path.of(sprite)), "missing sprite file: " + sprite);
     }

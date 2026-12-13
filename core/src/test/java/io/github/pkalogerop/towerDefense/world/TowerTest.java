@@ -61,7 +61,7 @@ class TowerTest {
     void upgradeAppliesNewStatsButShotsInFlightKeepTheirDamage() {
         TowerType twoLevels = new TowerType("two", "Two", 1000f, TestTypes.INSTANT_TURN, List.of(
                 new TowerType.Level(0, 100f, 2f, 1f),
-                new TowerType.Level(0, 150f, 4f, 5f)), "", "", "");
+                new TowerType.Level(0, 150f, 4f, 5f)), "", "", "", "");
         Tower upgradable = new Tower(twoLevels, 0, 0);
         Enemy enemy = enemyAfter(0.5f);
 

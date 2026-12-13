@@ -18,6 +18,8 @@ public class Projectile {
     /** Where we are flying to: the target's position, frozen once the target is gone. */
     private final Vector2 destination;
     private boolean done;
+    /** True if this projectile arrived while its target was still valid, i.e. it dealt damage. */
+    private boolean hit;
 
     public Projectile(TowerType source, float damage, Vector2 start, Enemy target) {
         this.source = source;
@@ -37,7 +39,10 @@ public class Projectile {
         if (step >= dist) {
             position.set(destination);
             done = true;
-            if (targetValid) target.takeDamage(damage);
+            if (targetValid) {
+                target.takeDamage(damage);
+                hit = true;
+            }
         } else {
             position.x += (destination.x - position.x) / dist * step;
             position.y += (destination.y - position.y) / dist * step;
@@ -46,6 +51,11 @@ public class Projectile {
 
     private boolean isTargetValid() {
         return !target.isDead() && !target.hasEscaped();
+    }
+
+    /** True if the projectile hit its target (only ever true once it is {@link #isDone()}). */
+    public boolean hasHit() {
+        return hit;
     }
 
     /** True once the projectile has arrived (hit or fizzled); it should then be removed. */

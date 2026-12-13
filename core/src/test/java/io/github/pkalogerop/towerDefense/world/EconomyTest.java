@@ -21,10 +21,10 @@ class EconomyTest {
     private static final TowerType GUN = new TowerType("gun", "Gun", 500f, 500f, List.of(
             new TowerType.Level(50, 160f, 3f, 2f),
             new TowerType.Level(40, 176f, 3.5f, 3f),
-            new TowerType.Level(70, 192f, 4f, 4.5f)), "", "", "");
+            new TowerType.Level(70, 192f, 4f, 4.5f)), "", "", "", "");
     /** Costs 120. */
     private static final TowerType CANNON = new TowerType("cannon", "Cannon", 500f, 500f, List.of(
-            new TowerType.Level(120, 224f, 0.7f, 12f)), "", "", "");
+            new TowerType.Level(120, 224f, 0.7f, 12f)), "", "", "", "");
     private static final int WAVE_BONUS = 30;
 
     /** 100 units long, walked at 100 units/s: an enemy escapes 1 second after spawning. */

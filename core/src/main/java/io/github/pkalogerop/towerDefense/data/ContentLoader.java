@@ -88,7 +88,8 @@ public final class ContentLoader {
                     t.positive("projectileSpeed") * TILE_SIZE,
                     t.positive("turnSpeed"),
                     levels,
-                    sprites.string("base"), sprites.string("head"), sprites.string("projectile")));
+                    sprites.string("base"), sprites.string("head"), sprites.string("projectile"),
+                    t.string("fireSound")));
         }
         if (towers.isEmpty()) throw root.error("'towers' must contain at least one tower");
         return towers;

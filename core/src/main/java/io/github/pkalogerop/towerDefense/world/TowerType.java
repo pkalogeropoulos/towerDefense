@@ -14,9 +14,10 @@ import java.util.List;
  * @param baseSprite       fixed bottom image
  * @param headSprite       turret image that rotates towards the target (Kenney heads point UP)
  * @param projectileSprite bullet image
+ * @param fireSound        sound file played on every shot
  */
 public record TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
-                        String baseSprite, String headSprite, String projectileSprite) {
+                        String baseSprite, String headSprite, String projectileSprite, String fireSound) {
 
     /**
      * Stats of one tower level.

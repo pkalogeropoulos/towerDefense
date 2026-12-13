@@ -14,12 +14,16 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.math.Interpolation;
+import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
-import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
+import io.github.pkalogerop.towerDefense.effects.Effects;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
 import io.github.pkalogerop.towerDefense.data.LevelData;
@@ -29,6 +33,7 @@ import io.github.pkalogerop.towerDefense.ui.TowerPanel;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 import io.github.pkalogerop.towerDefense.world.Enemy;
 import io.github.pkalogerop.towerDefense.world.EnemyType;
+import io.github.pkalogerop.towerDefense.world.GameEvents;
 import io.github.pkalogerop.towerDefense.world.GameWorld;
 import io.github.pkalogerop.towerDefense.world.Level;
 import io.github.pkalogerop.towerDefense.world.Projectile;
@@ -69,6 +74,16 @@ public class GameScreen extends BaseScreen {
      */
     private static final float HEAD_ANGLE_OFFSET = -90f;
     private static final float HEAD_PIVOT_Y = 22f;
+    /** From the head's pivot to the end of the barrel (head image: barrel ends 5 px below its top). */
+    private static final float BARREL_LENGTH = 37f;
+
+    // Effect sprites (view only, not in the data files).
+    private static final String FX_FLASH = "sprites/fx_flash.png";
+    private static final String FX_SPARK = "sprites/fx_spark.png";
+    private static final String FX_SCORCH = "sprites/fx_scorch.png";
+    /** The flash flame's rounded base is 14 px above the bottom of its image: that point sits on the barrel end. */
+    private static final float FLASH_BASE_Y = 14f;
+    private static final float FIRE_SOUND_VOLUME = 0.35f;
 
     private static final float MESSAGE_SECONDS = 1.5f;
     private static final float ERROR_MESSAGE_SECONDS = 8f;
@@ -89,6 +104,19 @@ public class GameScreen extends BaseScreen {
     private final TowerPanel towerPanel;
     private final GameOverPanel gameOverPanel;
     private final Label messageLabel;
+    /** F3 overlay: FPS and GL work per frame. */
+    private final Label debugLabel;
+
+    /** Scorch marks: drawn on the ground, under towers and enemies. */
+    private final Effects groundEffects = new Effects();
+    /** Flashes and sparks: drawn above everything else in the world. */
+    private final Effects airEffects = new Effects();
+
+    /** Game speed multiplier, 1 or 2 (key F / HUD button). */
+    private int speed = 1;
+    /** Profiler numbers of the last finished frame, shown by the F3 overlay. */
+    private int lastDrawCalls;
+    private int lastTextureBindings;
 
     /** Tower type placed by clicks, or null when not in build mode. */
     private TowerType buildType;
@@ -121,6 +149,7 @@ public class GameScreen extends BaseScreen {
         List<String> files = new ArrayList<>();
         for (EnemyType type : game.content.enemies()) files.addAll(type.sprites());
         for (TowerType type : game.content.towers()) files.addAll(type.sprites());
+        files.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH));
         for (String file : files) {
             if (!textures.containsKey(file)) {
                 Texture texture = new Texture(file);
@@ -130,7 +159,8 @@ public class GameScreen extends BaseScreen {
         }
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
-        hud = new Hud(game.skin, game.content.towers(), this::toggleBuildMode, world::startNextWave, this::goToMenu);
+        hud = new Hud(game.skin, game.content.towers(), this::toggleBuildMode, world::startNextWave,
+                this::toggleSpeed, this::goToMenu);
         towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
         gameOverPanel = new GameOverPanel(game.skin, this::playAgain, this::goToMenu);
         messageLabel = new Label("", game.skin);
@@ -145,6 +175,15 @@ public class GameScreen extends BaseScreen {
         stage.addActor(hud);
         stage.addActor(messageLabel);
         stage.addActor(gameOverPanel);
+
+        debugLabel = new Label("", game.skin, "small");
+        debugLabel.setPosition(8, 8);
+        debugLabel.setTouchable(Touchable.disabled);
+        debugLabel.setVisible(false);
+        stage.addActor(debugLabel);
+        if (game.profiler.isEnabled()) game.profiler.disable(); // in case the previous screen left it on
+
+        world.setEvents(new ScreenEvents());
     }
 
     // ------------------------------------------------------------------------------------------ input
@@ -197,6 +236,8 @@ public class GameScreen extends BaseScreen {
             case Input.Keys.S -> sellSelected();
             case Input.Keys.G -> showGrid = !showGrid;
             case Input.Keys.P -> showPath = !showPath;
+            case Input.Keys.F -> toggleSpeed();
+            case Input.Keys.F3 -> toggleDebugOverlay();
             default -> {
                 return false; // not ours
             }
@@ -293,6 +334,7 @@ public class GameScreen extends BaseScreen {
      * out over the last 0.5 s. They run in stage.act(), which BaseScreen calls every frame.
      */
     private void showMessage(String text, float seconds) {
+        game.sounds.playPlain(Sfx.ERROR);
         messageLabel.setText(text);
         messageLabel.clearActions();
         messageLabel.getColor().a = 1f;
@@ -320,15 +362,42 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    private void toggleSpeed() {
+        speed = speed == 1 ? 2 : 1;
+    }
+
+    private void toggleDebugOverlay() {
+        boolean on = !debugLabel.isVisible();
+        debugLabel.setVisible(on);
+        if (on) game.profiler.enable(); else game.profiler.disable();
+    }
+
     @Override
     protected void update(float delta) {
         updateHover();
-        world.update(delta);
+        // 2x speed = two normal steps per frame, NOT one step of 2 * delta: each step stays as small (and
+        // accurate) as at 1x, the same reason we cap delta in BaseScreen.
+        for (int i = 0; i < speed; i++) world.update(delta);
+        groundEffects.update(delta * speed);
+        airEffects.update(delta * speed);
 
         // Refresh the UI from the (possibly changed) game state.
-        hud.update(world, buildType);
+        hud.update(world, buildType, speed);
         towerPanel.update(isGameOver() ? null : selectedTower, world);
         gameOverPanel.update(world);
+        if (debugLabel.isVisible()) {
+            debugLabel.setText("FPS " + Gdx.graphics.getFramesPerSecond()
+                    + "   draw calls " + lastDrawCalls + "   texture switches " + lastTextureBindings);
+        }
+    }
+
+    /** Reads the GL profiler after the whole frame (world + UI) was drawn, then resets it for the next frame. */
+    @Override
+    protected void afterFrame() {
+        if (!game.profiler.isEnabled()) return;
+        lastDrawCalls = game.profiler.getDrawCalls();
+        lastTextureBindings = game.profiler.getTextureBindings();
+        game.profiler.reset();
     }
 
     // ---------------------------------------------------------------------------------------- drawing
@@ -415,11 +484,13 @@ public class GameScreen extends BaseScreen {
     /** Towers, enemies and projectiles, all in ONE batch begin/end: fewer GPU round-trips. */
     private void drawSprites() {
         game.batch.begin();
+        groundEffects.draw(game.batch);
         for (Tower tower : world.getTowers()) drawTower(tower.getType(), tower.getPosition(), tower.getAimDeg());
         for (Enemy enemy : world.getEnemies()) drawEnemy(enemy);
         for (Projectile projectile : world.getProjectiles()) {
             drawCentered(regions.get(projectile.getSource().projectileSprite()), projectile.getPosition(), 0f);
         }
+        airEffects.draw(game.batch);
         game.batch.end();
     }
 
@@ -481,8 +552,105 @@ public class GameScreen extends BaseScreen {
         game.shapes.end();
     }
 
+    // ------------------------------------------------------------------------------- game events
+
+    /**
+     * Reacts to what happens in the world with sounds and effects. The world announces, the screen decides
+     * how it looks and sounds (observer pattern). An inner class keeps these methods out of GameScreen's API.
+     */
+    private final class ScreenEvents implements GameEvents {
+
+        @Override
+        public void shotFired(Tower tower, Projectile projectile) {
+            game.sounds.play(tower.getType().fireSound(), FIRE_SOUND_VOLUME);
+            // Flash at the end of the barrel, pointing the way the turret faces.
+            float aim = tower.getAimDeg();
+            float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * BARREL_LENGTH;
+            float tipY = tower.getPosition().y + MathUtils.sinDeg(aim) * BARREL_LENGTH;
+            TextureRegion flash = regions.get(FX_FLASH);
+            airEffects.add(flash, tipX, tipY, flash.getRegionWidth() / 2f, FLASH_BASE_Y,
+                    aim + HEAD_ANGLE_OFFSET, 0.07f, 0.8f, 1f, 1f, 0.3f);
+        }
+
+        @Override
+        public void projectileHit(Projectile projectile) {
+            game.sounds.play(Sfx.HIT);
+            Vector2 p = projectile.getPosition();
+            airEffects.addCentered(regions.get(FX_SPARK), p.x, p.y, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
+        }
+
+        @Override
+        public void enemyKilled(Enemy enemy) {
+            game.sounds.play(Sfx.EXPLOSION);
+            Vector2 p = enemy.getPosition();
+            groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1f, 1f, 1f, 0f);
+            floatText("+" + enemy.getType().reward(), p.x, p.y + 20, UiSkin.GOLD);
+        }
+
+        @Override
+        public void enemyEscaped(Enemy enemy) {
+            game.sounds.play(Sfx.ESCAPED);
+            hud.flashLives();
+        }
+
+        @Override
+        public void towerBuilt(Tower tower) {
+            game.sounds.play(Sfx.BUILD);
+        }
+
+        @Override
+        public void towerUpgraded(Tower tower) {
+            game.sounds.play(Sfx.UPGRADE);
+        }
+
+        @Override
+        public void towerSold(Tower tower, int refund) {
+            game.sounds.play(Sfx.SELL);
+            floatText("+" + refund, tower.getPosition().x, tower.getPosition().y + 20, UiSkin.GOLD);
+        }
+
+        @Override
+        public void waveStarted(int waveNumber) {
+            game.sounds.playPlain(Sfx.WAVE_START);
+        }
+
+        @Override
+        public void waveCleared(int waveNumber, int bonus) {
+            if (bonus > 0) floatText("Wave cleared  +" + bonus + " gold", TowerDefenseGame.WORLD_WIDTH / 2,
+                    MAP_ROWS * TILE_SIZE / 2f, UiSkin.GOLD);
+        }
+
+        @Override
+        public void gameWon() {
+            game.sounds.playPlain(Sfx.VICTORY);
+        }
+
+        @Override
+        public void gameLost() {
+            game.sounds.playPlain(Sfx.DEFEAT);
+        }
+    }
+
+    /**
+     * A label that rises and fades out, then removes itself from the stage. Built entirely from Scene2D
+     * actions: parallel(move, fade) runs both at once, sequence(..., removeActor()) cleans up afterwards.
+     */
+    private void floatText(String text, float x, float y, Color color) {
+        Label label = new Label(text, game.skin);
+        label.setColor(color);
+        label.setTouchable(Touchable.disabled);
+        label.pack();
+        label.setPosition(x - label.getWidth() / 2, y);
+        label.addAction(Actions.sequence(
+                Actions.parallel(Actions.moveBy(0, 36, 0.9f), Actions.fadeOut(0.9f, Interpolation.pow2In)),
+                Actions.removeActor()));
+        stage.addActor(label);
+    }
+
     @Override
     public void dispose() {
+        world.setEvents(null); // no more callbacks into a disposed screen
+        if (game.profiler.isEnabled() && debugLabel.isVisible()) game.profiler.disable(); // only if WE turned it on
         super.dispose();       // the stage
         mapRenderer.dispose(); // does NOT dispose game.batch: we passed it in, so the renderer doesn't own it
         level.dispose();       // frees the map and its tileset texture

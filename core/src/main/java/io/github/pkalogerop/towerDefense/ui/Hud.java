@@ -1,6 +1,8 @@
 package io.github.pkalogerop.towerDefense.ui;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -28,13 +30,16 @@ public class Hud extends Table {
     private final Label waveLabel;
     private final Map<TowerType, TextButton> shopButtons = new LinkedHashMap<>();
     private final TextButton nextWaveButton;
+    private final TextButton speedButton;
 
     // Last values shown, so labels are only rebuilt when something actually changed (see update()).
     private int shownGold = -1;
     private int shownLives = -1;
     private int shownWave = -1;
+    private int shownSpeed = -1;
 
-    public Hud(UiSkin skin, List<TowerType> towerTypes, Consumer<TowerType> onShop, Runnable onNextWave, Runnable onMenu) {
+    public Hud(UiSkin skin, List<TowerType> towerTypes, Consumer<TowerType> onShop, Runnable onNextWave,
+               Runnable onSpeed, Runnable onMenu) {
         super(skin);
         setBackground("panel");
         setBounds(0, TowerDefenseGame.MAP_ROWS * TowerDefenseGame.TILE_SIZE, TowerDefenseGame.WORLD_WIDTH, HEIGHT);
@@ -77,6 +82,13 @@ public class Hud extends Table {
                 onNextWave.run();
             }
         });
+        speedButton = new TextButton("", skin, "small");
+        speedButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onSpeed.run();
+            }
+        });
         TextButton menuButton = new TextButton("Menu", skin, "small");
         menuButton.addListener(new ChangeListener() {
             @Override
@@ -85,6 +97,7 @@ public class Hud extends Table {
             }
         });
         add(nextWaveButton).height(48).padRight(10);
+        add(speedButton).width(78).height(40).padRight(10);
         add(menuButton).height(40);
     }
 
@@ -94,7 +107,11 @@ public class Hud extends Table {
      * <p>Labels are only updated when their value changed: setText() re-lays out the text, and doing that
      * 60 times a second for an unchanged number just creates garbage for the collector.
      */
-    public void update(GameWorld world, TowerType buildType) {
+    public void update(GameWorld world, TowerType buildType, int speed) {
+        if (speed != shownSpeed) {
+            shownSpeed = speed;
+            speedButton.setText(speed + "x  [F]");
+        }
         if (world.getGold() != shownGold) {
             shownGold = world.getGold();
             goldLabel.setText("Gold " + shownGold);
@@ -118,5 +135,12 @@ public class Hud extends Table {
             button.setChecked(type == buildType); // highlighted while in build mode for this type
         }
         nextWaveButton.setDisabled(world.getState() != GameWorld.State.BETWEEN_WAVES);
+    }
+
+    /** Briefly flashes the lives counter white (an enemy escaped). Scene2D colour actions animate it. */
+    public void flashLives() {
+        livesLabel.clearActions();
+        livesLabel.setColor(Color.WHITE);
+        livesLabel.addAction(Actions.color(UiSkin.LIVES, 0.6f));
     }
 }

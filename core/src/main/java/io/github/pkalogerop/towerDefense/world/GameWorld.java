@@ -36,6 +36,12 @@ public class GameWorld {
     private WaveSpawner spawner;
     private State state = State.BETWEEN_WAVES;
 
+    private GameEvents events = GameEvents.NONE;
+    /** The tower currently being updated; lets {@link #onShot} name the shooter without a new lambda per tower. */
+    private Tower firingTower;
+    /** Created once and reused every frame (a capturing lambda per tower per frame would be garbage). */
+    private final java.util.function.Consumer<Projectile> onShot = this::onShot;
+
     /**
      * @param path           enemy route, in world units
      * @param buildArea      which tiles accept towers
@@ -55,12 +61,18 @@ public class GameWorld {
         this.waveClearBonus = waveClearBonus;
     }
 
+    /** Sets who gets told about game events (sounds/effects in the screen, recorders in tests). */
+    public void setEvents(GameEvents events) {
+        this.events = events == null ? GameEvents.NONE : events;
+    }
+
     /** Starts the next wave. Only allowed between waves; returns false (and does nothing) otherwise. */
     public boolean startNextWave() {
         if (state != State.BETWEEN_WAVES) return false;
         spawner = new WaveSpawner(waves.get(wavesStarted));
         wavesStarted++;
         state = State.WAVE_RUNNING;
+        events.waveStarted(wavesStarted);
         return true;
     }
 
@@ -80,7 +92,9 @@ public class GameWorld {
     public boolean buildTower(TowerType type, int col, int row) {
         if (isOver() || !canBuild(col, row) || !canAfford(type.buildCost())) return false;
         gold -= type.buildCost();
-        towers.add(new Tower(type, col, row));
+        Tower tower = new Tower(type, col, row);
+        towers.add(tower);
+        events.towerBuilt(tower);
         return true;
     }
 
@@ -89,6 +103,7 @@ public class GameWorld {
         if (isOver() || !towers.contains(tower) || tower.isMaxLevel() || !canAfford(tower.upgradeCost())) return false;
         gold -= tower.upgradeCost();
         tower.upgrade();
+        events.towerUpgraded(tower);
         return true;
     }
 
@@ -96,6 +111,7 @@ public class GameWorld {
     public boolean sellTower(Tower tower) {
         if (isOver() || !towers.remove(tower)) return false;
         gold += tower.sellValue();
+        events.towerSold(tower, tower.sellValue());
         return true;
     }
 
@@ -122,8 +138,15 @@ public class GameWorld {
         if (spawner != null) spawner.update(delta, type -> enemies.add(new Enemy(type, path)));
 
         for (Enemy enemy : enemies) enemy.update(delta);
-        for (Tower tower : towers) tower.update(delta, enemiesView, projectiles::add);
-        for (Projectile projectile : projectiles) projectile.update(delta);
+        for (Tower tower : towers) {
+            firingTower = tower;
+            tower.update(delta, enemiesView, onShot);
+        }
+        firingTower = null;
+        for (Projectile projectile : projectiles) {
+            projectile.update(delta);
+            if (projectile.hasHit()) events.projectileHit(projectile);
+        }
 
         // removeIf deletes matching items safely (removing inside a for-each loop would throw
         // ConcurrentModificationException).
@@ -136,23 +159,33 @@ public class GameWorld {
             if (enemy.hasEscaped()) {
                 lives -= enemy.getType().livesCost();
                 it.remove();
+                events.enemyEscaped(enemy);
             } else if (enemy.isDead()) {
                 gold += enemy.getType().reward();
                 it.remove();
+                events.enemyKilled(enemy);
             }
         }
 
         if (lives <= 0) {
             lives = 0;
             state = State.LOST;
+            events.gameLost();
         } else if (state == State.WAVE_RUNNING && spawner.isFinished() && enemies.isEmpty()) {
             spawner = null;
             gold += waveClearBonus;
+            events.waveCleared(wavesStarted, waveClearBonus);
             state = wavesStarted >= waves.size() ? State.WON : State.BETWEEN_WAVES;
+            if (state == State.WON) events.gameWon();
         }
         // The world stops updating once the game is over, so shots still in flight would hang frozen in
         // the air. Between waves they keep flying (and fizzle out) because update() keeps running.
         if (isOver()) projectiles.clear();
+    }
+
+    private void onShot(Projectile projectile) {
+        projectiles.add(projectile);
+        events.shotFired(firingTower, projectile);
     }
 
     /** Living enemies, read-only. */

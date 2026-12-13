@@ -5,6 +5,8 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.graphics.profiling.GLProfiler;
+import io.github.pkalogerop.towerDefense.audio.SoundBank;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
 import io.github.pkalogerop.towerDefense.screens.MainMenuScreen;
@@ -39,6 +41,13 @@ public class TowerDefenseGame extends Game {
     public UiSkin skin;
     /** Tower and enemy types from the JSON data files. Replaced when the data is reloaded (F5 in game). */
     public GameContent content;
+    /** Sound effects, shared by all screens. */
+    public SoundBank sounds;
+    /**
+     * Counts OpenGL work per frame (draw calls, texture switches). Only enabled while the F3 overlay is on,
+     * because counting every GL call costs a little performance itself.
+     */
+    public GLProfiler profiler;
 
     @Override
     public void create() {
@@ -46,6 +55,8 @@ public class TowerDefenseGame extends Game {
         shapes = new ShapeRenderer();
         skin = new UiSkin();
         content = ContentLoader.loadContent(); // invalid data stops the game here, with a precise message
+        sounds = new SoundBank();
+        profiler = new GLProfiler(Gdx.graphics);
         setScreen(new MainMenuScreen(this));
     }
 
@@ -69,5 +80,6 @@ public class TowerDefenseGame extends Game {
         batch.dispose();
         shapes.dispose();
         skin.dispose();
+        sounds.dispose();
     }
 }
