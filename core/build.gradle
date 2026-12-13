@@ -3,6 +3,8 @@ eclipse.project.name = appName + '-core'
 
 dependencies {
   api "com.badlogicgames.gdx:gdx:$gdxVersion"
+  // FreeType: turns .ttf fonts into crisp bitmap fonts at runtime (the Java side, shared by all platforms).
+  api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
 
   // Unit tests (JUnit 5). Like Maven's <scope>test</scope>: only on the test classpath, never shipped.
   // The "platform" BOM pins all JUnit module versions together, like Maven's <dependencyManagement>.

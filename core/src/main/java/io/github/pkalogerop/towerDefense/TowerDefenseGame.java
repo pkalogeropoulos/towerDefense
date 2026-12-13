@@ -3,16 +3,16 @@ package io.github.pkalogerop.towerDefense;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import io.github.pkalogerop.towerDefense.screens.MainMenuScreen;
+import io.github.pkalogerop.towerDefense.ui.UiSkin;
 
 /**
  * Entry point shared by all platforms. Owns the resources every screen needs.
  *
- * <p>SpriteBatch, ShapeRenderer and BitmapFont hold GPU memory, which the Java garbage collector
- * does NOT free. So we create them once here, let screens borrow them, and dispose them once in
+ * <p>SpriteBatch, ShapeRenderer and the skin (fonts, UI textures) hold GPU memory, which the Java garbage
+ * collector does NOT free. So we create them once here, let screens borrow them, and dispose them once in
  * {@link #dispose()}.
  */
 public class TowerDefenseGame extends Game {
@@ -30,14 +30,14 @@ public class TowerDefenseGame extends Game {
     public SpriteBatch batch;
     /** Draws lines, rectangles and circles. Good for debug views and placeholders. */
     public ShapeRenderer shapes;
-    /** libGDX's built-in font (Arial 15px). We switch to FreeType fonts when we build the HUD. */
-    public BitmapFont font;
+    /** UI styles and fonts, shared by every screen's Scene2D stage. */
+    public UiSkin skin;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
-        font = new BitmapFont();
+        skin = new UiSkin();
         setScreen(new MainMenuScreen(this));
     }
 
@@ -45,8 +45,8 @@ public class TowerDefenseGame extends Game {
      * Switches screens and disposes the old one, so screens never leak their own resources.
      * (Game.setScreen only calls hide() on the old screen, not dispose().)
      *
-     * <p>We usually call this from inside the old screen's update(), i.e. in the middle of its frame.
-     * So the dispose is postponed with postRunnable() until the current frame has finished.
+     * <p>We usually call this from inside the old screen (a button listener or a key handler), i.e. in the
+     * middle of its frame. So the dispose is postponed with postRunnable() until the current frame has finished.
      */
     public void changeScreen(Screen next) {
         Screen old = getScreen();
@@ -60,6 +60,6 @@ public class TowerDefenseGame extends Game {
         if (getScreen() != null) getScreen().dispose();
         batch.dispose();
         shapes.dispose();
-        font.dispose();
+        skin.dispose();
     }
 }

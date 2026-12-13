@@ -6,6 +6,8 @@ import static io.github.pkalogerop.towerDefense.TowerDefenseGame.TILE_SIZE;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
+import com.badlogic.gdx.InputAdapter;
+import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
@@ -13,8 +15,15 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.ui.GameOverPanel;
+import io.github.pkalogerop.towerDefense.ui.Hud;
+import io.github.pkalogerop.towerDefense.ui.TowerPanel;
+import io.github.pkalogerop.towerDefense.ui.UiSkin;
 import io.github.pkalogerop.towerDefense.world.Enemy;
 import io.github.pkalogerop.towerDefense.world.EnemyType;
 import io.github.pkalogerop.towerDefense.world.GameWorld;
@@ -30,14 +39,17 @@ import java.util.Map;
 
 /**
  * The gameplay screen ("view"). Passes input to the {@link GameWorld} ("model"), advances it every frame,
- * and draws what it contains: the map, towers, enemies, projectiles, HUD, plus debug overlays.
+ * and draws the map, towers, enemies and projectiles. The UI (top bar, tower panel, game-over panel) is
+ * Scene2D, drawn by BaseScreen's stage on top.
  *
- * <p>It also holds the UI state, which is about the interface rather than the game rules:
+ * <p>UI state lives here, not in the world, because it is about the interface rather than the rules:
  * <ul>
  *   <li><b>build mode</b> ({@link #buildType} != null): clicks on free tiles build that tower</li>
- *   <li><b>selection</b> ({@link #selectedTower} != null): U upgrades it, S sells it</li>
+ *   <li><b>selection</b> ({@link #selectedTower} != null): the tower panel is open; U upgrades, S sells</li>
  * </ul>
- * The two are mutually exclusive. Right click clears both.
+ * The two are mutually exclusive. Right click (or Esc) clears both.
+ *
+ * <p>Input path: click → Stage (buttons/panels) → if not handled → {@link #screenInput()} (map + keys).
  */
 public class GameScreen extends BaseScreen {
 
@@ -45,7 +57,6 @@ public class GameScreen extends BaseScreen {
     private static final int STARTING_GOLD = 150;
     private static final float HP_BAR_WIDTH = 32f;
     private static final float HP_BAR_HEIGHT = 4f;
-    private static final float MESSAGE_SECONDS = 1.5f;
     private static final Color SELECTION_COLOR = new Color(0.4f, 0.8f, 1f, 1f);
 
     /**
@@ -65,16 +76,18 @@ public class GameScreen extends BaseScreen {
     private final Map<String, Texture> textures = new HashMap<>();
     private final Map<String, TextureRegion> regions = new HashMap<>();
 
+    // UI (Scene2D actors, added to the stage).
+    private final Hud hud;
+    private final TowerPanel towerPanel;
+    private final GameOverPanel gameOverPanel;
+    private final Label messageLabel;
+
     /** Tower type placed by clicks, or null when not in build mode. */
     private TowerType buildType;
-    /** Tower that U/S act on, or null. */
+    /** Tower shown in the tower panel, or null. */
     private Tower selectedTower;
 
-    /** Short feedback such as "Not enough gold", shown for {@link #MESSAGE_SECONDS}. */
-    private String message = "";
-    private float messageTimer;
-
-    // Tile under the mouse, or -1 when the mouse is outside the map.
+    // Tile under the mouse, or -1 when the mouse is outside the map or over a UI panel.
     private int hoverCol = -1;
     private int hoverRow = -1;
 
@@ -82,9 +95,9 @@ public class GameScreen extends BaseScreen {
     private final Vector2 mouse = new Vector2();
     private final Vector2 previewPos = new Vector2();
 
-    // Debug overlays, toggled with G and P.
-    private boolean showGrid = true;
-    private boolean showPath = true;
+    // Debug overlays, toggled with G and P (off by default now that there is a real UI).
+    private boolean showGrid = false;
+    private boolean showPath = false;
 
     public GameScreen(TowerDefenseGame game) {
         super(game);
@@ -103,46 +116,96 @@ public class GameScreen extends BaseScreen {
                 regions.put(file, new TextureRegion(texture));
             }
         }
+
+        // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
+        hud = new Hud(game.skin, TowerType.ALL, this::toggleBuildMode, world::startNextWave, this::goToMenu);
+        towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
+        gameOverPanel = new GameOverPanel(game.skin, this::playAgain, this::goToMenu);
+        messageLabel = new Label("", game.skin);
+        messageLabel.setColor(UiSkin.WARNING);
+        messageLabel.setAlignment(Align.center);
+        messageLabel.setBounds(0, MAP_ROWS * TILE_SIZE - 44, TowerDefenseGame.WORLD_WIDTH, 30);
+        messageLabel.setTouchable(Touchable.disabled); // purely visual: clicks go through it
+
+        // Actors added later are drawn on top.
+        stage.addActor(towerPanel);
+        stage.addActor(hud);
+        stage.addActor(messageLabel);
+        stage.addActor(gameOverPanel);
     }
 
     // ------------------------------------------------------------------------------------------ input
 
+    /** Map clicks and keyboard shortcuts: everything the UI didn't handle first. */
     @Override
-    protected void update(float delta) {
-        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
-            game.changeScreen(new MainMenuScreen(game));
-            return;
-        }
-        if (isGameOver() && Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
-            game.changeScreen(new MainMenuScreen(game));
-            return;
-        }
-        if (Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) world.startNextWave(); // ignored mid-wave
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_1)) enterBuildMode(TowerType.GUN);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.NUM_2)) enterBuildMode(TowerType.CANNON);
-        if (Gdx.input.isKeyJustPressed(Input.Keys.U)) upgradeSelected();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.S)) sellSelected();
-        if (Gdx.input.isKeyJustPressed(Input.Keys.G)) showGrid = !showGrid;
-        if (Gdx.input.isKeyJustPressed(Input.Keys.P)) showPath = !showPath;
+    protected InputProcessor screenInput() {
+        return new InputAdapter() {
+            @Override
+            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+                if (isGameOver()) return true;
+                updateHover();
+                if (button == Input.Buttons.RIGHT) {
+                    clearModes();
+                } else if (button == Input.Buttons.LEFT) {
+                    handleLeftClick();
+                }
+                return true;
+            }
 
-        updateHover();
-        if (Gdx.input.isButtonJustPressed(Input.Buttons.RIGHT)) {
-            buildType = null;
-            selectedTower = null;
-        }
-        if (Gdx.input.isButtonJustPressed(Input.Buttons.LEFT)) handleLeftClick();
-
-        if (messageTimer > 0) messageTimer -= delta;
-        world.update(delta);
+            @Override
+            public boolean keyDown(int keycode) {
+                return handleKey(keycode);
+            }
+        };
     }
 
-    private void enterBuildMode(TowerType type) {
-        buildType = type;
+    private boolean handleKey(int keycode) {
+        if (isGameOver()) {
+            if (keycode == Input.Keys.ENTER) playAgain();
+            else if (keycode == Input.Keys.ESCAPE) goToMenu();
+            return true;
+        }
+        switch (keycode) {
+            case Input.Keys.ESCAPE -> {
+                // First Esc cancels build mode / selection; Esc with nothing to cancel opens the menu.
+                if (buildType != null || selectedTower != null) clearModes();
+                else goToMenu();
+            }
+            case Input.Keys.SPACE -> world.startNextWave(); // ignored mid-wave
+            case Input.Keys.NUM_1, Input.Keys.NUM_2 -> {
+                int index = keycode - Input.Keys.NUM_1;
+                if (index < TowerType.ALL.size()) toggleBuildMode(TowerType.ALL.get(index));
+            }
+            case Input.Keys.U -> upgradeSelected();
+            case Input.Keys.S -> sellSelected();
+            case Input.Keys.G -> showGrid = !showGrid;
+            case Input.Keys.P -> showPath = !showPath;
+            default -> {
+                return false; // not ours
+            }
+        }
+        return true;
+    }
+
+    /** Shop button / number key: enter build mode for this type, or leave it if already active. */
+    private void toggleBuildMode(TowerType type) {
+        if (buildType == type) {
+            buildType = null;
+        } else if (!world.canAfford(type.buildCost())) {
+            showMessage("Not enough gold");
+        } else {
+            buildType = type;
+            selectedTower = null;
+        }
+    }
+
+    private void clearModes() {
+        buildType = null;
         selectedTower = null;
     }
 
     private void handleLeftClick() {
-        if (hoverCol == -1) return; // outside the map (HUD strip or letterbox bars)
+        if (hoverCol == -1) return; // outside the map
 
         Tower clicked = world.towerAt(hoverCol, hoverRow);
         if (clicked != null) {
@@ -179,22 +242,39 @@ public class GameScreen extends BaseScreen {
         if (world.sellTower(selectedTower)) selectedTower = null; // it no longer exists
     }
 
+    private void playAgain() {
+        game.changeScreen(new GameScreen(game));
+    }
+
+    private void goToMenu() {
+        game.changeScreen(new MainMenuScreen(game));
+    }
+
+    /**
+     * Shows a short warning that fades out. Scene2D "actions" animate actors over time: here wait 1 s,
+     * then fade out over 0.5 s. They run in stage.act(), which BaseScreen calls every frame.
+     */
     private void showMessage(String text) {
-        message = text;
-        messageTimer = MESSAGE_SECONDS;
+        messageLabel.setText(text);
+        messageLabel.clearActions();
+        messageLabel.getColor().a = 1f;
+        messageLabel.addAction(Actions.sequence(Actions.delay(1f), Actions.fadeOut(0.5f)));
     }
 
     private boolean isGameOver() {
         return world.getState() == GameWorld.State.WON || world.getState() == GameWorld.State.LOST;
     }
 
+    /** Tile under the mouse, ignoring positions outside the map or over a UI panel. */
     private void updateHover() {
         // Window pixels (y=0 at TOP) -> world units (y=0 at BOTTOM), accounting for scale and letterbox bars.
         viewport.unproject(mouse.set(Gdx.input.getX(), Gdx.input.getY()));
 
         boolean insideMap = mouse.x >= 0 && mouse.y >= 0
                 && mouse.x < MAP_COLS * TILE_SIZE && mouse.y < MAP_ROWS * TILE_SIZE;
-        if (insideMap) {
+        // The stage shares our viewport, so world coordinates are also stage coordinates.
+        boolean overUi = stage.hit(mouse.x, mouse.y, true) != null;
+        if (insideMap && !overUi) {
             hoverCol = (int) (mouse.x / TILE_SIZE);
             hoverRow = (int) (mouse.y / TILE_SIZE);
         } else {
@@ -202,11 +282,22 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    @Override
+    protected void update(float delta) {
+        updateHover();
+        world.update(delta);
+
+        // Refresh the UI from the (possibly changed) game state.
+        hud.update(world, buildType);
+        towerPanel.update(isGameOver() ? null : selectedTower, world);
+        gameOverPanel.update(world);
+    }
+
     // ---------------------------------------------------------------------------------------- drawing
 
     @Override
     protected void draw() {
-        // Draw order = back to front: later things appear on top.
+        // Draw order = back to front: later things appear on top. The UI comes after all of this.
         mapRenderer.setView(camera);
         mapRenderer.render();
 
@@ -216,7 +307,6 @@ public class GameScreen extends BaseScreen {
         drawSprites();
         drawBuildPreview();
         drawHpBars();
-        drawHud();
     }
 
     /** Grid lines and, in build mode, the red "can't build here" tile. Translucent, so blending must be on. */
@@ -259,12 +349,12 @@ public class GameScreen extends BaseScreen {
 
     /** The selected tower: its current range and a highlighted tile. */
     private void drawSelection() {
-        if (selectedTower == null) return;
+        if (selectedTower == null || isGameOver()) return;
         Vector2 pos = selectedTower.getPosition();
         drawRange(pos.x, pos.y, selectedTower.range(), SELECTION_COLOR);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         game.shapes.begin(ShapeType.Filled);
-        game.shapes.setColor(0.4f, 0.8f, 1f, 0.35f);
+        game.shapes.setColor(SELECTION_COLOR.r, SELECTION_COLOR.g, SELECTION_COLOR.b, 0.35f);
         game.shapes.rect(selectedTower.getCol() * TILE_SIZE, selectedTower.getRow() * TILE_SIZE, TILE_SIZE, TILE_SIZE);
         game.shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
@@ -353,61 +443,9 @@ public class GameScreen extends BaseScreen {
         game.shapes.end();
     }
 
-    private void drawHud() {
-        float w = TowerDefenseGame.WORLD_WIDTH;
-        game.batch.begin();
-
-        // Line 1: game status.
-        String status = "Gold: " + world.getGold()
-                + "     Lives: " + world.getLives()
-                + "     Wave: " + world.getWaveNumber() + "/" + world.getWaveCount()
-                + "     Enemies: " + world.getEnemies().size();
-        game.font.draw(game.batch, status, 16, 700);
-        game.font.draw(game.batch, "G: grid   P: path   ESC: menu", 1000, 700);
-
-        // Line 2: depends on the UI mode.
-        game.font.draw(game.batch, modeLine(), 16, 676);
-
-        // Centre: wave hint, or the big end-of-game text.
-        String hint = switch (world.getState()) {
-            case BETWEEN_WAVES -> "Press SPACE to start wave " + (world.getWaveNumber() + 1);
-            case WAVE_RUNNING -> "";
-            case WON -> "VICTORY!   Press ENTER for the menu";
-            case LOST -> "GAME OVER   Press ENTER for the menu";
-        };
-        if (isGameOver()) {
-            game.font.getData().setScale(2.5f);
-            game.font.draw(game.batch, hint, 0, 380, w, Align.center, false);
-            game.font.getData().setScale(1f); // the font is shared: always reset
-        } else if (messageTimer > 0) {
-            // A feedback message temporarily takes the hint's place.
-            game.font.setColor(1f, 0.45f, 0.4f, 1f);
-            game.font.draw(game.batch, message, 0, 700, w, Align.center, false);
-            game.font.setColor(Color.WHITE); // shared font: reset
-        } else {
-            game.font.draw(game.batch, hint, 0, 700, w, Align.center, false);
-        }
-        game.batch.end();
-    }
-
-    private String modeLine() {
-        if (selectedTower != null) {
-            Tower t = selectedTower;
-            String stats = String.format("%s  L%d   dmg %.1f   %.1f shots/s   range %.2f tiles",
-                    t.getType().name(), t.getLevel(), t.damage(), t.fireRate(), t.range() / TILE_SIZE);
-            String upgrade = t.isMaxLevel() ? "MAX LEVEL" : "U: upgrade (" + t.upgradeCost() + "g)";
-            return stats + "      " + upgrade + "   S: sell (+" + t.sellValue() + "g)   Right-click: deselect";
-        }
-        if (buildType != null) {
-            return "Building: " + buildType.name() + " (" + buildType.buildCost() + "g)"
-                    + "   click a free tile   Right-click: cancel";
-        }
-        return "1: Gun (" + TowerType.GUN.buildCost() + "g)   2: Cannon (" + TowerType.CANNON.buildCost() + "g)"
-                + "   Click a tower to select it";
-    }
-
     @Override
     public void dispose() {
+        super.dispose();       // the stage
         mapRenderer.dispose(); // does NOT dispose game.batch: we passed it in, so the renderer doesn't own it
         level.dispose();       // frees the map and its tileset texture
         for (Texture texture : textures.values()) texture.dispose();

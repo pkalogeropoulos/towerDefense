@@ -1,0 +1,122 @@
+package io.github.pkalogerop.towerDefense.ui;
+
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.world.GameWorld;
+import io.github.pkalogerop.towerDefense.world.TowerType;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * The top bar: gold / lives / wave on the left, the tower shop in the middle, wave and menu buttons on the right.
+ *
+ * <p>It never changes the game itself: buttons call back into the screen (the {@code on...} lambdas), and the
+ * screen asks the GameWorld. Each frame the screen calls {@link #update} so the bar shows the current values.
+ */
+public class Hud extends Table {
+
+    public static final float HEIGHT = TowerDefenseGame.WORLD_HEIGHT - TowerDefenseGame.MAP_ROWS * TowerDefenseGame.TILE_SIZE;
+
+    private final Label goldLabel;
+    private final Label livesLabel;
+    private final Label waveLabel;
+    private final Map<TowerType, TextButton> shopButtons = new LinkedHashMap<>();
+    private final TextButton nextWaveButton;
+
+    // Last values shown, so labels are only rebuilt when something actually changed (see update()).
+    private int shownGold = -1;
+    private int shownLives = -1;
+    private int shownWave = -1;
+
+    public Hud(UiSkin skin, List<TowerType> towerTypes, Consumer<TowerType> onShop, Runnable onNextWave, Runnable onMenu) {
+        super(skin);
+        setBackground("panel");
+        setBounds(0, TowerDefenseGame.MAP_ROWS * TowerDefenseGame.TILE_SIZE, TowerDefenseGame.WORLD_WIDTH, HEIGHT);
+        UiSkin.blockClicksThrough(this);
+        pad(0, 16, 0, 16);
+
+        goldLabel = new Label("", skin);
+        goldLabel.setColor(UiSkin.GOLD);
+        livesLabel = new Label("", skin);
+        livesLabel.setColor(UiSkin.LIVES);
+        waveLabel = new Label("", skin);
+
+        // Left: status.
+        add(goldLabel).width(120).left();
+        add(livesLabel).width(110).left();
+        add(waveLabel).width(110).left();
+        add().expandX(); // empty cell that takes all spare width: pushes the shop to the middle
+
+        // Middle: one toggle button per tower type, with its price and keyboard shortcut.
+        int key = 1;
+        for (TowerType type : towerTypes) {
+            TextButton button = new TextButton(type.name() + "  " + type.buildCost() + "g  [" + key++ + "]", skin, "toggle");
+            button.setProgrammaticChangeEvents(false); // setChecked() from update() must not fire the listener
+            button.addListener(new ChangeListener() {
+                @Override
+                public void changed(ChangeEvent event, Actor actor) {
+                    onShop.accept(type);
+                }
+            });
+            shopButtons.put(type, button);
+            add(button).height(48).padRight(10);
+        }
+        add().expandX();
+
+        // Right: wave and menu.
+        nextWaveButton = new TextButton("", skin);
+        nextWaveButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onNextWave.run();
+            }
+        });
+        TextButton menuButton = new TextButton("Menu", skin, "small");
+        menuButton.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                onMenu.run();
+            }
+        });
+        add(nextWaveButton).height(48).padRight(10);
+        add(menuButton).height(40);
+    }
+
+    /**
+     * Refreshes the bar from the game state.
+     *
+     * <p>Labels are only updated when their value changed: setText() re-lays out the text, and doing that
+     * 60 times a second for an unchanged number just creates garbage for the collector.
+     */
+    public void update(GameWorld world, TowerType buildType) {
+        if (world.getGold() != shownGold) {
+            shownGold = world.getGold();
+            goldLabel.setText("Gold " + shownGold);
+        }
+        if (world.getLives() != shownLives) {
+            shownLives = world.getLives();
+            livesLabel.setText("Lives " + shownLives);
+        }
+        if (world.getWaveNumber() != shownWave) {
+            shownWave = world.getWaveNumber();
+            waveLabel.setText("Wave " + shownWave + "/" + world.getWaveCount());
+            nextWaveButton.setText(shownWave < world.getWaveCount()
+                    ? "Start wave " + (shownWave + 1) + "  [Space]" : "Last wave");
+        }
+
+        boolean over = world.getState() == GameWorld.State.WON || world.getState() == GameWorld.State.LOST;
+        for (Map.Entry<TowerType, TextButton> entry : shopButtons.entrySet()) {
+            TowerType type = entry.getKey();
+            TextButton button = entry.getValue();
+            button.setDisabled(over || !world.canAfford(type.buildCost()));
+            button.setChecked(type == buildType); // highlighted while in build mode for this type
+        }
+        nextWaveButton.setDisabled(world.getState() != GameWorld.State.BETWEEN_WAVES);
+    }
+}

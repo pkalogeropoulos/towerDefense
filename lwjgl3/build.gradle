@@ -34,6 +34,9 @@ if (JavaVersion.current().isJava9Compatible()) {
 dependencies {
   implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
   implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+  // FreeType's native (C) library for Windows/Linux/macOS. The ":natives-desktop" part is a Maven
+  // "classifier": the same artifact, but the jar that contains the compiled .dll/.so/.dylib files.
+  implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
   implementation project(':core')
 
   if(enableGraalNative == 'true') {
