@@ -29,7 +29,7 @@ import java.util.List;
  *   <li>an object layer named {@code path} with exactly one polyline: the enemies' route, in order</li>
  * </ul>
  */
-public class Level implements Disposable {
+public class Level implements Disposable, BuildArea {
 
     public static final String GROUND_LAYER = "ground";
     public static final String PATH_LAYER = "path";
@@ -129,6 +129,7 @@ public class Level implements Disposable {
     }
 
     /** True if a tower may be built on this tile. Tiles outside the map are never buildable. */
+    @Override
     public boolean isBuildable(int col, int row) {
         return col >= 0 && row >= 0 && col < TowerDefenseGame.MAP_COLS && row < TowerDefenseGame.MAP_ROWS
                 && buildable[col][row];
