@@ -12,12 +12,23 @@ import java.util.List;
  * @param livesCost lives the player loses if this enemy escapes
  * @param reward    gold the player earns for killing it
  * @param sprites   image layers drawn bottom to top, all rotated to face the direction of travel
+ * @param armor     subtracted from every hit (a hit still does at least 1 damage)
+ * @param flying    flying enemies can only be shot by towers that target air
+ * @param knockbackImmune ignores Fear Tower knockback (bosses)
  */
-public record EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites) {
+public record EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites,
+                        int armor, boolean flying, boolean knockbackImmune) {
 
     /** "Compact constructor": runs before the fields are assigned. A good place for validation. */
     public EnemyType {
-        if (maxHp <= 0 || speed <= 0 || livesCost < 0 || reward < 0) throw new IllegalArgumentException("invalid stats for " + id);
+        if (maxHp <= 0 || speed <= 0 || livesCost < 0 || reward < 0 || armor < 0) {
+            throw new IllegalArgumentException("invalid stats for " + id);
+        }
         sprites = List.copyOf(sprites);
+    }
+
+    /** A plain ground enemy: no armor, not flying, can be knocked back. */
+    public EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites) {
+        this(id, maxHp, speed, livesCost, reward, sprites, 0, false, false);
     }
 }

@@ -17,18 +17,19 @@ public class WaveSpawner {
     }
 
     /**
-     * Advances time by {@code delta} and hands every enemy that became due to {@code spawn}.
+     * Advances time by {@code delta} and hands the group of every enemy that became due to {@code spawn}
+     * (the group says what to spawn and on which path).
      *
      * <p>The timer is increased with {@code +=} instead of being reset to the interval, so any time left
      * over is kept (same idea as the leftover distance in {@link Enemy#update(float)}). A long frame can
      * therefore spawn several enemies, and the average spacing stays exact.
      */
-    public void update(float delta, Consumer<EnemyType> spawn) {
+    public void update(float delta, Consumer<Wave.SpawnGroup> spawn) {
         if (isFinished()) return;
         timer -= delta;
         while (!isFinished() && timer <= 0) {
             Wave.SpawnGroup group = wave.groups().get(groupIndex);
-            spawn.accept(group.type());
+            spawn.accept(group);
             spawnedInGroup++;
             if (spawnedInGroup < group.count()) {
                 timer += group.interval();

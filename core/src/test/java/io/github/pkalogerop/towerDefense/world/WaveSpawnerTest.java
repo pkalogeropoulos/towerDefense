@@ -21,14 +21,14 @@ class WaveSpawnerTest {
         // 3 x A, one per second, first one immediately.
         WaveSpawner spawner = new WaveSpawner(new Wave(List.of(new SpawnGroup(A, 3, 1f, 0f))));
 
-        spawner.update(0.01f, spawned::add);
+        spawner.update(0.01f, g -> spawned.add(g.type()));
         assertEquals(1, spawned.size(), "first enemy comes immediately");
-        spawner.update(0.98f, spawned::add);
+        spawner.update(0.98f, g -> spawned.add(g.type()));
         assertEquals(1, spawned.size(), "second not due yet (0.99 s)");
-        spawner.update(0.02f, spawned::add);
+        spawner.update(0.02f, g -> spawned.add(g.type()));
         assertEquals(2, spawned.size(), "second at 1.0 s");
         assertFalse(spawner.isFinished());
-        spawner.update(1f, spawned::add);
+        spawner.update(1f, g -> spawned.add(g.type()));
         assertEquals(3, spawned.size());
         assertTrue(spawner.isFinished());
     }
@@ -36,7 +36,7 @@ class WaveSpawnerTest {
     @Test
     void longFrameSpawnsSeveralEnemies() {
         WaveSpawner spawner = new WaveSpawner(new Wave(List.of(new SpawnGroup(A, 5, 0.5f, 0f))));
-        spawner.update(1.2f, spawned::add); // due at 0, 0.5, 1.0
+        spawner.update(1.2f, g -> spawned.add(g.type())); // due at 0, 0.5, 1.0
         assertEquals(3, spawned.size());
     }
 
@@ -46,13 +46,13 @@ class WaveSpawnerTest {
                 new SpawnGroup(A, 2, 1f, 0f),     // t = 0, 1
                 new SpawnGroup(B, 1, 0f, 3f))));  // t = 1 + 3 = 4
 
-        spawner.update(3.9f, spawned::add);
+        spawner.update(3.9f, g -> spawned.add(g.type()));
         assertEquals(List.of(A, A), spawned);
-        spawner.update(0.2f, spawned::add);
+        spawner.update(0.2f, g -> spawned.add(g.type()));
         assertEquals(List.of(A, A, B), spawned);
         assertTrue(spawner.isFinished());
 
-        spawner.update(10f, spawned::add);
+        spawner.update(10f, g -> spawned.add(g.type()));
         assertEquals(3, spawned.size(), "nothing more after the wave is finished");
     }
 }

@@ -15,9 +15,12 @@ import java.util.List;
  * @param headSprite       turret image that rotates towards the target (Kenney heads point UP)
  * @param projectileSprite bullet image
  * @param fireSound        sound file played on every shot
+ * @param targetsGround    can shoot walking enemies
+ * @param targetsAir       can shoot flying enemies
  */
 public record TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
-                        String baseSprite, String headSprite, String projectileSprite, String fireSound) {
+                        String baseSprite, String headSprite, String projectileSprite, String fireSound,
+                        boolean targetsGround, boolean targetsAir) {
 
     /**
      * Stats of one tower level.
@@ -26,16 +29,42 @@ public record TowerType(String id, String name, float projectileSpeed, float tur
      * @param range    world units from the tower centre (the JSON uses tiles)
      * @param fireRate shots per second
      * @param damage   HP removed per hit
+     * @param splashRadius world units around the impact in which every enemy is hit; 0 = single target
+     * @param slowFactor   speed multiplier applied on hit (0.6 = 40% slower); 1 = no slow
+     * @param slowSeconds  how long the slow lasts
+     * @param knockback    world units the enemy is pushed back along its path on hit; 0 = none
      */
-    public record Level(int cost, float range, float fireRate, float damage) {
+    public record Level(int cost, float range, float fireRate, float damage,
+                        float splashRadius, float slowFactor, float slowSeconds, float knockback) {
         public Level {
-            if (cost < 0 || range <= 0 || fireRate <= 0 || damage < 0) throw new IllegalArgumentException("invalid level");
+            if (cost < 0 || range <= 0 || fireRate <= 0 || damage < 0 || splashRadius < 0
+                    || slowFactor <= 0 || slowFactor > 1 || slowSeconds < 0 || knockback < 0) {
+                throw new IllegalArgumentException("invalid level");
+            }
+        }
+
+        /** A plain level: single target, no slow, no knockback. */
+        public Level(int cost, float range, float fireRate, float damage) {
+            this(cost, range, fireRate, damage, 0f, 1f, 0f, 0f);
         }
     }
 
     public TowerType {
-        if (projectileSpeed <= 0 || turnSpeed <= 0 || levels.isEmpty()) throw new IllegalArgumentException("invalid tower type " + id);
+        if (projectileSpeed <= 0 || turnSpeed <= 0 || levels.isEmpty() || (!targetsGround && !targetsAir)) {
+            throw new IllegalArgumentException("invalid tower type " + id);
+        }
         levels = List.copyOf(levels);
+    }
+
+    /** A tower that only targets ground enemies. */
+    public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
+                     String baseSprite, String headSprite, String projectileSprite, String fireSound) {
+        this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound, true, false);
+    }
+
+    /** True if this tower may shoot at {@code enemy} (ground or air). */
+    public boolean canTarget(Enemy enemy) {
+        return enemy.isFlying() ? targetsAir : targetsGround;
     }
 
     /** Gold needed to build this tower (its level 1 cost). */

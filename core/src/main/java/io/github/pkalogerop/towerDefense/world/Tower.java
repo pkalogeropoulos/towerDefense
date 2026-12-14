@@ -124,9 +124,9 @@ public class Tower {
         }
 
         if (cooldown <= 0) {
-            // The damage is copied into the projectile now: upgrading the tower later doesn't change
-            // shots that are already in the air.
-            fire.accept(new Projectile(type, damage(), position, target));
+            // The hit (damage, splash, slow, knockback) is copied into the projectile now: upgrading the tower
+            // later doesn't change shots that are already in the air.
+            fire.accept(new Projectile(type, Projectile.Hit.of(currentLevel()), position, target));
             cooldown += 1f / fireRate(); // += keeps leftover time, so the fire rate stays exact
         }
     }
@@ -157,7 +157,7 @@ public class Tower {
         float rangeSq = range() * range();
         Enemy best = null;
         for (Enemy enemy : enemies) {
-            if (enemy.isDead() || enemy.hasEscaped()) continue;
+            if (enemy.isDead() || enemy.hasEscaped() || !type.canTarget(enemy)) continue; // e.g. Cannons can't hit aircraft
             if (position.dst2(enemy.getPosition()) > rangeSq) continue;
             if (best == null || enemy.getDistanceTravelled() > best.getDistanceTravelled()) best = enemy;
         }

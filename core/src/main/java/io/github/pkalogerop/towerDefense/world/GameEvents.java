@@ -19,8 +19,15 @@ public interface GameEvents {
     default void shotFired(Tower tower, Projectile projectile) {
     }
 
-    /** {@code projectile} reached its (still valid) target and dealt damage. */
+    /**
+     * {@code projectile} reached its (still valid) target and dealt damage, or, for splash projectiles,
+     * exploded ({@code projectile.getHit().splashRadius() > 0}).
+     */
     default void projectileHit(Projectile projectile) {
+    }
+
+    /** {@code enemy} was knocked back along its path (Fear Tower). */
+    default void enemyPushedBack(Enemy enemy) {
     }
 
     /** {@code enemy} died; the player was paid {@code enemy.getType().reward()}. */

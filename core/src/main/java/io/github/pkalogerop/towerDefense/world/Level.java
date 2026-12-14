@@ -13,12 +13,14 @@ import com.badlogic.gdx.utils.GdxRuntimeException;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * A playable level, read from a Tiled map.
  *
- * <p>The rest of the game asks this class two questions: "where do enemies walk?" ({@link #getPath()})
+ * <p>The rest of the game asks this class two questions: "where do enemies walk?" ({@link #getPaths()})
  * and "can I build here?" ({@link #isBuildable(int, int)}). Enemies and towers never touch Tiled
  * classes directly, so if we ever change how levels are stored, only this class changes.
  *
@@ -26,7 +28,7 @@ import java.util.List;
  * <ul>
  *   <li>20 x 10 tiles of 64 x 64 pixels</li>
  *   <li>a tile layer named {@code ground}; tiles whose tileset property {@code buildable} is true accept towers</li>
- *   <li>an object layer named {@code path} with exactly one polyline: the enemies' route, in order</li>
+ *   <li>an object layer named {@code path} with one or more NAMED polylines: the enemy routes, in walking order</li>
  *   <li>optionally a tile layer named {@code decor} (bushes, rocks): a tile with decoration blocks building</li>
  * </ul>
  */
@@ -39,7 +41,7 @@ public class Level implements Disposable, BuildArea {
 
     private final String name;
     private final TiledMap map;
-    private final List<Vector2> path;
+    private final Map<String, List<Vector2>> paths;
     /** Indexed [col][row], with row 0 at the BOTTOM (same as our world coordinates). */
     private final boolean[][] buildable;
 
@@ -55,7 +57,7 @@ public class Level implements Disposable, BuildArea {
         try {
             checkSize();
             this.buildable = readBuildable();
-            this.path = readPath();
+            this.paths = readPaths();
         } catch (RuntimeException e) {
             map.dispose(); // don't leak the texture when the map is rejected
             throw e;
@@ -97,26 +99,31 @@ public class Level implements Disposable, BuildArea {
         return result;
     }
 
-    private List<Vector2> readPath() {
+    /**
+     * Every polyline in the path layer, by its object name, in map order. Each wave group picks one by name;
+     * groups that name none use the first. A map with two entrances simply has two polylines.
+     */
+    private Map<String, List<Vector2>> readPaths() {
         MapLayer layer = map.getLayers().get(PATH_LAYER);
         if (layer == null) throw fail("missing object layer '" + PATH_LAYER + "'");
 
-        PolylineMapObject polyline = null;
+        Map<String, List<Vector2>> result = new LinkedHashMap<>();
         for (MapObject object : layer.getObjects()) {
-            if (object instanceof PolylineMapObject) {
-                if (polyline != null) throw fail("layer '" + PATH_LAYER + "' must contain exactly one polyline, found several");
-                polyline = (PolylineMapObject) object;
-            }
-        }
-        if (polyline == null) throw fail("layer '" + PATH_LAYER + "' has no polyline");
+            if (!(object instanceof PolylineMapObject polyline)) continue; // Java 16+ pattern matching
+            String name = object.getName();
+            if (name == null || name.isBlank()) throw fail("every polyline in '" + PATH_LAYER + "' needs a name");
+            if (result.containsKey(name)) throw fail("two paths are named '" + name + "'");
 
-        // Transformed vertices = points in world units, with the object's position applied and Y already
-        // flipped by the loader (Tiled's Y grows downward, ours grows upward). Layout: x0, y0, x1, y1, ...
-        float[] v = polyline.getPolyline().getTransformedVertices();
-        if (v.length < 4) throw fail("the path needs at least 2 points");
-        List<Vector2> points = new ArrayList<>(v.length / 2);
-        for (int i = 0; i < v.length; i += 2) points.add(new Vector2(v[i], v[i + 1]));
-        return Collections.unmodifiableList(points);
+            // Transformed vertices = points in world units, with the object's position applied and Y already
+            // flipped by the loader (Tiled's Y grows downward, ours grows upward). Layout: x0, y0, x1, y1, ...
+            float[] v = polyline.getPolyline().getTransformedVertices();
+            if (v.length < 4) throw fail("path '" + name + "' needs at least 2 points");
+            List<Vector2> points = new ArrayList<>(v.length / 2);
+            for (int i = 0; i < v.length; i += 2) points.add(new Vector2(v[i], v[i + 1]));
+            result.put(name, Collections.unmodifiableList(points));
+        }
+        if (result.isEmpty()) throw fail("layer '" + PATH_LAYER + "' has no polyline");
+        return Collections.unmodifiableMap(result);
     }
 
     private GdxRuntimeException fail(String reason) {
@@ -128,11 +135,17 @@ public class Level implements Disposable, BuildArea {
     }
 
     /**
-     * Enemy route as waypoints in world units, in walking order. The first and last points may lie outside
-     * the map so enemies walk in from (and out of) the screen edge. Do not modify the returned vectors.
+     * Enemy routes by name, in map order (the first is the default), as waypoints in world units. The first
+     * and last points may lie outside the map so enemies walk in from (and out of) the screen edge.
+     * Read-only.
      */
+    public Map<String, List<Vector2>> getPaths() {
+        return paths;
+    }
+
+    /** The first (default) route. */
     public List<Vector2> getPath() {
-        return path;
+        return paths.values().iterator().next();
     }
 
     /** True if a tower may be built on this tile. Tiles outside the map are never buildable. */

@@ -81,6 +81,12 @@ public class GameScreen extends BaseScreen {
     private static final float HEAD_PIVOT_Y = 22f;
     /** From the head's pivot to the end of the barrel (head image: barrel ends 5 px below its top). */
     private static final float BARREL_LENGTH = 37f;
+    /** Kenney projectiles (rockets) point UP; libGDX's angle 0 points right. */
+    private static final float SPRITE_UP_OFFSET = -90f;
+    /** Where an aircraft's shadow falls (sun from the top left). */
+    private static final float SHADOW_OFFSET_X = 10f;
+    private static final float SHADOW_OFFSET_Y = -14f;
+    private static final Color SLOWED_TINT = new Color(0.6f, 0.8f, 1f, 1f);
 
     /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
     private static final String ATLAS_FILE = "atlas/sprites.atlas";
@@ -161,7 +167,7 @@ public class GameScreen extends BaseScreen {
         LevelData data = ContentLoader.loadLevel(levelInfo.file(), game.content);
         this.startingLives = data.startingLives();
         level = Level.load(data.mapFile());
-        world = new GameWorld(level.getPath(), level, data.waves(),
+        world = new GameWorld(level.getPaths(), level, data.waves(),
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
@@ -534,15 +540,17 @@ public class GameScreen extends BaseScreen {
     }
 
     /** Enemy route: a thick yellow line through the waypoints, with a dot on each waypoint. */
+    /** Every enemy route: a thick yellow line through the waypoints, with a dot on each waypoint. */
     private void drawPath() {
-        List<Vector2> path = level.getPath();
         game.shapes.begin(ShapeType.Filled);
         game.shapes.setColor(1f, 0.85f, 0.1f, 1f);
-        for (int i = 0; i + 1 < path.size(); i++) {
-            Vector2 a = path.get(i), b = path.get(i + 1);
-            game.shapes.rectLine(a.x, a.y, b.x, b.y, 3f);
+        for (List<Vector2> path : level.getPaths().values()) {
+            for (int i = 0; i + 1 < path.size(); i++) {
+                Vector2 a = path.get(i), b = path.get(i + 1);
+                game.shapes.rectLine(a.x, a.y, b.x, b.y, 3f);
+            }
+            for (Vector2 p : path) game.shapes.circle(p.x, p.y, 6f);
         }
-        for (Vector2 p : path) game.shapes.circle(p.x, p.y, 6f);
         game.shapes.end();
     }
 
@@ -578,12 +586,28 @@ public class GameScreen extends BaseScreen {
         game.batch.begin();
         groundEffects.draw(game.batch);
         for (Tower tower : world.getTowers()) drawTower(tower.getType(), tower.getPosition(), tower.getAimDeg());
-        for (Enemy enemy : world.getEnemies()) drawEnemy(enemy);
+        for (Enemy enemy : world.getEnemies()) if (!enemy.isFlying()) drawEnemy(enemy);
         for (Projectile projectile : world.getProjectiles()) {
-            drawCentered(regions.get(projectile.getSource().projectileSprite()), projectile.getPosition(), 0f);
+            // Rotated to the flight direction: rockets fly nose-first (their sprite points UP, hence -90).
+            drawCentered(regions.get(projectile.getSource().projectileSprite()), projectile.getPosition(),
+                    projectile.getAngleDeg() + SPRITE_UP_OFFSET);
         }
         airEffects.draw(game.batch);
+        // Aircraft last, above everything on the ground: first their shadow, then the plane.
+        for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawFlyingEnemy(enemy);
         game.batch.end();
+    }
+
+    /** A dark, offset copy of the first sprite layer as a ground shadow, then the enemy itself. */
+    private void drawFlyingEnemy(Enemy enemy) {
+        TextureRegion body = regions.get(enemy.getType().sprites().get(0));
+        game.batch.setColor(0f, 0f, 0f, 0.3f);
+        Vector2 p = enemy.getPosition();
+        game.batch.draw(body, p.x - body.getRegionWidth() / 2f + SHADOW_OFFSET_X, p.y - body.getRegionHeight() / 2f + SHADOW_OFFSET_Y,
+                body.getRegionWidth() / 2f, body.getRegionHeight() / 2f, body.getRegionWidth(), body.getRegionHeight(),
+                0.9f, 0.9f, enemy.getAngleDeg());
+        game.batch.setColor(Color.WHITE);
+        drawEnemy(enemy);
     }
 
     /** Base (fixed) + head (rotated around its body centre). Must be called between batch.begin()/end(). */
@@ -600,9 +624,11 @@ public class GameScreen extends BaseScreen {
      * of travel. Kenney's units face right, which is 0 degrees in libGDX, so no extra offset is needed.
      */
     private void drawEnemy(Enemy enemy) {
+        if (enemy.isSlowed()) game.batch.setColor(SLOWED_TINT); // icy blue while slowed by a Frost Tower
         for (String file : enemy.getType().sprites()) {
             drawCentered(regions.get(file), enemy.getPosition(), enemy.getAngleDeg());
         }
+        game.batch.setColor(Color.WHITE);
     }
 
     private void drawCentered(TextureRegion region, Vector2 pos, float angleDeg) {

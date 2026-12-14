@@ -159,6 +159,90 @@ class ContentLoaderTest {
         assertEquals("level.json: wave 1, group 1: 'count' must be >= 1 (was 0)", levelError(json));
     }
 
+    // ------------------------------------------------------------------------- new mechanics fields
+
+    private static final String SPECIAL_TOWERS = """
+            { "towers": [
+              { "id": "rocket", "name": "Rocket", "projectileSpeed": 5, "turnSpeed": 200, "fireSound": "r.ogg",
+                "targets": ["ground", "air"],
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 150, "range": 3, "fireRate": 0.6, "damage": 10, "splashRadius": 1 } ] },
+              { "id": "frost", "name": "Frost", "projectileSpeed": 6, "turnSpeed": 300, "fireSound": "f.ogg",
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 90, "range": 2, "fireRate": 1.5, "damage": 1,
+                              "slow": { "factor": 0.6, "seconds": 2 } } ] },
+              { "id": "fear", "name": "Fear", "projectileSpeed": 6, "turnSpeed": 300, "fireSound": "x.ogg",
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 100, "range": 2, "fireRate": 0.5, "damage": 1, "knockback": 1.5 } ] }
+            ] }
+            """;
+
+    @Test
+    void loadsSplashSlowKnockbackAndAirTargeting() {
+        List<TowerType> towers = ContentLoader.parseContent(SPECIAL_TOWERS, "towers.json", ENEMIES, "enemies.json").towers();
+        TowerType rocket = towers.get(0), frost = towers.get(1), fear = towers.get(2);
+
+        assertEquals(true, rocket.targetsGround());
+        assertEquals(true, rocket.targetsAir());
+        assertEquals(TILE, rocket.levels().get(0).splashRadius(), 0.001f, "1 tile");
+
+        assertEquals(true, frost.targetsGround(), "'targets' is optional: ground only");
+        assertEquals(false, frost.targetsAir());
+        assertEquals(0.6f, frost.levels().get(0).slowFactor(), 0.001f);
+        assertEquals(2f, frost.levels().get(0).slowSeconds(), 0.001f);
+
+        assertEquals(1.5f * TILE, fear.levels().get(0).knockback(), 0.001f);
+        assertEquals(1f, fear.levels().get(0).slowFactor(), 0.001f, "no 'slow' = factor 1 (no slow)");
+        assertEquals(0f, fear.levels().get(0).splashRadius(), 0.001f);
+    }
+
+    @Test
+    void loadsArmorFlyingAndKnockbackImmunity() {
+        String enemies = """
+                { "enemies": [
+                  { "id": "boss", "maxHp": 220, "speed": 0.55, "livesCost": 8, "reward": 120, "sprites": ["b"],
+                    "armor": 4, "knockbackImmune": true },
+                  { "id": "plane", "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "sprites": ["p"], "flying": true },
+                  { "id": "plain", "maxHp": 5, "speed": 1, "livesCost": 1, "reward": 1, "sprites": ["s"] }
+                ] }
+                """;
+        List<EnemyType> list = ContentLoader.parseContent(TOWERS, "towers.json", enemies, "enemies.json").enemies();
+        assertEquals(4, list.get(0).armor());
+        assertEquals(true, list.get(0).knockbackImmune());
+        assertEquals(true, list.get(1).flying());
+        assertEquals(0, list.get(2).armor(), "all three are optional");
+        assertEquals(false, list.get(2).flying());
+        assertEquals(false, list.get(2).knockbackImmune());
+    }
+
+    @Test
+    void groupsMayNameAPath() {
+        String level = LEVEL.replace("\"enemy\": \"tank\", \"count\": 1", "\"enemy\": \"tank\", \"path\": \"north\", \"count\": 1");
+        LevelData data = ContentLoader.parseLevel(level, "level.json", content());
+        assertEquals("north", data.waves().get(1).groups().get(1).path());
+        assertEquals(null, data.waves().get(0).groups().get(0).path(), "no 'path' = the map's first path");
+    }
+
+    @Test
+    void badTargetValueIsReported() {
+        String json = SPECIAL_TOWERS.replace("[\"ground\", \"air\"]", "[\"ground\", \"water\"]");
+        assertEquals("towers.json: tower 'rocket', target #2: must be \"ground\" or \"air\" (was \"water\")", towersError(json));
+    }
+
+    @Test
+    void slowFactorOutOfRangeIsReported() {
+        String json = SPECIAL_TOWERS.replace("\"factor\": 0.6", "\"factor\": 1.5");
+        assertEquals("towers.json: tower 'frost', level 1, slow: 'factor' must be > 0 and <= 1 (was 1.5)", towersError(json));
+    }
+
+    @Test
+    void nonBooleanFlagIsReported() {
+        String enemies = ENEMIES.replace("\"reward\": 5,", "\"reward\": 5, \"flying\": \"yes\",");
+        String message = assertThrows(DataException.class,
+                () -> ContentLoader.parseContent(TOWERS, "towers.json", enemies, "enemies.json")).getMessage();
+        assertEquals("enemies.json: enemy 'soldier': 'flying' must be true or false (was \"yes\")", message);
+    }
+
     @Test
     void loadsTheLevelListInOrder() {
         List<LevelInfo> levels = ContentLoader.parseLevelList("""

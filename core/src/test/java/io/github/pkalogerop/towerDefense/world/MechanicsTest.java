@@ -1,0 +1,215 @@
+package io.github.pkalogerop.towerDefense.world;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.badlogic.gdx.math.Vector2;
+import io.github.pkalogerop.towerDefense.world.Wave.SpawnGroup;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+
+/** Armor, slow, knockback, splash, air/ground targeting and multiple paths. */
+class MechanicsTest {
+
+    private static final float EPS = 0.01f;
+    /** A straight 1000-unit road along y = 0. */
+    private static final List<Vector2> ROAD = List.of(new Vector2(0, 0), new Vector2(1000, 0));
+
+    private static EnemyType enemy(int armor, boolean flying, boolean immune) {
+        return new EnemyType("e", 100, 100f, 1, 0, List.of(), armor, flying, immune);
+    }
+
+    private static Enemy walker() {
+        return new Enemy(enemy(0, false, false), ROAD);
+    }
+
+    // ------------------------------------------------------------------------------------- armor
+
+    @Test
+    void armorReducesEveryHitButAtLeastOneDamageGetsThrough() {
+        Enemy armored = new Enemy(enemy(2, false, false), ROAD);
+        armored.takeDamage(5);
+        assertEquals(97, armored.getHp(), EPS, "5 - 2 armor = 3");
+        armored.takeDamage(2);
+        assertEquals(96, armored.getHp(), EPS, "2 - 2 = 0, but a hit always does at least 1");
+        armored.takeDamage(0);
+        assertEquals(96, armored.getHp(), EPS, "a zero-damage hit (pure slow) does nothing");
+    }
+
+    // ------------------------------------------------------------------------------------- slow
+
+    @Test
+    void slowHalvesSpeedUntilItExpires() {
+        Enemy e = walker();
+        e.applySlow(0.5f, 2f);
+        e.update(1f);
+        assertEquals(50, e.getDistanceTravelled(), EPS, "half speed while slowed");
+        assertTrue(e.isSlowed());
+        e.update(1f); // the slow runs out during this second; speed is applied after the timer update
+        assertFalse(e.isSlowed());
+        e.update(1f);
+        assertEquals(50 + 100 + 100, e.getDistanceTravelled(), EPS, "full speed again");
+    }
+
+    @Test
+    void slowsDontStackTheStrongestWins() {
+        Enemy e = walker();
+        e.applySlow(0.5f, 2f);
+        e.applySlow(0.8f, 5f); // weaker: ignored, even though it lasts longer
+        e.update(1f);
+        assertEquals(50, e.getDistanceTravelled(), EPS, "the stronger slow (0.5) applies");
+        e.update(1.5f); // the 0.5 slow ends here; had the 0.8 replaced it, we'd still be slowed (+120, not +150)
+        assertEquals(50 + 150, e.getDistanceTravelled(), EPS);
+        assertFalse(e.isSlowed(), "the weaker, longer slow was never stored");
+
+        e.applySlow(0.5f, 2f);
+        e.applySlow(0.25f, 2f); // stronger: replaces
+        e.update(1f);
+        assertEquals(200 + 25, e.getDistanceTravelled(), EPS);
+    }
+
+    // ------------------------------------------------------------------------------------- knockback
+
+    @Test
+    void knockbackPushesBackAlongThePathButNeverBeforeTheStart() {
+        Enemy e = walker();
+        e.update(3f); // at 300
+        assertTrue(e.pushBack(120));
+        assertEquals(180, e.getDistanceTravelled(), EPS);
+        assertEquals(180, e.getPosition().x, EPS, "position follows the distance");
+
+        Enemy nearStart = walker();
+        nearStart.update(0.5f); // at 50
+        assertTrue(nearStart.pushBack(120));
+        assertEquals(0, nearStart.getDistanceTravelled(), EPS, "clamped at the start of the path");
+    }
+
+    @Test
+    void knockbackHasAnImmunityWindowSoEnemiesCantBeLockedForever() {
+        Enemy e = walker();
+        e.update(5f); // at 500
+        assertTrue(e.pushBack(100));
+        assertFalse(e.pushBack(100), "immune right after a push");
+        e.update(Enemy.KNOCKBACK_IMMUNITY_SECONDS - 0.1f);
+        assertFalse(e.pushBack(100), "still immune just before the window ends");
+        e.update(0.2f);
+        assertTrue(e.pushBack(100), "pushable again after the window");
+    }
+
+    @Test
+    void bossesIgnoreKnockback() {
+        Enemy boss = new Enemy(enemy(0, false, true), ROAD);
+        boss.update(3f);
+        assertFalse(boss.pushBack(100));
+        assertEquals(300, boss.getDistanceTravelled(), EPS);
+    }
+
+    @Test
+    void knockbackAcrossACornerFollowsThePathBackwards() {
+        // 100 right, then 100 up: an enemy 50 units up the second leg, pushed back 100, ends 50 before the corner.
+        Enemy e = new Enemy(enemy(0, false, false), List.of(new Vector2(0, 0), new Vector2(100, 0), new Vector2(100, 100)));
+        e.update(1.5f);
+        assertEquals(100, e.getPosition().x, EPS);
+        assertEquals(50, e.getPosition().y, EPS);
+        e.pushBack(100);
+        assertEquals(50, e.getPosition().x, EPS);
+        assertEquals(0, e.getPosition().y, EPS);
+        assertEquals(0, e.getAngleDeg(), EPS, "facing along the first leg again");
+    }
+
+    // ------------------------------------------------------------------------------------- splash
+
+    private static final TowerType ROCKET = new TowerType("rocket", "Rocket", 10_000f, TestTypes.INSTANT_TURN,
+            List.of(new TowerType.Level(0, 500f, 1f, 10f, 64f, 1f, 0f, 0f)), "", "", "", "", true, true);
+
+    @Test
+    void splashHitsEveryEnemyInTheRadiusAndNobodyOutside() {
+        Enemy target = new Enemy(enemy(0, false, false), List.of(new Vector2(300, 0), new Vector2(1000, 0)));
+        Enemy near = new Enemy(enemy(0, false, false), List.of(new Vector2(350, 0), new Vector2(1000, 0))); // 50 away
+        Enemy far = new Enemy(enemy(0, false, false), List.of(new Vector2(380, 0), new Vector2(1000, 0)));  // 80 away
+        Projectile rocket = new Projectile(ROCKET, Projectile.Hit.of(ROCKET.levels().get(0)), new Vector2(0, 0), target);
+
+        rocket.update(1f, List.of(target, near, far), e -> { });
+        assertTrue(rocket.isDone() && rocket.hasHit());
+        assertEquals(90, target.getHp(), EPS);
+        assertEquals(90, near.getHp(), EPS, "inside the 64-unit radius");
+        assertEquals(100, far.getHp(), EPS, "outside the radius");
+    }
+
+    @Test
+    void splashExplodesEvenIfTheTargetDiedOnTheWay() {
+        Enemy target = new Enemy(enemy(0, false, false), List.of(new Vector2(300, 0), new Vector2(1000, 0)));
+        Enemy bystander = new Enemy(enemy(0, false, false), List.of(new Vector2(310, 0), new Vector2(1000, 0)));
+        Projectile rocket = new Projectile(ROCKET, Projectile.Hit.of(ROCKET.levels().get(0)), new Vector2(0, 0), target);
+        target.takeDamage(1000); // killed by another tower first
+        rocket.update(1f, List.of(target, bystander), e -> { });
+        assertTrue(rocket.hasHit(), "a rocket still explodes");
+        assertEquals(90, bystander.getHp(), EPS);
+    }
+
+    @Test
+    void knockbackShotsReportWhoWasPushed() {
+        TowerType fear = new TowerType("fear", "Fear", 10_000f, TestTypes.INSTANT_TURN,
+                List.of(new TowerType.Level(0, 500f, 1f, 1f, 0f, 1f, 0f, 64f)), "", "", "", "");
+        Enemy e = walker();
+        e.update(3f);
+        List<Enemy> pushed = new ArrayList<>();
+        new Projectile(fear, Projectile.Hit.of(fear.levels().get(0)), new Vector2(0, 0), e).update(1f, List.of(e), pushed::add);
+        assertEquals(List.of(e), pushed);
+        assertEquals(300 - 64, e.getDistanceTravelled(), EPS);
+    }
+
+    // ------------------------------------------------------------------------------------- air / ground
+
+    @Test
+    void groundTowersIgnoreAircraftAndAirTowersShootThem() {
+        Enemy plane = new Enemy(enemy(0, true, false), List.of(new Vector2(60, 32), new Vector2(1000, 32)));
+        TowerType groundOnly = TestTypes.tower("cannon", 200f, 1f, 1f, 1000f);
+        TowerType antiAir = new TowerType("aa", "AA", 1000f, TestTypes.INSTANT_TURN,
+                List.of(new TowerType.Level(0, 200f, 1f, 1f)), "", "", "", "", false, true);
+        List<Projectile> shots = new ArrayList<>();
+
+        Tower cannon = new Tower(groundOnly, 0, 0);
+        cannon.update(0.01f, List.of(plane), shots::add);
+        assertNull(cannon.getTarget());
+
+        Tower aa = new Tower(antiAir, 0, 0);
+        aa.update(0.01f, List.of(plane, walker()), shots::add);
+        assertSame(plane, aa.getTarget(), "air-only tower picks the plane and ignores the walker");
+    }
+
+    // ------------------------------------------------------------------------------------- several paths
+
+    @Test
+    void groupsSpawnOnTheirNamedPath() {
+        Map<String, List<Vector2>> paths = new LinkedHashMap<>();
+        paths.put("west", List.of(new Vector2(0, 100), new Vector2(500, 100)));
+        paths.put("north", List.of(new Vector2(250, 600), new Vector2(250, 100)));
+        EnemyType grunt = TestTypes.enemy("grunt", 10, 100f, 1, 0);
+        Wave wave = new Wave(List.of(new SpawnGroup(grunt, 1, 0f, 0f, "north"), new SpawnGroup(grunt, 1, 0f, 0f)));
+        GameWorld world = new GameWorld(paths, (c, r) -> true, List.of(wave), 10, 0, 0);
+
+        world.startNextWave();
+        world.update(0.001f);
+        assertEquals(2, world.getEnemies().size());
+        assertEquals(250, world.getEnemies().get(0).getPosition().x, 0.5f, "named path: north");
+        assertEquals(600, world.getEnemies().get(0).getPosition().y, 0.5f);
+        assertEquals(100, world.getEnemies().get(1).getPosition().y, 0.5f, "no name: the first path (west)");
+    }
+
+    @Test
+    void unknownPathNamesAreRejectedWhenTheLevelStarts() {
+        EnemyType grunt = TestTypes.enemy("grunt", 10, 100f, 1, 0);
+        Wave wave = new Wave(List.of(new SpawnGroup(grunt, 1, 0f, 0f, "sky")));
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> new GameWorld(Map.of("road", ROAD), (c, r) -> true, List.of(wave), 10, 0, 0));
+        assertEquals("wave 1: unknown path 'sky' (the map has: road)", e.getMessage());
+    }
+}

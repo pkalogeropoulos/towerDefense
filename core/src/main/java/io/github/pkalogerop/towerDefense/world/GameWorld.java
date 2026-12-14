@@ -4,6 +4,8 @@ import com.badlogic.gdx.math.Vector2;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.List;
 
 /**
@@ -18,7 +20,9 @@ public class GameWorld {
     public enum State { BETWEEN_WAVES, WAVE_RUNNING, WON, LOST }
 
 
-    private final List<Vector2> path;
+    /** The map's routes by name, in map order; the first one is the default for groups that name none. */
+    private final Map<String, Path> paths;
+    private final Path defaultPath;
     private final BuildArea buildArea;
     private final List<Wave> waves;
     private final List<Enemy> enemies = new ArrayList<>();
@@ -41,19 +45,39 @@ public class GameWorld {
     private Tower firingTower;
     /** Created once and reused every frame (a capturing lambda per tower per frame would be garbage). */
     private final java.util.function.Consumer<Projectile> onShot = this::onShot;
+    private final java.util.function.Consumer<Enemy> onPushed = this::onPushed;
+    private final java.util.function.Consumer<Wave.SpawnGroup> onSpawn = this::spawn;
+
+    /** A world with a single enemy route (most tests). */
+    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves,
+                     int startingLives, int startingGold, int waveClearBonus) {
+        this(Map.of("default", path), buildArea, waves, startingLives, startingGold, waveClearBonus);
+    }
 
     /**
-     * @param path           enemy route, in world units
+     * @param paths          enemy routes by name, in world units; iteration order matters (first = default)
      * @param buildArea      which tiles accept towers
      * @param waves          in order
      * @param startingLives  lives at the start
      * @param startingGold   gold at the start
      * @param waveClearBonus gold paid every time a wave is fully cleared
      */
-    public GameWorld(List<Vector2> path, BuildArea buildArea, List<Wave> waves,
+    public GameWorld(Map<String, List<Vector2>> paths, BuildArea buildArea, List<Wave> waves,
                      int startingLives, int startingGold, int waveClearBonus) {
         if (waves.isEmpty()) throw new IllegalArgumentException("a level needs at least one wave");
-        this.path = path;
+        if (paths.isEmpty()) throw new IllegalArgumentException("a level needs at least one path");
+        this.paths = new LinkedHashMap<>();
+        paths.forEach((name, points) -> this.paths.put(name, new Path(points)));
+        this.defaultPath = this.paths.values().iterator().next();
+        // Every group must name an existing path: fail now, with a clear message, rather than mid-wave.
+        for (int w = 0; w < waves.size(); w++) {
+            for (Wave.SpawnGroup group : waves.get(w).groups()) {
+                if (group.path() != null && !this.paths.containsKey(group.path())) {
+                    throw new IllegalArgumentException("wave " + (w + 1) + ": unknown path '" + group.path()
+                            + "' (the map has: " + String.join(", ", this.paths.keySet()) + ")");
+                }
+            }
+        }
         this.buildArea = buildArea;
         this.waves = List.copyOf(waves);
         this.lives = startingLives;
@@ -135,7 +159,7 @@ public class GameWorld {
     public void update(float delta) {
         if (isOver()) return;
 
-        if (spawner != null) spawner.update(delta, type -> enemies.add(new Enemy(type, path)));
+        if (spawner != null) spawner.update(delta, onSpawn);
 
         for (Enemy enemy : enemies) enemy.update(delta);
         for (Tower tower : towers) {
@@ -144,7 +168,7 @@ public class GameWorld {
         }
         firingTower = null;
         for (Projectile projectile : projectiles) {
-            projectile.update(delta);
+            projectile.update(delta, enemiesView, onPushed);
             if (projectile.hasHit()) events.projectileHit(projectile);
         }
 
@@ -181,6 +205,14 @@ public class GameWorld {
         // The world stops updating once the game is over, so shots still in flight would hang frozen in
         // the air. Between waves they keep flying (and fizzle out) because update() keeps running.
         if (isOver()) projectiles.clear();
+    }
+
+    private void spawn(Wave.SpawnGroup group) {
+        enemies.add(new Enemy(group.type(), group.path() == null ? defaultPath : paths.get(group.path())));
+    }
+
+    private void onPushed(Enemy enemy) {
+        events.enemyPushedBack(enemy);
     }
 
     private void onShot(Projectile projectile) {

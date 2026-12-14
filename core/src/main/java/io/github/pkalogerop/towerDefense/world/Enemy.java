@@ -1,80 +1,120 @@
 package io.github.pkalogerop.towerDefense.world;
 
-import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import java.util.List;
 
-/** One enemy walking along the level's path. Pure logic: no textures, no drawing. */
+/**
+ * One enemy moving along a {@link Path}. Pure logic: no textures, no drawing.
+ *
+ * <p>Its place on the route is a single number, {@link #getDistanceTravelled()}; position and facing are
+ * derived from it. That makes moving forward (speed × delta), being pushed back (knockback), and ranking
+ * enemies by progress (tower targeting) all simple.
+ */
 public class Enemy {
 
+    /** After a knockback, further knockbacks are ignored for this long, so Fear Towers can't lock a wave forever. */
+    public static final float KNOCKBACK_IMMUNITY_SECONDS = 2f;
+
     private final EnemyType type;
-    private final List<Vector2> path;
+    private final Path path;
 
     private final Vector2 position = new Vector2();
-    /** Index of the waypoint we are walking towards. */
-    private int target = 1;
-    /** Total distance walked since spawning. Towers use it: largest = closest to the exit. */
+    /** How far along the path we are, in world units. Towers use it: largest = closest to the exit. */
     private float distanceTravelled;
     /** Facing direction in degrees (0 = right, 90 = up), for drawing. */
     private float angleDeg;
     private float hp;
     private boolean escaped;
 
-    public Enemy(EnemyType type, List<Vector2> path) {
-        if (path.size() < 2) throw new IllegalArgumentException("path needs at least 2 points");
+    /** Current speed multiplier from a slow (1 = normal), and how long it still lasts. */
+    private float slowFactor = 1f;
+    private float slowSecondsLeft;
+    /** Seconds until another knockback can affect this enemy. */
+    private float knockbackCooldown;
+
+    public Enemy(EnemyType type, Path path) {
         this.type = type;
         this.path = path;
         this.hp = type.maxHp();
-        position.set(path.get(0));
-        faceTarget();
+        reposition();
+    }
+
+    /** Convenience for tests: builds a Path from waypoints. */
+    public Enemy(EnemyType type, List<Vector2> waypoints) {
+        this(type, new Path(waypoints));
     }
 
     /**
-     * Moves {@code speed * delta} along the path. Any distance left over after reaching a waypoint is
-     * carried on towards the next one, so speed stays exact even around corners and with large deltas.
+     * Moves {@code speed * delta} along the path (slower while slowed). Because the position is derived from
+     * the distance, corners need no special handling: speed stays exact however large delta is.
      */
     public void update(float delta) {
-        float toMove = type.speed() * delta;
-        while (toMove > 0 && !escaped) {
-            Vector2 next = path.get(target);
-            float dist = position.dst(next);
-            if (toMove < dist) {
-                // Not reaching the waypoint this frame: move part of the way.
-                position.x += (next.x - position.x) / dist * toMove;
-                position.y += (next.y - position.y) / dist * toMove;
-                distanceTravelled += toMove;
-                toMove = 0;
-            } else {
-                // Reach the waypoint and keep the leftover distance for the next segment.
-                position.set(next);
-                distanceTravelled += dist;
-                toMove -= dist;
-                target++;
-                if (target >= path.size()) {
-                    escaped = true;
-                } else {
-                    faceTarget();
-                }
-            }
+        if (slowSecondsLeft > 0) {
+            slowSecondsLeft -= delta;
+            if (slowSecondsLeft <= 0) slowFactor = 1f;
+        }
+        if (knockbackCooldown > 0) knockbackCooldown -= delta;
+        if (escaped) return;
+
+        distanceTravelled += type.speed() * slowFactor * delta;
+        if (distanceTravelled >= path.length()) {
+            distanceTravelled = path.length();
+            escaped = true;
+        }
+        reposition();
+    }
+
+    private void reposition() {
+        path.pointAt(distanceTravelled, position);
+        angleDeg = path.angleAt(distanceTravelled);
+    }
+
+    /** Armor reduces every hit by a flat amount, but a hit always does at least 1 damage. */
+    public void takeDamage(float amount) {
+        if (amount <= 0) return;
+        hp -= Math.max(1f, amount - type.armor());
+    }
+
+    /**
+     * Slows to {@code factor} × speed for {@code seconds}. Slows don't stack: the strongest one wins, and an
+     * equally strong one only refreshes the duration.
+     */
+    public void applySlow(float factor, float seconds) {
+        if (factor < slowFactor) {
+            slowFactor = factor;
+            slowSecondsLeft = seconds;
+        } else if (factor == slowFactor) {
+            slowSecondsLeft = Math.max(slowSecondsLeft, seconds);
         }
     }
 
-    private void faceTarget() {
-        Vector2 next = path.get(target);
-        angleDeg = MathUtils.atan2(next.y - position.y, next.x - position.x) * MathUtils.radiansToDegrees;
-    }
-
-    public void takeDamage(float amount) {
-        hp -= amount;
+    /**
+     * Pushes the enemy {@code distance} world units back along the path (never before the start).
+     * Returns false if nothing happened: immune type, still in the immunity window, or already escaped.
+     */
+    public boolean pushBack(float distance) {
+        if (type.knockbackImmune() || knockbackCooldown > 0 || escaped || distance <= 0) return false;
+        distanceTravelled = Math.max(0f, distanceTravelled - distance);
+        knockbackCooldown = KNOCKBACK_IMMUNITY_SECONDS;
+        reposition();
+        return true;
     }
 
     public boolean isDead() {
         return hp <= 0;
     }
 
-    /** True once the enemy has walked past the last waypoint (the player loses lives). */
+    /** True once the enemy has reached the end of its path (the player loses lives). */
     public boolean hasEscaped() {
         return escaped;
+    }
+
+    public boolean isFlying() {
+        return type.flying();
+    }
+
+    public boolean isSlowed() {
+        return slowFactor < 1f;
     }
 
     public EnemyType getType() {

@@ -96,20 +96,43 @@ public final class ContentLoader {
             int number = 1;
             for (Node l : t.array("levels", "level")) {
                 Node level = l.renamed(t.where + ", level " + number++);
+                float slowFactor = 1f, slowSeconds = 0f;
+                if (level.has("slow")) {
+                    Node slow = level.object("slow");
+                    slowFactor = slow.numberBetween("factor", 0f, 1f);
+                    slowSeconds = slow.positive("seconds");
+                }
                 levels.add(new TowerType.Level(
                         level.integerAtLeast("cost", 0),
                         level.positive("range") * TILE_SIZE,
                         level.positive("fireRate"),
-                        level.numberAtLeast("damage", 0)));
+                        level.numberAtLeast("damage", 0),
+                        level.optionalNumberAtLeast("splashRadius", 0, 0) * TILE_SIZE,
+                        slowFactor, slowSeconds,
+                        level.optionalNumberAtLeast("knockback", 0, 0) * TILE_SIZE));
             }
             if (levels.isEmpty()) throw t.error("'levels' must contain at least one level");
 
+            // "targets": ["ground"], ["air"] or both; optional, default ground only.
+            boolean ground = true, air = false;
+            if (t.has("targets")) {
+                ground = false;
+                for (Node target : t.array("targets", "target")) {
+                    switch (target.asString()) {
+                        case "ground" -> ground = true;
+                        case "air" -> air = true;
+                        default -> throw target.error("must be \"ground\" or \"air\" (was \"" + target.asString() + "\")");
+                    }
+                }
+                if (!ground && !air) throw t.error("'targets' must contain \"ground\" and/or \"air\"");
+            }
             towers.add(new TowerType(id, t.string("name"),
                     t.positive("projectileSpeed") * TILE_SIZE,
                     t.positive("turnSpeed"),
                     levels,
                     sprites.string("base"), sprites.string("head"), sprites.string("projectile"),
-                    t.string("fireSound")));
+                    t.string("fireSound"),
+                    ground, air));
         }
         if (towers.isEmpty()) throw root.error("'towers' must contain at least one tower");
         return towers;
@@ -133,7 +156,10 @@ public final class ContentLoader {
                     e.positive("speed") * TILE_SIZE,
                     e.integerAtLeast("livesCost", 0),
                     e.integerAtLeast("reward", 0),
-                    sprites));
+                    sprites,
+                    e.optionalIntegerAtLeast("armor", 0, 0),
+                    e.optionalBoolean("flying", false),
+                    e.optionalBoolean("knockbackImmune", false)));
         }
         if (enemies.isEmpty()) throw root.error("'enemies' must contain at least one enemy");
         return enemies;
@@ -155,7 +181,8 @@ public final class ContentLoader {
                 groups.add(new Wave.SpawnGroup(type,
                         group.integerAtLeast("count", 1),
                         group.numberAtLeast("interval", 0),
-                        group.optionalNumberAtLeast("delay", 0, 0)));
+                        group.optionalNumberAtLeast("delay", 0, 0),
+                        group.has("path") ? group.string("path") : null)); // checked against the map when the level starts
             }
             if (groups.isEmpty()) throw wave.error("'groups' must contain at least one group");
             waves.add(new Wave(groups));
@@ -233,6 +260,28 @@ public final class ContentLoader {
 
         float optionalNumberAtLeast(String key, float min, float defaultValue) {
             return value.has(key) ? numberAtLeast(key, min) : defaultValue;
+        }
+
+        /** A number strictly above {@code min} and at most {@code max}, e.g. a slow factor in (0, 1]. */
+        float numberBetween(String key, float min, float max) {
+            float n = number(key);
+            if (n <= min || n > max) throw error("'" + key + "' must be > " + format(min) + " and <= " + format(max) + " (was " + format(n) + ")");
+            return n;
+        }
+
+        int optionalIntegerAtLeast(String key, int min, int defaultValue) {
+            return value.has(key) ? integerAtLeast(key, min) : defaultValue;
+        }
+
+        boolean optionalBoolean(String key, boolean defaultValue) {
+            if (!value.has(key)) return defaultValue;
+            JsonValue v = value.get(key);
+            if (!v.isBoolean()) throw error("'" + key + "' must be true or false (was " + show(v) + ")");
+            return v.asBoolean();
+        }
+
+        boolean has(String key) {
+            return value.has(key);
         }
 
         int integerAtLeast(String key, int min) {
