@@ -102,10 +102,15 @@ fall through to the map.
 - `ui.UiSkin` is the style sheet, built in code: FreeType fonts (rendered at 2× and drawn at half size, so
   they stay sharp when the window is larger), 9-patch panel and button backgrounds generated from tiny
   pixmaps, slider/checkbox styles, a code-drawn star. Screens only refer to style names.
-- `Hud` (top bar), `TowerPanel` (selected tower), `GameOverPanel` (result), `PausePanel`, `SettingsPanel`
-  are Tables. They never touch the world: buttons call back into the screen (lambdas/method references).
+- `Hud` (top bar), `ShopPanel` (tower shop, right side), `TowerPanel` (selected tower), `GameOverPanel`
+  (result), `PausePanel`, `SettingsPanel` are Tables (ShopPanel is a Group, so its tab can stick out to the left). They never touch the world: buttons call back into the screen (lambdas/method references).
 - Labels are only updated when their value changes (`setText` re-lays out text; doing it every frame for
   an unchanged value creates garbage).
+- The shop slides with a Scene2D `moveTo` action. It keeps "open as the player wants" (saved in Settings) apart
+  from "open right now": while a tower is being placed it slides away so the whole map is free, then comes
+  back. `TowerIcon` draws a tower's base and head like the game does; `TowerText` builds the stats text used
+  by both the shop info box and the tower panel. (No floating tooltips: libGDX tooltips always grow and shrink
+  when shown and hidden, which flickered as the mouse crossed the cards.)
 - Settings is an overlay panel, not a screen, because it opens from inside a running game and
   `changeScreen` disposes the screen being left.
 

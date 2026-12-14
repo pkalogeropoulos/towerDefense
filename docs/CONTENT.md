@@ -28,6 +28,7 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 |---|---|---|
 | `id` | unique key | non-empty, unique |
 | `name` | shown in the shop and tower panel | non-empty |
+| `description` | one line for the shop info box (bottom of the shop panel), e.g. what the tower is good at (optional, but every shipped tower needs one: a test checks it) | non-empty text |
 | `projectileSpeed` | tiles/s | > 0 |
 | `turnSpeed` | turret rotation, degrees/s | > 0 |
 | `targets` | what it can shoot: `["ground"]`, `["air"]` or both (optional, default `["ground"]`) | only `"ground"` / `"air"` |

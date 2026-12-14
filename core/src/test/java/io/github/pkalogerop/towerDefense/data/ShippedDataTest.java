@@ -58,6 +58,7 @@ class ShippedDataTest {
         for (TowerType t : content.towers()) {
             sprites.addAll(t.sprites());
             assertTrue(Files.exists(Path.of(t.fireSound())), "missing sound file: " + t.fireSound());
+            assertFalse(t.description().isBlank(), "tower '" + t.id() + "' has no description (shown in the shop info box)");
         }
         for (EnemyType e : content.enemies()) sprites.addAll(e.allSprites()); // body sprites + trail
         Set<String> regions = atlasRegions();

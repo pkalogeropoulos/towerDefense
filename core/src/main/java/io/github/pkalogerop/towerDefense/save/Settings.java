@@ -8,6 +8,7 @@ public class Settings {
     private static final String VOLUME = "volume";
     private static final String FULLSCREEN = "fullscreen";
     private static final String SHOW_FPS = "showFps";
+    private static final String SHOP_OPEN = "shopOpen";
 
     private final KeyValueStore store;
 
@@ -41,6 +42,16 @@ public class Settings {
 
     public void setShowFps(boolean showFps) {
         store.putBoolean(SHOW_FPS, showFps);
+        store.flush();
+    }
+
+    /** The in-game tower shop panel is open (default) or collapsed to its tab. */
+    public boolean shopOpen() {
+        return store.getBoolean(SHOP_OPEN, true);
+    }
+
+    public void setShopOpen(boolean open) {
+        store.putBoolean(SHOP_OPEN, open);
         store.flush();
     }
 }

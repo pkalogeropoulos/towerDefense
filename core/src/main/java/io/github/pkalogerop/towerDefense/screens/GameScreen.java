@@ -35,6 +35,7 @@ import io.github.pkalogerop.towerDefense.ui.GameOverPanel;
 import io.github.pkalogerop.towerDefense.ui.Hud;
 import io.github.pkalogerop.towerDefense.ui.PausePanel;
 import io.github.pkalogerop.towerDefense.ui.SettingsPanel;
+import io.github.pkalogerop.towerDefense.ui.ShopPanel;
 import io.github.pkalogerop.towerDefense.ui.TowerPanel;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 import io.github.pkalogerop.towerDefense.world.Enemy;
@@ -135,6 +136,7 @@ public class GameScreen extends BaseScreen {
 
     // UI (Scene2D actors, added to the stage).
     private final Hud hud;
+    private final ShopPanel shopPanel;
     private final TowerPanel towerPanel;
     private final GameOverPanel gameOverPanel;
     private final PausePanel pausePanel;
@@ -210,8 +212,9 @@ public class GameScreen extends BaseScreen {
         }
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
-        hud = new Hud(game.skin, game.content.towers(), this::toggleBuildMode, world::startNextWave,
-                this::toggleSpeed, this::pause);
+        hud = new Hud(game.skin, world::startNextWave, this::toggleSpeed, this::pause);
+        shopPanel = new ShopPanel(game.skin, game.content.towers(), regions::get, this::toggleBuildMode,
+                game.settings.shopOpen(), game.settings::setShopOpen);
         towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
         gameOverPanel = new GameOverPanel(game.skin, this::nextLevel, this::playAgain, this::goToLevelSelect);
         pausePanel = new PausePanel(game.skin, this::resumeGame, this::playAgain, this::openSettings, this::goToLevelSelect);
@@ -224,7 +227,8 @@ public class GameScreen extends BaseScreen {
         messageLabel.setTouchable(Touchable.disabled); // purely visual: clicks go through it
 
         // Actors added later are drawn on top.
-        stage.addActor(towerPanel);
+        stage.addActor(shopPanel);
+        stage.addActor(towerPanel); // above the shop
         stage.addActor(hud);
         stage.addActor(messageLabel);
         stage.addActor(gameOverPanel);
@@ -297,6 +301,15 @@ public class GameScreen extends BaseScreen {
                 else pause();
             }
             case Input.Keys.SPACE -> world.startNextWave(); // ignored mid-wave
+            case Input.Keys.TAB -> {
+                // While placing, the shop is hidden: Tab cancels placing and brings it back.
+                if (buildType != null) {
+                    buildType = null;
+                    shopPanel.open();
+                } else {
+                    shopPanel.toggle();
+                }
+            }
             case Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3, Input.Keys.NUM_4, Input.Keys.NUM_5,
                  Input.Keys.NUM_6, Input.Keys.NUM_7, Input.Keys.NUM_8, Input.Keys.NUM_9 -> {
                 // Key 1 = first tower in towers.json, key 2 = second, ...
@@ -526,8 +539,9 @@ public class GameScreen extends BaseScreen {
         }
 
         // Refresh the UI from the (possibly changed) game state.
-        hud.update(world, buildType, speed);
-        towerPanel.update(isGameOver() ? null : selectedTower, world);
+        hud.update(world, speed);
+        shopPanel.update(world, buildType, isGameOver());
+        towerPanel.update(isGameOver() ? null : selectedTower, world, shopPanel.coveredFromX());
         if (debugPanel.isVisible()) {
             String text = "FPS " + Gdx.graphics.getFramesPerSecond()
                     + "    draw calls " + lastDrawCalls + "    texture switches " + lastTextureBindings;

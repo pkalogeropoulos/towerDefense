@@ -39,11 +39,12 @@ Tests run from the `assets/` folder, like the game.
 
 | Input | In game |
 |---|---|
-| Left click | Build the selected tower on a free tile / select a tower |
+| Left click | Pick a tower in the shop (right side), then click a free tile to build it / select a tower |
 | Right click | Cancel build mode / deselect |
 | `1` … `7` | Build mode for the 1st … 7th tower in `towers.json` (Gun, Cannon, Rocket, Frost, Fear, Tesla, Snare) |
 | `U` / `S` | Upgrade / sell the selected tower |
 | `Space` | Start the next wave |
+| `Tab` | Open / close the tower shop (remembered); while placing a tower, cancel and show the shop |
 | `F` | Toggle 1× / 2× speed |
 | `Esc` | Cancel build mode or selection; otherwise pause |
 | `F3` or `` ` `` | Performance overlay (FPS, draw calls, texture switches) |
