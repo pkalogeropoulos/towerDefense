@@ -102,6 +102,15 @@ public final class ContentLoader {
                     slowFactor = slow.numberBetween("factor", 0f, 1f);
                     slowSeconds = slow.positive("seconds");
                 }
+                // "chain": { "count": 3, "jump": 1.5 }: chain lightning, count = enemies hit in total.
+                int chainCount = 1;
+                float chainJump = 0f;
+                if (level.has("chain")) {
+                    if (level.has("splashRadius")) throw level.error("can't have both 'splashRadius' and 'chain'");
+                    Node chain = level.object("chain");
+                    chainCount = chain.integerAtLeast("count", 2);
+                    chainJump = chain.positive("jump") * TILE_SIZE;
+                }
                 levels.add(new TowerType.Level(
                         level.integerAtLeast("cost", 0),
                         level.positive("range") * TILE_SIZE,
@@ -109,7 +118,9 @@ public final class ContentLoader {
                         level.numberAtLeast("damage", 0),
                         level.optionalNumberAtLeast("splashRadius", 0, 0) * TILE_SIZE,
                         slowFactor, slowSeconds,
-                        level.optionalNumberAtLeast("knockback", 0, 0) * TILE_SIZE));
+                        level.optionalNumberAtLeast("knockback", 0, 0) * TILE_SIZE,
+                        chainCount, chainJump,
+                        level.optionalNumberAtLeast("snare", 0, 0)));
             }
             if (levels.isEmpty()) throw t.error("'levels' must contain at least one level");
 
@@ -162,6 +173,7 @@ public final class ContentLoader {
                     e.optionalIntegerAtLeast("armor", 0, 0),
                     e.optionalBoolean("flying", false),
                     e.optionalBoolean("knockbackImmune", false),
+                    e.optionalBoolean("snareImmune", false),
                     e.has("trail") ? e.string("trail") : null));
         }
         if (enemies.isEmpty()) throw root.error("'enemies' must contain at least one enemy");

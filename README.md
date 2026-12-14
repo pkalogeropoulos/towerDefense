@@ -8,10 +8,11 @@ and clear every level with as many lives (stars) as you can.
 ## Features
 
 - 6 levels with increasing difficulty (grass and desert maps, two entrances, an air lane), unlocked in order, rated with 1–3 stars
-- 5 tower types, each with 3 upgrade levels; selling refunds 70%:
-  Gun (fast, hits air), Cannon (heavy), Rocket (splash, hits air), Frost (slows), Fear (pushes enemies back)
+- 7 tower types, each with 3 upgrade levels; selling refunds 70%:
+  Gun (fast, hits air), Cannon (heavy), Rocket (splash, hits air), Frost (slows), Fear (pushes enemies back),
+  Tesla (chain lightning through 3–5 enemies), Snare (nets that pin enemies in place)
 - 7 enemy types sent in configurable waves: Soldier, Scout, Tank, Armored Trooper (armor), Heavy Tank
-  (boss: heavy armor, can't be pushed), Bomber (flies, only anti-air towers hit it), Moto (very fast)
+  (boss: heavy armor, can't be pushed or netted), Bomber (flies, only anti-air towers hit it), Moto (very fast)
 - All gameplay numbers in JSON files (`assets/data/`), reloadable in-game with **F5**
 - Sound effects, muzzle flashes, hit sparks, scorch marks, floating gold text
 - 1×/2× game speed, pause menu, settings (volume, fullscreen), saved progress
@@ -40,7 +41,7 @@ Tests run from the `assets/` folder, like the game.
 |---|---|
 | Left click | Build the selected tower on a free tile / select a tower |
 | Right click | Cancel build mode / deselect |
-| `1` … `5` | Build mode for the 1st … 5th tower in `towers.json` (Gun, Cannon, Rocket, Frost, Fear) |
+| `1` … `7` | Build mode for the 1st … 7th tower in `towers.json` (Gun, Cannon, Rocket, Frost, Fear, Tesla, Snare) |
 | `U` / `S` | Upgrade / sell the selected tower |
 | `Space` | Start the next wave |
 | `F` | Toggle 1× / 2× speed |

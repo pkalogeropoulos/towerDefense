@@ -24,6 +24,8 @@ import java.util.function.Consumer;
 public class Hud extends Table {
 
     public static final float HEIGHT = TowerDefenseGame.WORLD_HEIGHT - TowerDefenseGame.MAP_ROWS * TowerDefenseGame.TILE_SIZE;
+    /** Fits "Start wave 10" in the small font. */
+    private static final float NEXT_WAVE_WIDTH = 130f;
 
     private final Label goldLabel;
     private final Label livesLabel;
@@ -53,15 +55,15 @@ public class Hud extends Table {
         waveLabel = new Label("", skin);
 
         // Left: status.
-        add(goldLabel).width(110).left();
-        add(livesLabel).width(95).left();
-        add(waveLabel).width(95).left();
+        add(goldLabel).width(100).left();
+        add(livesLabel).width(85).left();
+        add(waveLabel).width(90).left();
         add().expandX(); // empty cell that takes all spare width: pushes the shop to the middle
 
         // Middle: one toggle button per tower type, with its price and keyboard shortcut.
         int key = 1;
         for (TowerType type : towerTypes) {
-            // Two short lines ("Rocket" / "150g [3]") so five towers fit in the bar.
+            // Two short lines ("Rocket" / "150g [3]") so seven towers fit in the bar.
             TextButton button = new TextButton(type.name() + "\n" + type.buildCost() + "g  [" + key++ + "]", skin, "toggle-small");
             button.pad(2, 10, 2, 10);
             button.setProgrammaticChangeEvents(false); // setChecked() from update() must not fire the listener
@@ -77,7 +79,8 @@ public class Hud extends Table {
         add().expandX();
 
         // Right: wave and menu.
-        nextWaveButton = new TextButton("", skin);
+        // Small font on two lines ("Start wave 2" / "[Space]"), fixed width: the bar is shared with 7 shop buttons.
+        nextWaveButton = new TextButton("", skin, "small");
         nextWaveButton.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -98,7 +101,7 @@ public class Hud extends Table {
                 onPause.run();
             }
         });
-        add(nextWaveButton).height(48).padRight(10);
+        add(nextWaveButton).width(NEXT_WAVE_WIDTH).height(52).padRight(10);
         add(speedButton).width(78).height(40).padRight(10);
         add(pauseButton).height(40);
     }
@@ -126,7 +129,7 @@ public class Hud extends Table {
             shownWave = world.getWaveNumber();
             waveLabel.setText("Wave " + shownWave + "/" + world.getWaveCount());
             nextWaveButton.setText(shownWave < world.getWaveCount()
-                    ? "Start wave " + (shownWave + 1) + "  [Space]" : "Last wave");
+                    ? "Start wave " + (shownWave + 1) + "\n[Space]" : "Last wave");
         }
 
         boolean over = world.getState() == GameWorld.State.WON || world.getState() == GameWorld.State.LOST;

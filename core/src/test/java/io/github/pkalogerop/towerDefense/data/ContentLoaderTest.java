@@ -173,7 +173,13 @@ class ContentLoaderTest {
                               "slow": { "factor": 0.6, "seconds": 2 } } ] },
               { "id": "fear", "name": "Fear", "projectileSpeed": 6, "turnSpeed": 300, "fireSound": "x.ogg",
                 "sprites": { "base": "b", "head": "h", "projectile": "p" },
-                "levels": [ { "cost": 100, "range": 2, "fireRate": 0.5, "damage": 1, "knockback": 1.5 } ] }
+                "levels": [ { "cost": 100, "range": 2, "fireRate": 0.5, "damage": 1, "knockback": 1.5 } ] },
+              { "id": "tesla", "name": "Tesla", "projectileSpeed": 30, "turnSpeed": 600, "fireSound": "t.ogg",
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 130, "range": 2.5, "fireRate": 0.8, "damage": 5, "chain": { "count": 3, "jump": 1.5 } } ] },
+              { "id": "snare", "name": "Snare", "projectileSpeed": 5, "turnSpeed": 360, "fireSound": "n.ogg",
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 90, "range": 2.5, "fireRate": 0.5, "damage": 1, "snare": 1.5 } ] }
             ] }
             """;
 
@@ -194,6 +200,29 @@ class ContentLoaderTest {
         assertEquals(1.5f * TILE, fear.levels().get(0).knockback(), 0.001f);
         assertEquals(1f, fear.levels().get(0).slowFactor(), 0.001f, "no 'slow' = factor 1 (no slow)");
         assertEquals(0f, fear.levels().get(0).splashRadius(), 0.001f);
+        assertEquals(1, fear.levels().get(0).chainCount(), "no 'chain' = 1 (only the target)");
+        assertEquals(0f, fear.levels().get(0).snareSeconds(), 0.001f);
+    }
+
+    @Test
+    void loadsChainLightningAndSnare() {
+        List<TowerType> towers = ContentLoader.parseContent(SPECIAL_TOWERS, "towers.json", ENEMIES, "enemies.json").towers();
+        TowerType.Level tesla = towers.get(3).levels().get(0), snare = towers.get(4).levels().get(0);
+        assertEquals(3, tesla.chainCount());
+        assertEquals(1.5f * TILE, tesla.chainJump(), 0.001f, "the jump is in tiles");
+        assertEquals(1.5f, snare.snareSeconds(), 0.001f, "the snare is in seconds");
+    }
+
+    @Test
+    void chainOfOneIsReported() {
+        String json = SPECIAL_TOWERS.replace("\"count\": 3", "\"count\": 1");
+        assertEquals("towers.json: tower 'tesla', level 1, chain: 'count' must be >= 2 (was 1)", towersError(json));
+    }
+
+    @Test
+    void chainWithSplashIsReported() {
+        String json = SPECIAL_TOWERS.replace("\"damage\": 5, \"chain\"", "\"damage\": 5, \"splashRadius\": 1, \"chain\"");
+        assertEquals("towers.json: tower 'tesla', level 1: can't have both 'splashRadius' and 'chain'", towersError(json));
     }
 
     @Test
@@ -201,7 +230,7 @@ class ContentLoaderTest {
         String enemies = """
                 { "enemies": [
                   { "id": "boss", "maxHp": 220, "speed": 0.55, "livesCost": 8, "reward": 120, "sprites": ["b"],
-                    "armor": 4, "knockbackImmune": true },
+                    "armor": 4, "knockbackImmune": true, "snareImmune": true },
                   { "id": "plane", "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "sprites": ["p"], "flying": true },
                   { "id": "plain", "maxHp": 5, "speed": 1, "livesCost": 1, "reward": 1, "sprites": ["s"] }
                 ] }
@@ -209,10 +238,12 @@ class ContentLoaderTest {
         List<EnemyType> list = ContentLoader.parseContent(TOWERS, "towers.json", enemies, "enemies.json").enemies();
         assertEquals(4, list.get(0).armor());
         assertEquals(true, list.get(0).knockbackImmune());
+        assertEquals(true, list.get(0).snareImmune());
         assertEquals(true, list.get(1).flying());
         assertEquals(0, list.get(2).armor(), "all three are optional");
         assertEquals(false, list.get(2).flying());
         assertEquals(false, list.get(2).knockbackImmune());
+        assertEquals(false, list.get(2).snareImmune());
     }
 
     @Test

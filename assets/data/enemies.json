@@ -8,7 +8,7 @@
       "sprites": ["tank_body", "tank_turret"] },
     { "id": "armored", "maxHp": 18, "speed": 1.2, "livesCost": 1, "reward": 8, "armor": 2,
       "sprites": ["armored"] },
-    { "id": "heavy_tank", "maxHp": 220, "speed": 0.55, "livesCost": 8, "reward": 120, "armor": 4, "knockbackImmune": true,
+    { "id": "heavy_tank", "maxHp": 220, "speed": 0.55, "livesCost": 8, "reward": 120, "armor": 4, "knockbackImmune": true, "snareImmune": true,
       "sprites": ["heavy_tank_body", "heavy_tank_turret"] },
     { "id": "bomber",  "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "flying": true,
       "sprites": ["bomber"] },

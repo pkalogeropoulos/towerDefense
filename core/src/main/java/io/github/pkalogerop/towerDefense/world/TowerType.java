@@ -35,14 +35,25 @@ public record TowerType(String id, String name, float projectileSpeed, float tur
      * @param slowFactor   speed multiplier applied on hit (0.6 = 40% slower); 1 = no slow
      * @param slowSeconds  how long the slow lasts
      * @param knockback    world units the enemy is pushed back along its path on hit; 0 = none
+     * @param chainCount   enemies hit in total by a chain-lightning shot, the target included; 1 = no chain
+     * @param chainJump    max world units between two consecutive enemies of a chain
+     * @param snareSeconds how long a hit pins the enemy in place; 0 = no snare
      */
     public record Level(int cost, float range, float fireRate, float damage,
-                        float splashRadius, float slowFactor, float slowSeconds, float knockback) {
+                        float splashRadius, float slowFactor, float slowSeconds, float knockback,
+                        int chainCount, float chainJump, float snareSeconds) {
         public Level {
             if (cost < 0 || range <= 0 || fireRate <= 0 || damage < 0 || splashRadius < 0
-                    || slowFactor <= 0 || slowFactor > 1 || slowSeconds < 0 || knockback < 0) {
+                    || slowFactor <= 0 || slowFactor > 1 || slowSeconds < 0 || knockback < 0
+                    || chainCount < 1 || chainJump < 0 || (chainCount > 1 && chainJump <= 0) || snareSeconds < 0) {
                 throw new IllegalArgumentException("invalid level");
             }
+        }
+
+        /** A level without chain or snare. */
+        public Level(int cost, float range, float fireRate, float damage,
+                     float splashRadius, float slowFactor, float slowSeconds, float knockback) {
+            this(cost, range, fireRate, damage, splashRadius, slowFactor, slowSeconds, knockback, 1, 0f, 0f);
         }
 
         /** A plain level: single target, no slow, no knockback. */

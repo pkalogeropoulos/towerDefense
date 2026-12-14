@@ -213,6 +213,147 @@ class MechanicsTest {
         assertEquals(300 - 64, e.getDistanceTravelled(), EPS);
     }
 
+    // ------------------------------------------------------------------------------------- chain lightning
+
+    /** Damage 10, chains to {@code count} enemies at most 100 units apart; ground only. */
+    private static TowerType tesla(int count) {
+        return new TowerType("tesla", "Tesla", 10_000f, TestTypes.INSTANT_TURN,
+                List.of(new TowerType.Level(0, 500f, 1f, 10f, 0f, 1f, 0f, 0f, count, 100f, 0f)), "", "", "", "");
+    }
+
+    /** A standing enemy at (x, 0): on a path that starts there. */
+    private static Enemy at(float x, EnemyType type) {
+        return new Enemy(type, List.of(new Vector2(x, 0), new Vector2(x + 1000, 0)));
+    }
+
+    private static Projectile zap(TowerType tower, Enemy target, List<Enemy> all) {
+        Projectile p = new Projectile(tower, Projectile.Hit.of(tower.levels().get(0)), new Vector2(0, 0), target);
+        p.update(1f, all, e -> { });
+        return p;
+    }
+
+    @Test
+    void chainHitsExactlyCountEnemiesWithTheSameDamage() {
+        EnemyType plain = enemy(0, false, false);
+        Enemy a = at(300, plain), b = at(380, plain), c = at(460, plain), d = at(540, plain); // a column, 80 apart
+        Projectile p = zap(tesla(3), a, List.of(a, b, c, d));
+        assertEquals(List.of(a, b, c), p.getChain(), "target first, then down the line");
+        assertEquals(90, a.getHp(), EPS);
+        assertEquals(90, b.getHp(), EPS, "same damage for every enemy in the chain");
+        assertEquals(90, c.getHp(), EPS);
+        assertEquals(100, d.getHp(), EPS, "the 4th is not hit by a chain of 3");
+    }
+
+    @Test
+    void chainJumpsToTheNearestEnemyAndNeverTwiceToTheSame() {
+        EnemyType plain = enemy(0, false, false);
+        Enemy a = at(300, plain), far = at(390, plain), near = at(340, plain);
+        Projectile p = zap(tesla(5), a, List.of(a, far, near));
+        assertEquals(List.of(a, near, far), p.getChain(), "nearest first; only 3 enemies, so the chain stops at 3");
+        assertEquals(90, near.getHp(), EPS, "hit once, not again on the way back");
+    }
+
+    @Test
+    void chainStopsWhenTheNextEnemyIsOutOfJumpRange() {
+        EnemyType plain = enemy(0, false, false);
+        Enemy a = at(300, plain), b = at(380, plain), tooFar = at(500, plain); // 120 > 100 from b
+        Projectile p = zap(tesla(3), a, List.of(a, b, tooFar));
+        assertEquals(List.of(a, b), p.getChain());
+        assertEquals(100, tooFar.getHp(), EPS);
+    }
+
+    @Test
+    void chainSkipsEnemiesTheTowerCantTargetAndArmorAppliesPerEnemy() {
+        Enemy a = at(300, enemy(0, false, false));
+        Enemy plane = at(340, enemy(0, true, false));    // nearest, but a ground-only Tesla can't hit it
+        Enemy armored = at(380, enemy(4, false, false));
+        Projectile p = zap(tesla(3), a, List.of(a, plane, armored));
+        assertEquals(List.of(a, armored), p.getChain());
+        assertEquals(100, plane.getHp(), EPS);
+        assertEquals(94, armored.getHp(), EPS, "10 - 4 armor");
+    }
+
+    @Test
+    void chainGoesThroughAnEnemyItKills() {
+        EnemyType weak = new EnemyType("w", 5, 100f, 1, 0, List.of());
+        Enemy a = at(300, weak), b = at(380, enemy(0, false, false));
+        Projectile p = zap(tesla(3), a, List.of(a, b));
+        assertTrue(a.isDead());
+        assertEquals(List.of(a, b), p.getChain(), "the bolt still jumps on from the enemy it killed");
+    }
+
+    // ------------------------------------------------------------------------------------- snare
+
+    @Test
+    void snareHoldsTheEnemyInPlaceThenItWalksOn() {
+        Enemy e = walker();
+        e.update(1f); // at 100
+        assertTrue(e.applySnare(2f));
+        e.update(1.5f);
+        assertEquals(100, e.getDistanceTravelled(), EPS, "pinned");
+        assertTrue(e.isSnared());
+        e.update(1f); // 0.5 s still pinned, then 0.5 s walking
+        assertEquals(150, e.getDistanceTravelled(), EPS, "walks only for the free part of the frame");
+        assertFalse(e.isSnared());
+    }
+
+    @Test
+    void snaresDontStackTheLongerOneWins() {
+        Enemy e = walker();
+        e.applySnare(2f);
+        e.applySnare(1f); // shorter: ignored
+        e.update(1.5f);
+        assertTrue(e.isSnared(), "the 2 s snare still holds");
+        e.applySnare(1f); // 0.5 s left, the new one is longer: extends to 1 s
+        e.update(0.9f);
+        assertTrue(e.isSnared());
+        e.update(0.2f);
+        assertFalse(e.isSnared());
+    }
+
+    @Test
+    void enemiesBreakFreeAndCantBeNettedAgainRightAway() {
+        Enemy e = walker();
+        e.applySnare(1f);
+        e.update(1f); // breaks free at the end of this step
+        assertFalse(e.applySnare(1f), "immune right after breaking free");
+        e.update(Enemy.SNARE_IMMUNITY_SECONDS - 0.1f);
+        assertFalse(e.applySnare(1f), "still immune just before the window ends");
+        e.update(0.2f);
+        assertTrue(e.applySnare(1f), "can be netted again");
+    }
+
+    @Test
+    void bossesIgnoreSnares() {
+        Enemy boss = new Enemy(enemy(0, false, true), ROAD);
+        assertFalse(boss.applySnare(2f));
+        boss.update(1f);
+        assertEquals(100, boss.getDistanceTravelled(), EPS);
+    }
+
+    @Test
+    void aSnaredEnemyCanStillBePushedBack() {
+        Enemy e = walker();
+        e.update(3f); // at 300
+        e.applySnare(5f);
+        assertTrue(e.pushBack(100));
+        e.update(1f);
+        assertEquals(200, e.getDistanceTravelled(), EPS, "slides back while netted");
+        e.update(1f);
+        assertEquals(200, e.getDistanceTravelled(), EPS, "and stays pinned there");
+    }
+
+    @Test
+    void snareShotsNetTheirTarget() {
+        TowerType snare = new TowerType("snare", "Snare", 10_000f, TestTypes.INSTANT_TURN,
+                List.of(new TowerType.Level(0, 500f, 1f, 1f, 0f, 1f, 0f, 0f, 1, 0f, 2f)), "", "", "", "");
+        Enemy e = walker();
+        e.update(1f);
+        new Projectile(snare, Projectile.Hit.of(snare.levels().get(0)), new Vector2(0, 0), e).update(1f);
+        assertTrue(e.isSnared());
+        assertEquals(99, e.getHp(), EPS);
+    }
+
     // ------------------------------------------------------------------------------------- air / ground
 
     @Test

@@ -43,12 +43,20 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 | `levels[].splashRadius` | tiles: the shot explodes and damages every enemy it can target within this radius (optional) | ≥ 0 |
 | `levels[].slow` | `{ "factor": 0.5, "seconds": 2 }`: speed × factor for that long (optional) | factor 0–1, seconds > 0 |
 | `levels[].knockback` | tiles the hit pushes the enemy back along its path (optional) | ≥ 0 |
+| `levels[].chain` | `{ "count": 3, "jump": 1.5 }`: chain lightning, `count` enemies hit in total (target included), each next one within `jump` tiles of the previous (optional) | count ≥ 2, jump > 0; not with `splashRadius` |
+| `levels[].snare` | seconds the hit pins the enemy in place (optional) | ≥ 0 |
 
 The optional effects combine freely (a slowing rocket is just data). Their rules:
 
 - **Splash** always explodes, even if the target died on the way, and never hurts enemies the tower can't
   target (a ground-only splash ignores planes).
 - **Slows don't stack**: the strongest active slow wins; an equal one only refreshes the duration.
+- **Chain** hits the target, then jumps to the *nearest* enemy not hit yet (so it runs down a column of
+  enemies), up to `count`. Every enemy takes the full damage minus its own armor. It only jumps to enemies
+  the tower can target, and stops early when nobody is within `jump`.
+- **Snares don't stack**: a new net only extends the timer to the longer one. When a snare ends, the enemy
+  ignores nets for `Enemy.SNARE_IMMUNITY_SECONDS` (1 s, "breaking free"). A snared enemy can still be slowed
+  and pushed back. Enemies with `snareImmune` are never netted.
 - **Knockback** is a quick slide, not a jump (about 0.25 s, tuned by `Enemy.PUSH_EASE`), with skid dust;
   the enemy doesn't walk forward meanwhile, and is never pushed before the path start. After a push, an enemy ignores further pushes for
   `Enemy.KNOCKBACK_IMMUNITY_SECONDS` (2 s), so Fear Towers can't hold a wave forever. Enemies with
@@ -82,6 +90,7 @@ around the wrong point when it turns.
 | `armor` | subtracted from every hit; a hit still does at least 1 damage (optional, default 0) | whole number ≥ 0 |
 | `flying` | only towers with `"air"` in `targets` can shoot it; drawn above everything with a shadow (optional) | true/false |
 | `knockbackImmune` | ignores knockback, for bosses (optional) | true/false |
+| `snareImmune` | ignores Snare nets, for bosses (optional) | true/false |
 | `trail` | atlas region dropped behind it while it moves, e.g. dust (optional) | must exist in the atlas |
 
 Enemy sprites must face **right**. Armor makes many weak hits useless: an armor-4 Heavy Tank takes 1 damage
@@ -191,7 +200,8 @@ is sheet tile 246.
 
 - Tower shots: `fireSound` in `towers.json`.
 - On hit: shots with `splashRadius` play `ROCKET_EXPLOSION` (plus a fireball sized to the radius), all others
-  `HIT`; a knockback that actually moved the enemy plays `PUSH`.
+  `HIT`, except chain shots (`ZAP`, plus the lightning bolt) and snare shots (`NET_HIT`); a knockback that
+  actually moved the enemy plays `PUSH`.
 - Everything else: the `Sfx` enum in `audio/SoundBank.java` (file and volume per sound). To swap a sound,
   replace the file in `assets/sounds/` or change the enum.
 - Use short `.ogg` files. The same sound never starts twice within 60 ms and gets ±8% pitch variation,

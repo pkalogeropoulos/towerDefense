@@ -93,6 +93,8 @@ public class TowerPanel extends Table {
             extra.append(String.format("Slow %d%% for %.0fs   ", Math.round((1 - level.slowFactor()) * 100), level.slowSeconds()));
         }
         if (level.knockback() > 0) extra.append(String.format("Push back %.1f tiles   ", level.knockback() / TILE_SIZE));
+        if (level.chainCount() > 1) extra.append(String.format("Chain: %d enemies   ", level.chainCount()));
+        if (level.snareSeconds() > 0) extra.append(String.format("Snare %.1fs   ", level.snareSeconds()));
         if (tower.getType().targetsAir()) extra.append(tower.getType().targetsGround() ? "Hits air" : "Air only");
         if (extra.length() > 0) text.append('\n').append(extra.toString().trim());
         return text.toString();

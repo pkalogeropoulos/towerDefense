@@ -20,6 +20,8 @@ public class Enemy {
      * exponential form makes the motion identical at any frame rate.
      */
     public static final float PUSH_EASE = 6f;
+    /** After a snare ends, new snares are ignored for this long ("breaking free"), so Snare Towers can't pin a wave forever. */
+    public static final float SNARE_IMMUNITY_SECONDS = 1f;
     /** Below this many world units still owed, the push finishes in one step instead of creeping forever. */
     private static final float PUSH_SNAP = 0.5f;
 
@@ -41,6 +43,9 @@ public class Enemy {
     private float knockbackCooldown;
     /** Push distance (world units) still to slide back. While above 0, the enemy slides back instead of walking. */
     private float pushRemaining;
+    /** Seconds the enemy is still pinned by a net, and seconds until it can be netted again. */
+    private float snareSecondsLeft;
+    private float snareImmunityLeft;
 
     public Enemy(EnemyType type, Path path) {
         this.type = type;
@@ -64,13 +69,23 @@ public class Enemy {
             if (slowSecondsLeft <= 0) slowFactor = 1f;
         }
         if (knockbackCooldown > 0) knockbackCooldown -= delta;
+        if (snareImmunityLeft > 0) snareImmunityLeft -= delta;
+        // Time this frame the enemy is free to walk: a snare that ends mid-frame only holds it for part of it.
+        float walkTime = delta;
+        if (snareSecondsLeft > 0) {
+            float held = Math.min(snareSecondsLeft, delta);
+            snareSecondsLeft -= held;
+            walkTime -= held;
+            if (snareSecondsLeft <= 0) snareImmunityLeft = SNARE_IMMUNITY_SECONDS; // broke free
+        }
         if (escaped) return;
 
         if (pushRemaining > 0) {
-            slideBack(delta);
+            slideBack(delta); // a netted enemy can still be shoved back
             return; // being shoved back: no walking forward this frame
         }
-        distanceTravelled += type.speed() * slowFactor * delta;
+        if (walkTime <= 0) return; // pinned for the whole frame
+        distanceTravelled += type.speed() * slowFactor * walkTime;
         if (distanceTravelled >= path.length()) {
             distanceTravelled = path.length();
             escaped = true;
@@ -125,6 +140,25 @@ public class Enemy {
         pushRemaining = distance;
         knockbackCooldown = KNOCKBACK_IMMUNITY_SECONDS;
         return true;
+    }
+
+    /**
+     * Pins the enemy in place for {@code seconds}. Snares don't stack: a new one only extends the timer to the
+     * longer of the two. Returns false if nothing happened: immune type, just broke free, or already escaped.
+     */
+    public boolean applySnare(float seconds) {
+        if (type.snareImmune() || snareImmunityLeft > 0 || escaped || seconds <= 0) return false;
+        snareSecondsLeft = Math.max(snareSecondsLeft, seconds);
+        return true;
+    }
+
+    public boolean isSnared() {
+        return snareSecondsLeft > 0;
+    }
+
+    /** Seconds until the net breaks (0 when free); the view fades the net out at the end. */
+    public float getSnareSecondsLeft() {
+        return snareSecondsLeft;
     }
 
     /** True while sliding back from a knockback (the view draws skid dust). */

@@ -26,6 +26,7 @@ import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
 import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
 import io.github.pkalogerop.towerDefense.effects.Effects;
+import io.github.pkalogerop.towerDefense.effects.Lightning;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
 import io.github.pkalogerop.towerDefense.data.LevelData;
@@ -96,6 +97,14 @@ public class GameScreen extends BaseScreen {
     private static final String FX_FROST = "fx_frost";
     private static final String FX_RING = "fx_ring";
     private static final String FX_DUST = "fx_dust";
+    /** The Snare Tower's net: its projectile sprite, also drawn over snared enemies. */
+    private static final String NET_SPRITE = "net";
+    /** A thrown net starts folded (small) and is fully open after this many world units of flight. */
+    private static final float NET_START_SCALE = 0.4f;
+    private static final float NET_OPEN_DISTANCE = 100f;
+    private static final float NET_SPIN_DEG_PER_SEC = 540f;
+    /** The net over a snared enemy fades out during its last this-many seconds. */
+    private static final float NET_FADE_SECONDS = 0.4f;
     /** The explosion image's fire disc has a 30 px radius: scale = splash radius / 30 makes it cover the blast. */
     private static final float EXPLOSION_IMAGE_RADIUS = 30f;
     /** Seconds between two trail puffs (Moto dust). */
@@ -139,6 +148,10 @@ public class GameScreen extends BaseScreen {
     private final Effects groundEffects = new Effects();
     /** Flashes and sparks: drawn above everything else in the world. */
     private final Effects airEffects = new Effects();
+    /** Tesla chain bolts, drawn with the ShapeRenderer above the sprites. */
+    private final Lightning lightning = new Lightning();
+    /** Game time in seconds, for animations such as the spinning nets. */
+    private float animTime;
 
     /** Time since the last trail puff. */
     private float trailTimer;
@@ -185,7 +198,7 @@ public class GameScreen extends BaseScreen {
         List<String> names = new ArrayList<>();
         for (EnemyType type : game.content.enemies()) names.addAll(type.allSprites());
         for (TowerType type : game.content.towers()) names.addAll(type.sprites());
-        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST));
+        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST, NET_SPRITE));
         for (String name : names) {
             TextureRegion region = atlas.findRegion(name);
             if (region == null) {
@@ -507,6 +520,8 @@ public class GameScreen extends BaseScreen {
             for (int i = 0; i < speed; i++) world.update(delta);
             groundEffects.update(delta * speed);
             airEffects.update(delta * speed);
+            lightning.update(delta * speed);
+            animTime += delta * speed;
             spawnTrails(delta * speed);
         }
 
@@ -545,6 +560,7 @@ public class GameScreen extends BaseScreen {
         if (showPath) drawPath();
         drawSelection();
         drawSprites();
+        lightning.draw(game.shapes);
         drawBuildPreview();
         drawHpBars();
     }
@@ -623,9 +639,16 @@ public class GameScreen extends BaseScreen {
         for (Tower tower : world.getTowers()) drawTower(tower.getType(), tower.getPosition(), tower.getAimDeg());
         for (Enemy enemy : world.getEnemies()) if (!enemy.isFlying()) drawEnemy(enemy);
         for (Projectile projectile : world.getProjectiles()) {
-            // Rotated to the flight direction: rockets fly nose-first (their sprite points UP, hence -90).
-            drawCentered(regions.get(projectile.getSource().projectileSprite()), projectile.getPosition(),
-                    projectile.getAngleDeg() + SPRITE_UP_OFFSET);
+            TextureRegion sprite = regions.get(projectile.getSource().projectileSprite());
+            if (projectile.getHit().snareSeconds() > 0) {
+                // A thrown net spins and opens up (grows) as it flies.
+                float flown = projectile.getPosition().dst(projectile.getOrigin());
+                float scale = Math.min(1f, NET_START_SCALE + flown / NET_OPEN_DISTANCE * (1f - NET_START_SCALE));
+                drawCentered(sprite, projectile.getPosition(), animTime * NET_SPIN_DEG_PER_SEC, scale);
+            } else {
+                // Rotated to the flight direction: rockets fly nose-first (their sprite points UP, hence -90).
+                drawCentered(sprite, projectile.getPosition(), projectile.getAngleDeg() + SPRITE_UP_OFFSET);
+            }
         }
         airEffects.draw(game.batch);
         // Aircraft last, above everything on the ground: first their shadow, then the plane.
@@ -664,12 +687,23 @@ public class GameScreen extends BaseScreen {
         for (String file : enemy.getType().sprites()) {
             drawCentered(regions.get(file), enemy.getPosition(), enemy.getAngleDeg());
         }
+        if (enemy.isSnared()) {
+            // The net lies over the enemy and fades out during its last moments, as the enemy breaks free.
+            float alpha = Math.min(1f, enemy.getSnareSecondsLeft() / NET_FADE_SECONDS);
+            game.batch.setColor(1f, 1f, 1f, alpha);
+            float tilt = System.identityHashCode(enemy) % 90; // each net lies a bit differently, and stays put
+            drawCentered(regions.get(NET_SPRITE), enemy.getPosition(), tilt);
+        }
         game.batch.setColor(Color.WHITE);
     }
 
     private void drawCentered(TextureRegion region, Vector2 pos, float angleDeg) {
+        drawCentered(region, pos, angleDeg, 1f);
+    }
+
+    private void drawCentered(TextureRegion region, Vector2 pos, float angleDeg, float scale) {
         float w = region.getRegionWidth(), h = region.getRegionHeight();
-        game.batch.draw(region, pos.x - w / 2, pos.y - h / 2, w / 2, h / 2, w, h, 1f, 1f, angleDeg);
+        game.batch.draw(region, pos.x - w / 2, pos.y - h / 2, w / 2, h / 2, w, h, scale, scale, angleDeg);
     }
 
     /**
@@ -722,6 +756,12 @@ public class GameScreen extends BaseScreen {
             float barrel = tower.getType().barrelLength();
             float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * barrel;
             float tipY = tower.getPosition().y + MathUtils.sinDeg(aim) * barrel;
+            Projectile.Hit hit = projectile.getHit();
+            if (hit.snareSeconds() > 0) return; // throwing a net: no muzzle flash
+            if (hit.chainCount() > 1) {          // Tesla: an electric spark on the electrode instead of a flame
+                airEffects.addCentered(regions.get(FX_SPARK), tipX, tipY, MathUtils.random(360f), 0.12f, 0.4f, 0.8f, 1f, 0f);
+                return;
+            }
             TextureRegion flash = regions.get(FX_FLASH);
             airEffects.add(flash, tipX, tipY, flash.getRegionWidth() / 2f, FLASH_BASE_Y,
                     aim + HEAD_ANGLE_OFFSET, 0.07f, 0.8f, 1f, 1f, 0.3f);
@@ -738,11 +778,38 @@ public class GameScreen extends BaseScreen {
                 airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, p.y, MathUtils.random(360f), 0.35f,
                         scale * 0.4f, scale, 1f, 0f);
                 groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1.3f, 1.3f, 1f, 0f);
+            } else if (hit.chainCount() > 1) {
+                chainLightning(projectile);
+            } else if (hit.snareSeconds() > 0) {
+                game.sounds.play(Sfx.NET_HIT);
             } else {
                 game.sounds.play(Sfx.HIT);
                 String spark = hit.slowFactor() < 1f ? FX_FROST : FX_SPARK; // icy spark for Frost hits
                 airEffects.addCentered(regions.get(spark), p.x, p.y, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
             }
+        }
+
+        /**
+         * One bolt from the Tesla's electrode through every enemy struck, in order, plus a spark on each.
+         * The electrode is where the tower's barrel points: from the origin towards the first enemy.
+         */
+        private void chainLightning(Projectile projectile) {
+            game.sounds.play(Sfx.ZAP);
+            List<Enemy> chain = projectile.getChain();
+            if (chain.isEmpty()) return;
+            Vector2 origin = projectile.getOrigin(), first = chain.get(0).getPosition();
+            float aim = MathUtils.atan2(first.y - origin.y, first.x - origin.x);
+            float barrel = projectile.getSource().barrelLength();
+            float[] points = new float[(chain.size() + 1) * 2];
+            points[0] = origin.x + MathUtils.cos(aim) * barrel;
+            points[1] = origin.y + MathUtils.sin(aim) * barrel;
+            for (int i = 0; i < chain.size(); i++) {
+                Vector2 p = chain.get(i).getPosition();
+                points[i * 2 + 2] = p.x;
+                points[i * 2 + 3] = p.y;
+                airEffects.addCentered(regions.get(FX_SPARK), p.x, p.y, MathUtils.random(360f), 0.15f, 0.3f, 0.7f, 1f, 0f);
+            }
+            lightning.add(points);
         }
 
         @Override

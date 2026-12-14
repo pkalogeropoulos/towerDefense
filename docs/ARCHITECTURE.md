@@ -63,10 +63,13 @@ stay exact at any frame rate. 2× speed runs two normal steps per frame rather t
   *Why not "walked furthest"?* That was the original rule, and it is identical on a single path. On Sky Lane
   (42-tile road, 21-tile air lane) it made anti-air towers shoot troopers mid-road while a bomber two tiles
   from its exit flew past. `MechanicsTest.towersTargetTheEnemyClosestToItsExitEvenOnDifferentPaths` keeps it fixed.
-- **Hit effects** travel with the shot as a `Projectile.Hit` record (damage, splash radius, slow, knockback),
-  fixed when fired. On impact: damage minus armor (at least 1); splash damages every targetable enemy in the
-  radius; the strongest slow wins (no stacking); knockback pushes back along the path, then grants 2 s of
-  immunity so a wave can't be held forever.
+- **Hit effects** travel with the shot as a `Projectile.Hit` record (damage, splash radius, slow, knockback,
+  chain, snare), fixed when fired. On impact: damage minus armor (at least 1); splash damages every targetable
+  enemy in the radius; a chain jumps from enemy to nearest enemy and records them in `Projectile.getChain()`
+  for the view; the strongest slow wins (no stacking); knockback and snares are each followed by an immunity
+  window (2 s and 1 s) so a wave can't be held forever.
+- **Lightning** (`effects.Lightning`) is drawn with the `ShapeRenderer`, not sprites: each segment of the chain
+  is split into pieces whose middle points jitter sideways, re-rolled every frame so the bolt crackles.
 - **Turning**: turrets rotate at the type's `turnSpeed`, the shortest way round, and only fire when within
   `Tower.AIM_TOLERANCE_DEG` of the target. Idle or turning towers can't bank shots.
 - **Projectiles** home in on their target. If the target dies or escapes first, they fly to its last known
