@@ -1,0 +1,29 @@
+{
+  "map": "maps/level4.tmx",
+  "startingGold": 200,
+  "startingLives": 20,
+  "waveClearBonus": 40,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier", "count": 12, "interval": 0.5 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 8,  "interval": 0.8 },
+        { "enemy": "soldier", "count": 8,  "interval": 0.4, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "moto",    "count": 10, "interval": 0.35 },
+        { "enemy": "scout",   "count": 10, "interval": 0.3,  "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 12, "interval": 0.6 },
+        { "enemy": "tank",    "count": 4,  "interval": 2,    "delay": 1 },
+        { "enemy": "moto",    "count": 8,  "interval": 0.3,  "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 16, "interval": 0.45 },
+        { "enemy": "moto",    "count": 14, "interval": 0.25, "delay": 1 },
+        { "enemy": "tank",    "count": 6,  "interval": 1.5,  "delay": 1 }
+    ] }
+  ]
+}

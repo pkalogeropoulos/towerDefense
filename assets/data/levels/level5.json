@@ -1,0 +1,30 @@
+{
+  "map": "maps/level5.tmx",
+  "startingGold": 225,
+  "startingLives": 20,
+  "waveClearBonus": 45,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier", "count": 10, "interval": 0.5, "path": "west" },
+        { "enemy": "soldier", "count": 10, "interval": 0.5, "path": "north" }
+    ] },
+    { "groups": [
+        { "enemy": "scout",   "count": 12, "interval": 0.3, "path": "north" },
+        { "enemy": "armored", "count": 8,  "interval": 0.7, "path": "west" }
+    ] },
+    { "groups": [
+        { "enemy": "moto",    "count": 12, "interval": 0.3, "path": "west" },
+        { "enemy": "tank",    "count": 4,  "interval": 2,   "path": "north", "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 14, "interval": 0.5,  "path": "north" },
+        { "enemy": "moto",    "count": 14, "interval": 0.25, "path": "west", "delay": 1 },
+        { "enemy": "tank",    "count": 5,  "interval": 1.8,  "path": "west", "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "tank",    "count": 8,  "interval": 1.2, "path": "north" },
+        { "enemy": "armored", "count": 16, "interval": 0.4, "path": "west" },
+        { "enemy": "moto",    "count": 16, "interval": 0.2, "path": "north", "delay": 2 }
+    ] }
+  ]
+}

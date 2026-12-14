@@ -185,6 +185,22 @@ class MechanicsTest {
         assertSame(plane, aa.getTarget(), "air-only tower picks the plane and ignores the walker");
     }
 
+    /**
+     * Regression test for a bug found by the Sky Lane bot run: towers compared distance WALKED, so on a level
+     * with a long road and a short air lane they shot road enemies while planes about to escape flew past.
+     */
+    @Test
+    void towersTargetTheEnemyClosestToItsExitEvenOnDifferentPaths() {
+        // Long road: walked 300 of 1000 (700 left). Short lane: walked 100 of 150 (50 left: about to escape).
+        Enemy onLongRoad = new Enemy(enemy(0, false, false), List.of(new Vector2(-250, 32), new Vector2(750, 32)));
+        onLongRoad.update(3f);
+        Enemy nearExit = new Enemy(enemy(0, false, false), List.of(new Vector2(-50, 64), new Vector2(100, 64)));
+        nearExit.update(1f);
+        Tower tower = new Tower(TestTypes.tower("t", 500f, 1f, 1f, 1000f), 0, 0);
+        tower.update(0.01f, List.of(onLongRoad, nearExit), p -> { });
+        assertSame(nearExit, tower.getTarget(), "less distance left wins, even though it walked less");
+    }
+
     // ------------------------------------------------------------------------------------- several paths
 
     @Test

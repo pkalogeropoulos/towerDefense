@@ -150,7 +150,9 @@ public class Tower {
     }
 
     /**
-     * "First" strategy: among enemies in range, the one that has walked furthest (closest to the exit).
+     * "First" strategy: among enemies in range, the one closest to its exit, i.e. with the least distance LEFT.
+     * (Not "the one that walked furthest": with several paths of different lengths, e.g. a 21-tile air lane
+     * next to a 42-tile road, distance walked would make towers ignore planes about to escape.)
      * Range is compared with SQUARED distances (dst2): same result as dst() but without a square root.
      */
     private Enemy findTarget(List<Enemy> enemies) {
@@ -159,7 +161,7 @@ public class Tower {
         for (Enemy enemy : enemies) {
             if (enemy.isDead() || enemy.hasEscaped() || !type.canTarget(enemy)) continue; // e.g. Cannons can't hit aircraft
             if (position.dst2(enemy.getPosition()) > rangeSq) continue;
-            if (best == null || enemy.getDistanceTravelled() > best.getDistanceTravelled()) best = enemy;
+            if (best == null || enemy.getDistanceRemaining() < best.getDistanceRemaining()) best = enemy;
         }
         return best;
     }

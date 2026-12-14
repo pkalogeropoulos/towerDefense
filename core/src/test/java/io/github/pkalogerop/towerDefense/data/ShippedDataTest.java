@@ -79,6 +79,44 @@ class ShippedDataTest {
         }
     }
 
+    /**
+     * Every "path" a wave group names must be a polyline in the level's map. The game checks this when the
+     * level starts; here we catch a typo ("nroth") at build time. The .tmx is plain XML, so no GPU is needed.
+     */
+    @Test
+    void everyPathNamedByAWaveExistsInItsMap() throws Exception {
+        GameContent content = shippedContent();
+        for (LevelInfo info : ContentLoader.parseLevelList(read(ContentLoader.LEVELS_FILE), ContentLoader.LEVELS_FILE)) {
+            LevelData level = ContentLoader.parseLevel(read(info.file()), info.file(), content);
+            Set<String> mapPaths = polylineNames(level.mapFile());
+            assertFalse(mapPaths.isEmpty(), level.mapFile() + ": no named polyline in the 'path' layer");
+            for (int w = 0; w < level.waves().size(); w++) {
+                for (var group : level.waves().get(w).groups()) {
+                    if (group.path() == null) continue;
+                    assertTrue(mapPaths.contains(group.path()), info.file() + ": wave " + (w + 1) + " uses path '"
+                            + group.path() + "', but " + level.mapFile() + " only has " + mapPaths);
+                }
+            }
+        }
+    }
+
+    /** Names of the polyline objects in the map's object layer named "path". */
+    private static Set<String> polylineNames(String mapFile) throws Exception {
+        var doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Path.of(mapFile).toFile());
+        Set<String> names = new java.util.TreeSet<>();
+        var groups = doc.getElementsByTagName("objectgroup");
+        for (int g = 0; g < groups.getLength(); g++) {
+            var group = (org.w3c.dom.Element) groups.item(g);
+            if (!"path".equals(group.getAttribute("name"))) continue;
+            var objects = group.getElementsByTagName("object");
+            for (int o = 0; o < objects.getLength(); o++) {
+                var object = (org.w3c.dom.Element) objects.item(o);
+                if (object.getElementsByTagName("polyline").getLength() > 0) names.add(object.getAttribute("name"));
+            }
+        }
+        return names;
+    }
+
     /** A level file that isn't in levels.json can never be played: almost certainly a mistake. */
     @Test
     void everyLevelFileIsListed() throws IOException {

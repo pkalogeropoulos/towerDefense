@@ -19,7 +19,7 @@ public class Enemy {
     private final Path path;
 
     private final Vector2 position = new Vector2();
-    /** How far along the path we are, in world units. Towers use it: largest = closest to the exit. */
+    /** How far along the path we are, in world units. */
     private float distanceTravelled;
     /** Facing direction in degrees (0 = right, 90 = up), for drawing. */
     private float angleDeg;
@@ -128,6 +128,11 @@ public class Enemy {
 
     public float getDistanceTravelled() {
         return distanceTravelled;
+    }
+
+    /** Distance still to go before escaping. Towers target the smallest: the most urgent enemy, on any path. */
+    public float getDistanceRemaining() {
+        return path.length() - distanceTravelled;
     }
 
     public float getAngleDeg() {

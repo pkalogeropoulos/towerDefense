@@ -1,0 +1,35 @@
+{
+  "map": "maps/level6.tmx",
+  "startingGold": 275,
+  "startingLives": 20,
+  "waveClearBonus": 50,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier", "count": 14, "interval": 0.4 }
+    ] },
+    { "groups": [
+        { "enemy": "bomber",  "count": 4,  "interval": 1.2, "path": "air" },
+        { "enemy": "scout",   "count": 12, "interval": 0.3, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 14, "interval": 0.5 },
+        { "enemy": "bomber",  "count": 6,  "interval": 0.9, "path": "air", "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "moto",    "count": 16, "interval": 0.25 },
+        { "enemy": "tank",    "count": 6,  "interval": 1.5, "delay": 1 },
+        { "enemy": "bomber",  "count": 6,  "interval": 0.8, "path": "air", "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored", "count": 18, "interval": 0.4 },
+        { "enemy": "bomber",  "count": 10, "interval": 0.6, "path": "air", "delay": 1 },
+        { "enemy": "moto",    "count": 14, "interval": 0.2, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "heavy_tank", "count": 1, "interval": 0 },
+        { "enemy": "bomber",     "count": 8, "interval": 0.7, "path": "air", "delay": 2 },
+        { "enemy": "tank",       "count": 8, "interval": 1.3, "delay": 1 },
+        { "enemy": "heavy_tank", "count": 1, "interval": 0,   "delay": 4 }
+    ] }
+  ]
+}

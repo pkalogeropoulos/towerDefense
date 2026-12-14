@@ -13,8 +13,10 @@ import io.github.pkalogerop.towerDefense.data.LevelInfo;
 import io.github.pkalogerop.towerDefense.ui.UiSkin;
 import java.util.List;
 
-/** One card per level (from data/levels.json): number, name, best stars, and Play, or "Locked". */
+/** One card per level (from data/levels.json), {@value #CARDS_PER_ROW} per row: number, name, best stars, and Play, or "Locked". */
 public class LevelSelectScreen extends BaseScreen {
+
+    private static final int CARDS_PER_ROW = 3;
 
     public LevelSelectScreen(TowerDefenseGame game) {
         super(game);
@@ -22,7 +24,8 @@ public class LevelSelectScreen extends BaseScreen {
         Table cards = new Table();
         List<LevelInfo> levels = game.content.levels();
         for (int i = 0; i < levels.size(); i++) {
-            cards.add(card(i, levels.get(i))).width(300).height(280).pad(12);
+            cards.add(card(i, levels.get(i))).width(300).height(210).pad(10);
+            if ((i + 1) % CARDS_PER_ROW == 0) cards.row(); // start a new row of cards
         }
 
         TextButton back = new TextButton("Back  [Esc]", game.skin);
@@ -35,9 +38,9 @@ public class LevelSelectScreen extends BaseScreen {
 
         Table root = new Table();
         root.setFillParent(true);
-        root.add(new Label("Choose a level", game.skin, "heading")).padBottom(24).row();
+        root.add(new Label("Choose a level", game.skin, "heading")).padBottom(16).row();
         root.add(cards).row();
-        root.add(back).width(220).height(50).padTop(28);
+        root.add(back).width(220).height(50).padTop(18);
         stage.addActor(root);
     }
 
@@ -52,7 +55,7 @@ public class LevelSelectScreen extends BaseScreen {
         if (!unlocked) name.setColor(UiSkin.TEXT_DIM);
         card.add(number).row();
         card.add(name).padTop(4).row();
-        card.add(game.skin.stars(game.progress.stars(level.id()), 3, 36)).padTop(18).expandY().row();
+        card.add(game.skin.stars(game.progress.stars(level.id()), 3, 32)).padTop(12).expandY().row();
 
         TextButton play = new TextButton(unlocked ? "Play" : "Locked", game.skin);
         play.setDisabled(!unlocked); // disabled buttons ignore clicks: no extra check needed in the listener
