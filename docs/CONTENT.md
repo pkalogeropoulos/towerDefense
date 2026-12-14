@@ -49,7 +49,8 @@ The optional effects combine freely (a slowing rocket is just data). Their rules
 - **Splash** always explodes, even if the target died on the way, and never hurts enemies the tower can't
   target (a ground-only splash ignores planes).
 - **Slows don't stack**: the strongest active slow wins; an equal one only refreshes the duration.
-- **Knockback** never pushes before the path start. After a push, an enemy ignores further pushes for
+- **Knockback** is a quick slide, not a jump (about 0.25 s, tuned by `Enemy.PUSH_EASE`), with skid dust;
+  the enemy doesn't walk forward meanwhile, and is never pushed before the path start. After a push, an enemy ignores further pushes for
   `Enemy.KNOCKBACK_IMMUNITY_SECONDS` (2 s), so Fear Towers can't hold a wave forever. Enemies with
   `knockbackImmune` are never pushed.
 

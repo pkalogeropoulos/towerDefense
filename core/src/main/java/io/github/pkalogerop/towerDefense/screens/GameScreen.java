@@ -95,6 +95,7 @@ public class GameScreen extends BaseScreen {
     private static final String FX_EXPLOSION = "fx_explosion";
     private static final String FX_FROST = "fx_frost";
     private static final String FX_RING = "fx_ring";
+    private static final String FX_DUST = "fx_dust";
     /** The explosion image's fire disc has a 30 px radius: scale = splash radius / 30 makes it cover the blast. */
     private static final float EXPLOSION_IMAGE_RADIUS = 30f;
     /** Seconds between two trail puffs (Moto dust). */
@@ -184,7 +185,7 @@ public class GameScreen extends BaseScreen {
         List<String> names = new ArrayList<>();
         for (EnemyType type : game.content.enemies()) names.addAll(type.allSprites());
         for (TowerType type : game.content.towers()) names.addAll(type.sprites());
-        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING));
+        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST));
         for (String name : names) {
             TextureRegion region = atlas.findRegion(name);
             if (region == null) {
@@ -462,19 +463,29 @@ public class GameScreen extends BaseScreen {
         }
     }
 
-    /** Every TRAIL_INTERVAL seconds, a fading puff behind each moving enemy that has a "trail" sprite. */
+    /**
+     * Every TRAIL_INTERVAL seconds: a fading puff behind each moving enemy that has a "trail" sprite, and skid
+     * dust in front of each ground enemy being knocked back (it slides backwards, so the dust it kicks up is
+     * left where it just was, ahead of where it faces).
+     */
     private void spawnTrails(float delta) {
         trailTimer += delta;
         if (trailTimer < TRAIL_INTERVAL) return;
         trailTimer -= TRAIL_INTERVAL;
         for (Enemy enemy : world.getEnemies()) {
-            String trail = enemy.getType().trailSprite();
-            if (trail == null) continue;
-            float behind = 14f; // a little behind the enemy, opposite to where it faces
-            float x = enemy.getPosition().x - MathUtils.cosDeg(enemy.getAngleDeg()) * behind;
-            float y = enemy.getPosition().y - MathUtils.sinDeg(enemy.getAngleDeg()) * behind;
-            groundEffects.addCentered(regions.get(trail), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, 0.8f, 0f);
+            if (enemy.isBeingPushed()) {
+                if (!enemy.isFlying()) puff(enemy, FX_DUST, 16f, 0.9f);
+            } else if (enemy.getType().trailSprite() != null) {
+                puff(enemy, enemy.getType().trailSprite(), -14f, 0.8f);
+            }
         }
+    }
+
+    /** A fading puff {@code ahead} units in front of the enemy (negative = behind it). */
+    private void puff(Enemy enemy, String sprite, float ahead, float alpha) {
+        float x = enemy.getPosition().x + MathUtils.cosDeg(enemy.getAngleDeg()) * ahead;
+        float y = enemy.getPosition().y + MathUtils.sinDeg(enemy.getAngleDeg()) * ahead;
+        groundEffects.addCentered(regions.get(sprite), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, alpha, 0f);
     }
 
     private void toggleSpeed() {

@@ -14,6 +14,14 @@ public class Enemy {
 
     /** After a knockback, further knockbacks are ignored for this long, so Fear Towers can't lock a wave forever. */
     public static final float KNOCKBACK_IMMUNITY_SECONDS = 2f;
+    /**
+     * How fast a push plays out. Each update covers {@code 1 - e^(-PUSH_EASE * delta)} of the push still owed:
+     * fast at first, then slowing down (ease-out). With 12, about 95% of the push happens in 0.25 s. The
+     * exponential form makes the motion identical at any frame rate.
+     */
+    public static final float PUSH_EASE = 6f;
+    /** Below this many world units still owed, the push finishes in one step instead of creeping forever. */
+    private static final float PUSH_SNAP = 0.5f;
 
     private final EnemyType type;
     private final Path path;
@@ -31,6 +39,8 @@ public class Enemy {
     private float slowSecondsLeft;
     /** Seconds until another knockback can affect this enemy. */
     private float knockbackCooldown;
+    /** Push distance (world units) still to slide back. While above 0, the enemy slides back instead of walking. */
+    private float pushRemaining;
 
     public Enemy(EnemyType type, Path path) {
         this.type = type;
@@ -56,10 +66,27 @@ public class Enemy {
         if (knockbackCooldown > 0) knockbackCooldown -= delta;
         if (escaped) return;
 
+        if (pushRemaining > 0) {
+            slideBack(delta);
+            return; // being shoved back: no walking forward this frame
+        }
         distanceTravelled += type.speed() * slowFactor * delta;
         if (distanceTravelled >= path.length()) {
             distanceTravelled = path.length();
             escaped = true;
+        }
+        reposition();
+    }
+
+    /** One frame of a knockback: covers part of the remaining push (ease-out), never before the path start. */
+    private void slideBack(float delta) {
+        float step = pushRemaining * (1f - (float) Math.exp(-PUSH_EASE * delta));
+        if (pushRemaining - step < PUSH_SNAP) step = pushRemaining;
+        pushRemaining -= step;
+        distanceTravelled -= step;
+        if (distanceTravelled <= 0f) { // reached the start of the path: the rest of the push is lost
+            distanceTravelled = 0f;
+            pushRemaining = 0f;
         }
         reposition();
     }
@@ -89,15 +116,20 @@ public class Enemy {
     }
 
     /**
-     * Pushes the enemy {@code distance} world units back along the path (never before the start).
+     * Starts a push of {@code distance} world units back along the path. The enemy doesn't jump: over the next
+     * updates it slides back (see {@link #PUSH_EASE}), never before the start of the path.
      * Returns false if nothing happened: immune type, still in the immunity window, or already escaped.
      */
     public boolean pushBack(float distance) {
         if (type.knockbackImmune() || knockbackCooldown > 0 || escaped || distance <= 0) return false;
-        distanceTravelled = Math.max(0f, distanceTravelled - distance);
+        pushRemaining = distance;
         knockbackCooldown = KNOCKBACK_IMMUNITY_SECONDS;
-        reposition();
         return true;
+    }
+
+    /** True while sliding back from a knockback (the view draws skid dust). */
+    public boolean isBeingPushed() {
+        return pushRemaining > 0;
     }
 
     public boolean isDead() {

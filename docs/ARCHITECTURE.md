@@ -53,8 +53,9 @@ stay exact at any frame rate. 2× speed runs two normal steps per frame rather t
 
 - **Paths**: `world.Path` stores a route's waypoints and the cumulative length at each one. An enemy's place
   on its route is a single number, its distance travelled; `Path.pointAt` and `angleAt` turn it into a
-  position and facing. Moving is `distance += speed * slowFactor * delta`, knockback is `distance -= push`,
-  and corners need no special case. A map can have several named paths (`Level.getPaths()`); each wave
+  position and facing. Moving is `distance += speed * slowFactor * delta`; knockback slides the distance
+  back over a few frames (ease-out, `Enemy.PUSH_EASE`), during which the enemy doesn't walk. Corners need no
+  special case. A map can have several named paths (`Level.getPaths()`); each wave
   group chooses one, and `GameWorld` rejects unknown names when the level starts.
 - **Targeting**: towers pick, among the enemies in range they *can* target (`TowerType.canTarget`: ground,
   air or both), the one with the **least distance remaining** (`Enemy.getDistanceRemaining`), i.e. the most

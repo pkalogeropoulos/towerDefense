@@ -82,13 +82,58 @@ class MechanicsTest {
         Enemy e = walker();
         e.update(3f); // at 300
         assertTrue(e.pushBack(120));
+        e.update(1f); // long enough for the whole slide
         assertEquals(180, e.getDistanceTravelled(), EPS);
         assertEquals(180, e.getPosition().x, EPS, "position follows the distance");
 
         Enemy nearStart = walker();
         nearStart.update(0.5f); // at 50
         assertTrue(nearStart.pushBack(120));
+        nearStart.update(1f);
         assertEquals(0, nearStart.getDistanceTravelled(), EPS, "clamped at the start of the path");
+        assertFalse(nearStart.isBeingPushed(), "the rest of the push is dropped at the start");
+    }
+
+    @Test
+    void knockbackIsASlideNotAJump() {
+        Enemy e = walker();
+        e.update(3f); // at 300
+        e.pushBack(120);
+        assertEquals(300, e.getDistanceTravelled(), EPS, "nothing moves at the moment of the hit");
+
+        e.update(1 / 60f);
+        float expected = 300 - 120 * (1 - (float) Math.exp(-Enemy.PUSH_EASE / 60f)); // ease-out: about 22 units
+        assertEquals(expected, e.getDistanceTravelled(), EPS, "one frame covers only part of the push");
+        assertTrue(e.isBeingPushed());
+    }
+
+    @Test
+    void knockbackSlideIsTheSameAtAnyFrameRate() {
+        Enemy oneBigStep = walker(), tenSmallSteps = walker();
+        oneBigStep.update(3f);
+        tenSmallSteps.update(3f);
+        oneBigStep.pushBack(120);
+        tenSmallSteps.pushBack(120);
+
+        oneBigStep.update(0.1f);
+        for (int i = 0; i < 10; i++) tenSmallSteps.update(0.01f);
+        assertEquals(oneBigStep.getDistanceTravelled(), tenSmallSteps.getDistanceTravelled(), EPS);
+    }
+
+    @Test
+    void enemiesDontWalkForwardWhileSlidingBack() {
+        Enemy e = walker();
+        e.update(3f);
+        e.pushBack(120);
+        int frames = 0;
+        while (e.isBeingPushed()) {
+            e.update(1 / 60f);
+            frames++;
+        }
+        assertEquals(180, e.getDistanceTravelled(), EPS, "exactly the push: no walking mixed in");
+        assertTrue(frames > 5 && frames < 60, "visible but short: took " + frames + " frames");
+        e.update(1f);
+        assertEquals(280, e.getDistanceTravelled(), EPS, "walks normally again afterwards");
     }
 
     @Test
@@ -119,6 +164,7 @@ class MechanicsTest {
         assertEquals(100, e.getPosition().x, EPS);
         assertEquals(50, e.getPosition().y, EPS);
         e.pushBack(100);
+        e.update(1f);
         assertEquals(50, e.getPosition().x, EPS);
         assertEquals(0, e.getPosition().y, EPS);
         assertEquals(0, e.getAngleDeg(), EPS, "facing along the first leg again");
@@ -163,6 +209,7 @@ class MechanicsTest {
         List<Enemy> pushed = new ArrayList<>();
         new Projectile(fear, Projectile.Hit.of(fear.levels().get(0)), new Vector2(0, 0), e).update(1f, List.of(e), pushed::add);
         assertEquals(List.of(e), pushed);
+        e.update(1f); // let the slide finish
         assertEquals(300 - 64, e.getDistanceTravelled(), EPS);
     }
 
