@@ -51,13 +51,28 @@ stay exact at any frame rate. 2× speed runs two normal steps per frame rather t
 
 ## Game rules worth knowing
 
-- **Targeting**: towers pick the enemy in range that has walked furthest (`Enemy.getDistanceTravelled`),
-  using squared distances (`dst2`) to avoid square roots.
+- **Paths**: `world.Path` stores a route's waypoints and the cumulative length at each one. An enemy's place
+  on its route is a single number, its distance travelled; `Path.pointAt` and `angleAt` turn it into a
+  position and facing. Moving is `distance += speed * slowFactor * delta`, knockback is `distance -= push`,
+  and corners need no special case. A map can have several named paths (`Level.getPaths()`); each wave
+  group chooses one, and `GameWorld` rejects unknown names when the level starts.
+- **Targeting**: towers pick, among the enemies in range they *can* target (`TowerType.canTarget`: ground,
+  air or both), the one with the **least distance remaining** (`Enemy.getDistanceRemaining`), i.e. the most
+  urgent. Range checks use squared distances (`dst2`) to avoid square roots.
+  *Why not "walked furthest"?* That was the original rule, and it is identical on a single path. On Sky Lane
+  (42-tile road, 21-tile air lane) it made anti-air towers shoot troopers mid-road while a bomber two tiles
+  from its exit flew past. `MechanicsTest.towersTargetTheEnemyClosestToItsExitEvenOnDifferentPaths` keeps it fixed.
+- **Hit effects** travel with the shot as a `Projectile.Hit` record (damage, splash radius, slow, knockback),
+  fixed when fired. On impact: damage minus armor (at least 1); splash damages every targetable enemy in the
+  radius; the strongest slow wins (no stacking); knockback pushes back along the path, then grants 2 s of
+  immunity so a wave can't be held forever.
 - **Turning**: turrets rotate at the type's `turnSpeed`, the shortest way round, and only fire when within
   `Tower.AIM_TOLERANCE_DEG` of the target. Idle or turning towers can't bank shots.
 - **Projectiles** home in on their target. If the target dies or escapes first, they fly to its last known
-  position and disappear without dealing damage. Damage is fixed when fired, so upgrades don't affect shots
+  position and disappear without dealing damage, except splash shots, which still explode there. Damage is fixed when fired, so upgrades don't affect shots
   already in the air.
+- **Drawing order**: map, ground effects (scorch, dust), ground enemies, towers, projectiles, then flying
+  enemies with a shadow offset below them, so planes always pass over everything.
 - **Update order** in `GameWorld.update`: spawn → move enemies → towers fire → projectiles hit → remove
   finished enemies/projectiles. Removing last means every system sees the same enemy list during a frame.
 - **Gold** only changes inside `GameWorld` (`buildTower`, `upgradeTower`, `sellTower`, kill rewards, wave
@@ -65,7 +80,7 @@ stay exact at any frame rate. 2× speed runs two normal steps per frame rather t
 
 ## Game events (observer pattern)
 
-`GameWorld` announces what happens through `world.GameEvents` (`shotFired`, `projectileHit`, `enemyKilled`,
+`GameWorld` announces what happens through `world.GameEvents` (`shotFired`, `projectileHit`, `enemyPushedBack`, `enemyKilled`,
 `enemyEscaped`, `towerBuilt/Upgraded/Sold`, `waveStarted/Cleared`, `gameWon/Lost`). `GameScreen` listens
 (inner class `ScreenEvents`) to play sounds, spawn effects, show floating text, record progress and open the
 result panel. Tests listen with a recorder (`GameEventsTest`). The rules never reference audio or visuals.
@@ -124,7 +139,8 @@ each has exactly one owner that calls `dispose()`:
 no no-argument constructors for automatic mappers, and hand mapping gives precise errors such as
 `towers.json: tower 'gun', level 2: 'damage' must be >= 0 (was -3)`. Data is validated once, at the boundary;
 record constructors re-check basic invariants as a safety net. The `parse...` methods take strings, so tests
-need no files. `ShippedDataTest` loads the real files and checks every referenced sprite, sound and map exists.
+need no files. `ShippedDataTest` loads the real files and checks every referenced sprite, sound and map exists,
+and that every path a wave names is a polyline in its map (it reads the `.tmx` as plain XML).
 
 ## Saves
 
@@ -136,6 +152,7 @@ Level progress is keyed by the level `id` in `levels.json`, so never rename an i
 
 `gradlew core:test` runs JUnit 5 from the `assets/` folder. Coverage is concentrated where bugs hurt most:
 movement and timing (`EnemyTest`, `WaveSpawnerTest`), combat (`TowerTest`, `ProjectileTest`), rules and
-economy (`GameWorldTest`, `EconomyTest`, `GameEventsTest`), data (`ContentLoaderTest`, `ShippedDataTest`)
+economy (`GameWorldTest`, `EconomyTest`, `GameEventsTest`), special mechanics: armor, slow, knockback,
+splash, air/ground, several paths (`MechanicsTest`), data (`ContentLoaderTest`, `ShippedDataTest`)
 and saves (`ProgressTest`). Tests define their own tower/enemy types (`TestTypes`), so balancing the JSON never
 breaks them. Rendering and UI are verified by playing.

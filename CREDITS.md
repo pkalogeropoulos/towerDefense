@@ -23,5 +23,7 @@ All third-party assets are by **Kenney** ([kenney.nl](https://kenney.nl)) under
 The license files ship inside the downloaded packs (`raw/<pack>/License.txt`); the Kenney Fonts download
 contains no license file, its CC0 license is stated on the pack's page above.
 
-Modifications: four road inner-corner tiles (ids 300–303 in `assets/tiles/terrain.png`) were created by merging
-Kenney edge tiles; level maps were assembled from the tileset.
+Modifications:
+- Eight road inner-corner tiles (ids 300–303 grass, 304–307 sand, in `assets/tiles/terrain.png`) were created by
+  merging Kenney edge tiles; level maps were assembled from the tileset.
+- The Frost, Fear and Moto sprites (and the frost spark `fx_frost`) are Kenney sprites recoloured; `fx_ring`, `fx_dust` and `fx_explosion` were drawn in code.

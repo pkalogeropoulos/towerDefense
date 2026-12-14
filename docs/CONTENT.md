@@ -13,6 +13,8 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 { "towers": [ {
     "id": "gun", "name": "Gun",
     "projectileSpeed": 8, "turnSpeed": 540,
+    "targets": ["ground", "air"],
+    "headPivotY": 22, "barrelLength": 37,
     "fireSound": "sounds/gun_shot.ogg",
     "sprites": { "base": "tower_base_gun", "head": "tower_head_gun", "projectile": "bullet_gun" },
     "levels": [
@@ -28,25 +30,43 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 | `name` | shown in the shop and tower panel | non-empty |
 | `projectileSpeed` | tiles/s | > 0 |
 | `turnSpeed` | turret rotation, degrees/s | > 0 |
+| `targets` | what it can shoot: `["ground"]`, `["air"]` or both (optional, default `["ground"]`) | only `"ground"` / `"air"` |
+| `headPivotY` | pixels from the bottom of the 64×64 head image to the turret's rotation centre (optional, default 32) | ≥ 0 |
+| `barrelLength` | pixels from that centre to the muzzle, where shots and flashes start (optional, default 30) | ≥ 0 |
 | `fireSound` | sound file inside `assets/` | must exist |
 | `sprites.base/head/projectile` | atlas region names (see Sprites) | must exist in the atlas |
 | `levels[]` | level 1 = build, each next entry = an upgrade | at least one |
 | `levels[].cost` | gold to build (level 1) or to upgrade to this level | whole number ≥ 0 |
 | `levels[].range` | tiles from the tower centre | > 0 |
 | `levels[].fireRate` | shots per second | > 0 |
-| `levels[].damage` | HP per hit | ≥ 0 |
+| `levels[].damage` | HP per hit, before the enemy's armor | ≥ 0 |
+| `levels[].splashRadius` | tiles: the shot explodes and damages every enemy it can target within this radius (optional) | ≥ 0 |
+| `levels[].slow` | `{ "factor": 0.5, "seconds": 2 }`: speed × factor for that long (optional) | factor 0–1, seconds > 0 |
+| `levels[].knockback` | tiles the hit pushes the enemy back along its path (optional) | ≥ 0 |
+
+The optional effects combine freely (a slowing rocket is just data). Their rules:
+
+- **Splash** always explodes, even if the target died on the way, and never hurts enemies the tower can't
+  target (a ground-only splash ignores planes).
+- **Slows don't stack**: the strongest active slow wins; an equal one only refreshes the duration.
+- **Knockback** never pushes before the path start. After a push, an enemy ignores further pushes for
+  `Enemy.KNOCKBACK_IMMUNITY_SECONDS` (2 s), so Fear Towers can't hold a wave forever. Enemies with
+  `knockbackImmune` are never pushed.
 
 Order matters: the shop shows towers in file order and key `1` is the first tower.
 Selling refunds 70% of everything spent on the tower (`Tower.SELL_REFUND_PERCENT`).
-Turret head sprites must point **up** and have their round body centre 22 px above the bottom of the 64×64
-image (`GameScreen.HEAD_PIVOT_Y`), like the Kenney heads.
+Turret head sprites must point **up**. Their rotation centre differs per image (22 px for the Kenney gun and
+cannon heads, 32–35 px for the others): measure it once and put it in `headPivotY`, otherwise the turret wobbles
+around the wrong point when it turns.
 
 ## Enemies: `assets/data/enemies.json`
 
 ```json
 { "enemies": [
   { "id": "tank", "maxHp": 40, "speed": 0.8, "livesCost": 3, "reward": 25,
-    "sprites": ["tank_body", "tank_turret"] }
+    "sprites": ["tank_body", "tank_turret"] },
+  { "id": "bomber", "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "flying": true,
+    "sprites": ["bomber"] }
 ] }
 ```
 
@@ -58,8 +78,13 @@ image (`GameScreen.HEAD_PIVOT_Y`), like the Kenney heads.
 | `livesCost` | lives lost when it escapes | whole number ≥ 0 |
 | `reward` | gold for a kill | whole number ≥ 0 |
 | `sprites` | atlas regions drawn bottom to top, all rotated to the walking direction | at least one |
+| `armor` | subtracted from every hit; a hit still does at least 1 damage (optional, default 0) | whole number ≥ 0 |
+| `flying` | only towers with `"air"` in `targets` can shoot it; drawn above everything with a shadow (optional) | true/false |
+| `knockbackImmune` | ignores knockback, for bosses (optional) | true/false |
+| `trail` | atlas region dropped behind it while it moves, e.g. dust (optional) | must exist in the atlas |
 
-Enemy sprites must face **right**.
+Enemy sprites must face **right**. Armor makes many weak hits useless: an armor-4 Heavy Tank takes 1 damage
+from a 2-damage Gun bullet but 24 from a 28-damage Cannon shell. That is what gives each tower a job.
 
 ## Levels
 
@@ -97,6 +122,7 @@ Every file in `data/levels/` must be listed here (a test checks it).
 | `count` | how many | ≥ 1 |
 | `interval` | seconds between two enemies of the group | ≥ 0 |
 | `delay` | seconds before the group's first enemy (optional, default 0) | ≥ 0 |
+| `path` | name of the map path the group walks (optional, default: the map's first path) | must exist in the map |
 
 Stars: ★★★ for ≥ 90% of the starting lives left, ★★ for ≥ 50%, ★ for any win (`save.Progress`).
 
@@ -112,8 +138,13 @@ Open `assets/maps/*.tmx` in [Tiled](https://www.mapeditor.org/). Required layout
 |---|---|---|
 | `ground` | tile layer, 20×10, 64×64 tiles | terrain from the `terrain` tileset |
 | `decor` | tile layer (optional) | bushes, rocks: any tile here **blocks building** |
-| `path` | object layer | exactly **one polyline**: the enemy route, in walking order |
+| `path` | object layer | one or more **named polylines**: the enemy routes, in walking order |
 
+- **Several paths:** give each polyline a name in Tiled (e.g. `west`, `north`, `air`) and pick one per wave
+  group with `"path"`. A wrong name is reported when the level starts, and `ShippedDataTest` catches it at
+  build time. Groups without `"path"` use the first polyline.
+- **Air lanes:** a path is just a route; nothing forces it onto the road. For flying enemies, draw a polyline
+  straight across the grass (Sky Lane's `air`) and don't paint road under it.
 - Build permission comes from the tileset: tiles with the custom property `buildable = true` in
   `assets/tiles/terrain.tsx` accept towers. Set it once per tile type; every map inherits it.
 - The path's first and last points may lie one tile outside the map, so enemies walk in from and out of the
@@ -130,7 +161,17 @@ Open `assets/maps/*.tmx` in [Tiled](https://www.mapeditor.org/). Required layout
 | 300 / 301 / 302 / 303 | inner corners: road above+left / above+right / below+left / below+right |
 | 131–135, 136–138 | decorations: bushes, rocks (put them in the `decor` layer) |
 
-  Tiles 300–303 are custom: merged edge tiles added as an extra row below the Kenney sheet in `terrain.png`.
+**Sand theme** (Dunes): the same layout, every grass id **+ 74**, except the inner corners:
+
+| Tile | Use |
+|---|---|
+| 168 | road through sand |
+| 194 | plain sand |
+| 167 / 169 · 145 / 191 | sand with the road right / left · below / above |
+| 144 / 146 / 190 / 192 | outer corners (same order as 70 / 72 / 116 / 118) |
+| 304 / 305 / 306 / 307 | inner corners (same order as 300–303) |
+
+  Tiles 300–307 are custom: merged edge tiles added as an extra row below the Kenney sheet in `terrain.png`.
   Leave at least two grass tiles between parallel road segments; there is no tile with road on both sides.
 
 To add a level: create the map, create `data/levels/<name>.json`, add it to `levels.json`, run the tests.
@@ -148,6 +189,8 @@ is sheet tile 246.
 ## Sounds
 
 - Tower shots: `fireSound` in `towers.json`.
+- On hit: shots with `splashRadius` play `ROCKET_EXPLOSION` (plus a fireball sized to the radius), all others
+  `HIT`; a knockback that actually moved the enemy plays `PUSH`.
 - Everything else: the `Sfx` enum in `audio/SoundBank.java` (file and volume per sound). To swap a sound,
   replace the file in `assets/sounds/` or change the enum.
 - Use short `.ogg` files. The same sound never starts twice within 60 ms and gets ±8% pitch variation,

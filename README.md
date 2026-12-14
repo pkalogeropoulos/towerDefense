@@ -2,14 +2,16 @@
 
 A 2D top-down tower defense game for PC (Steam), written in **Java 17** with **[libGDX](https://libgdx.com/)** 1.14.2.
 
-Build towers on the grass, stop the waves walking the road, earn gold from kills, upgrade or sell towers,
+Build towers beside the road, stop the waves walking (or flying) in, earn gold from kills, upgrade or sell towers,
 and clear every level with as many lives (stars) as you can.
 
 ## Features
 
-- 3 levels with increasing difficulty, unlocked in order, rated with 1–3 stars
-- 2 tower types (Gun, Cannon), each with 3 upgrade levels; selling refunds 70%
-- 3 enemy types (Soldier, Scout, Tank), sent in configurable waves
+- 6 levels with increasing difficulty (grass and desert maps, two entrances, an air lane), unlocked in order, rated with 1–3 stars
+- 5 tower types, each with 3 upgrade levels; selling refunds 70%:
+  Gun (fast, hits air), Cannon (heavy), Rocket (splash, hits air), Frost (slows), Fear (pushes enemies back)
+- 7 enemy types sent in configurable waves: Soldier, Scout, Tank, Armored Trooper (armor), Heavy Tank
+  (boss: heavy armor, can't be pushed), Bomber (flies, only anti-air towers hit it), Moto (very fast)
 - All gameplay numbers in JSON files (`assets/data/`), reloadable in-game with **F5**
 - Sound effects, muzzle flashes, hit sparks, scorch marks, floating gold text
 - 1×/2× game speed, pause menu, settings (volume, fullscreen), saved progress
@@ -38,14 +40,14 @@ Tests run from the `assets/` folder, like the game.
 |---|---|
 | Left click | Build the selected tower on a free tile / select a tower |
 | Right click | Cancel build mode / deselect |
-| `1`, `2`, … | Build mode for the 1st, 2nd, … tower in `towers.json` |
+| `1` … `5` | Build mode for the 1st … 5th tower in `towers.json` (Gun, Cannon, Rocket, Frost, Fear) |
 | `U` / `S` | Upgrade / sell the selected tower |
 | `Space` | Start the next wave |
 | `F` | Toggle 1× / 2× speed |
 | `Esc` | Cancel build mode or selection; otherwise pause |
 | `F3` or `` ` `` | Performance overlay (FPS, draw calls, texture switches) |
 | `F5` | Developer: reload all JSON data and restart the level |
-| `G` / `P` | Developer: show the tile grid / the enemy path |
+| `G` / `P` | Developer: show the tile grid / the enemy paths |
 
 Menus: `Enter` confirms (Play, Retry, Next level), `Esc` goes back.
 
@@ -85,5 +87,6 @@ Delete the `.progress` file to reset unlocked levels and stars.
 ## Status
 
 Done: skeleton, maps, enemies & waves, towers, economy, Scene2D UI, JSON data, effects & sound,
-texture atlas, levels/progress/settings.
+texture atlas, levels/progress/settings, extra content (3 towers, 4 enemies, 3 maps with
+splash, slow, knockback, armor, flying and multi-path mechanics).
 Next: Steam release (bundled Java runtime via Construo, steamworks4j for achievements and cloud saves).

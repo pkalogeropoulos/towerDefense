@@ -59,7 +59,7 @@ class ShippedDataTest {
             sprites.addAll(t.sprites());
             assertTrue(Files.exists(Path.of(t.fireSound())), "missing sound file: " + t.fireSound());
         }
-        for (EnemyType e : content.enemies()) sprites.addAll(e.sprites());
+        for (EnemyType e : content.enemies()) sprites.addAll(e.allSprites()); // body sprites + trail
         Set<String> regions = atlasRegions();
         for (String sprite : sprites) {
             assertTrue(regions.contains(sprite), "sprite '" + sprite + "' is not in the atlas (atlas has: "
