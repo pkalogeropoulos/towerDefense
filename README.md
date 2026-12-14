@@ -29,7 +29,8 @@ and clear every level with as many lives (stars) as you can.
 | `gradlew packTextures` | Repacks `assets-raw/sprites/*.png` into `assets/atlas/sprites.atlas` |
 | `gradlew lwjgl3:jar` | Builds a runnable jar in `lwjgl3/build/libs/` (needs Java installed to run) |
 
-On Windows use `.\gradlew` in PowerShell. Tests run from the `assets/` folder, like the game.
+On Windows use `.\gradlew` in PowerShell, or just double-click **`run.bat`** to start the game.
+Tests run from the `assets/` folder, like the game.
 
 ## Controls
 

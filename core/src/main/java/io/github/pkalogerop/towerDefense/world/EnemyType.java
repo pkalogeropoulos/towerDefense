@@ -15,9 +15,10 @@ import java.util.List;
  * @param armor     subtracted from every hit (a hit still does at least 1 damage)
  * @param flying    flying enemies can only be shot by towers that target air
  * @param knockbackImmune ignores Fear Tower knockback (bosses)
+ * @param trailSprite     sprite left behind while moving (e.g. dust), or null for none
  */
 public record EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites,
-                        int armor, boolean flying, boolean knockbackImmune) {
+                        int armor, boolean flying, boolean knockbackImmune, String trailSprite) {
 
     /** "Compact constructor": runs before the fields are assigned. A good place for validation. */
     public EnemyType {
@@ -27,8 +28,22 @@ public record EnemyType(String id, int maxHp, float speed, int livesCost, int re
         sprites = List.copyOf(sprites);
     }
 
-    /** A plain ground enemy: no armor, not flying, can be knocked back. */
+    /** A plain ground enemy: no armor, not flying, can be knocked back, no trail. */
     public EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites) {
-        this(id, maxHp, speed, livesCost, reward, sprites, 0, false, false);
+        this(id, maxHp, speed, livesCost, reward, sprites, 0, false, false, null);
+    }
+
+    /** An enemy without a trail. */
+    public EnemyType(String id, int maxHp, float speed, int livesCost, int reward, List<String> sprites,
+                     int armor, boolean flying, boolean knockbackImmune) {
+        this(id, maxHp, speed, livesCost, reward, sprites, armor, flying, knockbackImmune, null);
+    }
+
+    /** Every image this enemy type needs, for loading: body layers plus the trail. */
+    public List<String> allSprites() {
+        if (trailSprite == null) return sprites;
+        java.util.List<String> all = new java.util.ArrayList<>(sprites);
+        all.add(trailSprite);
+        return all;
     }
 }

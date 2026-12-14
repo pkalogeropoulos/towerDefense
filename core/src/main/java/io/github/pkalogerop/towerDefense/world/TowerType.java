@@ -17,10 +17,12 @@ import java.util.List;
  * @param fireSound        sound file played on every shot
  * @param targetsGround    can shoot walking enemies
  * @param targetsAir       can shoot flying enemies
+ * @param headPivotY       pixels from the bottom of the head image to the point it rotates around (its body centre)
+ * @param barrelLength     pixels from that pivot to the barrel end, where the muzzle flash appears
  */
 public record TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
                         String baseSprite, String headSprite, String projectileSprite, String fireSound,
-                        boolean targetsGround, boolean targetsAir) {
+                        boolean targetsGround, boolean targetsAir, float headPivotY, float barrelLength) {
 
     /**
      * Stats of one tower level.
@@ -56,10 +58,22 @@ public record TowerType(String id, String name, float projectileSpeed, float tur
         levels = List.copyOf(levels);
     }
 
-    /** A tower that only targets ground enemies. */
+    /** Default pivot: the centre of a 64x64 head image. */
+    public static final float DEFAULT_HEAD_PIVOT_Y = 32f;
+    public static final float DEFAULT_BARREL_LENGTH = 30f;
+
+    /** A tower that only targets ground enemies, with a centred head pivot. */
     public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
                      String baseSprite, String headSprite, String projectileSprite, String fireSound) {
         this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound, true, false);
+    }
+
+    /** A tower with the given targets and a centred head pivot. */
+    public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
+                     String baseSprite, String headSprite, String projectileSprite, String fireSound,
+                     boolean targetsGround, boolean targetsAir) {
+        this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound,
+                targetsGround, targetsAir, DEFAULT_HEAD_PIVOT_Y, DEFAULT_BARREL_LENGTH);
     }
 
     /** True if this tower may shoot at {@code enemy} (ground or air). */

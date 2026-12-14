@@ -74,13 +74,11 @@ public class GameScreen extends BaseScreen {
 
     /**
      * Kenney's turret heads point UP (90 degrees) while libGDX's angle 0 points RIGHT, so we subtract 90.
-     * Their round body sits below the image centre (the barrel takes the top), so they must rotate around
-     * the body centre, measured at 22 px from the bottom of the 64 px image. Otherwise they would wobble.
+     * Each head rotates around its body centre, which differs per image (the barrel takes part of the top):
+     * that pivot, and the barrel length for the muzzle flash, come from towers.json ("headPivotY",
+     * "barrelLength"). Rotating around the wrong point would make the head wobble.
      */
     private static final float HEAD_ANGLE_OFFSET = -90f;
-    private static final float HEAD_PIVOT_Y = 22f;
-    /** From the head's pivot to the end of the barrel (head image: barrel ends 5 px below its top). */
-    private static final float BARREL_LENGTH = 37f;
     /** Kenney projectiles (rockets) point UP; libGDX's angle 0 points right. */
     private static final float SPRITE_UP_OFFSET = -90f;
     /** Where an aircraft's shadow falls (sun from the top left). */
@@ -94,6 +92,13 @@ public class GameScreen extends BaseScreen {
     private static final String FX_FLASH = "fx_flash";
     private static final String FX_SPARK = "fx_spark";
     private static final String FX_SCORCH = "fx_scorch";
+    private static final String FX_EXPLOSION = "fx_explosion";
+    private static final String FX_FROST = "fx_frost";
+    private static final String FX_RING = "fx_ring";
+    /** The explosion image's fire disc has a 30 px radius: scale = splash radius / 30 makes it cover the blast. */
+    private static final float EXPLOSION_IMAGE_RADIUS = 30f;
+    /** Seconds between two trail puffs (Moto dust). */
+    private static final float TRAIL_INTERVAL = 0.06f;
     /** The flash flame's rounded base is 14 px above the bottom of its image: that point sits on the barrel end. */
     private static final float FLASH_BASE_Y = 14f;
     private static final float FIRE_SOUND_VOLUME = 0.35f;
@@ -133,6 +138,9 @@ public class GameScreen extends BaseScreen {
     private final Effects groundEffects = new Effects();
     /** Flashes and sparks: drawn above everything else in the world. */
     private final Effects airEffects = new Effects();
+
+    /** Time since the last trail puff. */
+    private float trailTimer;
 
     /** Game speed multiplier, 1 or 2 (key F / HUD button). */
     private int speed = 1;
@@ -174,9 +182,9 @@ public class GameScreen extends BaseScreen {
 
         atlas = new TextureAtlas(ATLAS_FILE);
         List<String> names = new ArrayList<>();
-        for (EnemyType type : game.content.enemies()) names.addAll(type.sprites());
+        for (EnemyType type : game.content.enemies()) names.addAll(type.allSprites());
         for (TowerType type : game.content.towers()) names.addAll(type.sprites());
-        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH));
+        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING));
         for (String name : names) {
             TextureRegion region = atlas.findRegion(name);
             if (region == null) {
@@ -454,6 +462,21 @@ public class GameScreen extends BaseScreen {
         }
     }
 
+    /** Every TRAIL_INTERVAL seconds, a fading puff behind each moving enemy that has a "trail" sprite. */
+    private void spawnTrails(float delta) {
+        trailTimer += delta;
+        if (trailTimer < TRAIL_INTERVAL) return;
+        trailTimer -= TRAIL_INTERVAL;
+        for (Enemy enemy : world.getEnemies()) {
+            String trail = enemy.getType().trailSprite();
+            if (trail == null) continue;
+            float behind = 14f; // a little behind the enemy, opposite to where it faces
+            float x = enemy.getPosition().x - MathUtils.cosDeg(enemy.getAngleDeg()) * behind;
+            float y = enemy.getPosition().y - MathUtils.sinDeg(enemy.getAngleDeg()) * behind;
+            groundEffects.addCentered(regions.get(trail), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, 0.8f, 0f);
+        }
+    }
+
     private void toggleSpeed() {
         speed = speed == 1 ? 2 : 1;
     }
@@ -473,6 +496,7 @@ public class GameScreen extends BaseScreen {
             for (int i = 0; i < speed; i++) world.update(delta);
             groundEffects.update(delta * speed);
             airEffects.update(delta * speed);
+            spawnTrails(delta * speed);
         }
 
         // Refresh the UI from the (possibly changed) game state.
@@ -615,7 +639,8 @@ public class GameScreen extends BaseScreen {
         drawCentered(regions.get(type.baseSprite()), pos, 0f);
         TextureRegion head = regions.get(type.headSprite());
         float w = head.getRegionWidth(), h = head.getRegionHeight();
-        game.batch.draw(head, pos.x - w / 2, pos.y - HEAD_PIVOT_Y, w / 2, HEAD_PIVOT_Y, w, h, 1f, 1f,
+        float pivotY = type.headPivotY();
+        game.batch.draw(head, pos.x - w / 2, pos.y - pivotY, w / 2, pivotY, w, h, 1f, 1f,
                 aimDeg + HEAD_ANGLE_OFFSET);
     }
 
@@ -683,8 +708,9 @@ public class GameScreen extends BaseScreen {
             game.sounds.play(tower.getType().fireSound(), FIRE_SOUND_VOLUME);
             // Flash at the end of the barrel, pointing the way the turret faces.
             float aim = tower.getAimDeg();
-            float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * BARREL_LENGTH;
-            float tipY = tower.getPosition().y + MathUtils.sinDeg(aim) * BARREL_LENGTH;
+            float barrel = tower.getType().barrelLength();
+            float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * barrel;
+            float tipY = tower.getPosition().y + MathUtils.sinDeg(aim) * barrel;
             TextureRegion flash = regions.get(FX_FLASH);
             airEffects.add(flash, tipX, tipY, flash.getRegionWidth() / 2f, FLASH_BASE_Y,
                     aim + HEAD_ANGLE_OFFSET, 0.07f, 0.8f, 1f, 1f, 0.3f);
@@ -692,9 +718,27 @@ public class GameScreen extends BaseScreen {
 
         @Override
         public void projectileHit(Projectile projectile) {
-            game.sounds.play(Sfx.HIT);
             Vector2 p = projectile.getPosition();
-            airEffects.addCentered(regions.get(FX_SPARK), p.x, p.y, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
+            Projectile.Hit hit = projectile.getHit();
+            if (hit.splashRadius() > 0) {
+                // Rocket: a fireball the size of the blast radius, plus a scorch mark.
+                game.sounds.play(Sfx.ROCKET_EXPLOSION);
+                float scale = hit.splashRadius() / EXPLOSION_IMAGE_RADIUS;
+                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, p.y, MathUtils.random(360f), 0.35f,
+                        scale * 0.4f, scale, 1f, 0f);
+                groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1.3f, 1.3f, 1f, 0f);
+            } else {
+                game.sounds.play(Sfx.HIT);
+                String spark = hit.slowFactor() < 1f ? FX_FROST : FX_SPARK; // icy spark for Frost hits
+                airEffects.addCentered(regions.get(spark), p.x, p.y, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
+            }
+        }
+
+        @Override
+        public void enemyPushedBack(Enemy enemy) {
+            game.sounds.play(Sfx.PUSH);
+            Vector2 p = enemy.getPosition();
+            airEffects.addCentered(regions.get(FX_RING), p.x, p.y, 0f, 0.35f, 0.4f, 1.3f, 1f, 0f);
         }
 
         @Override

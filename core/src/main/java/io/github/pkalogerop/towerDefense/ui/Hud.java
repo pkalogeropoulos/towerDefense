@@ -53,15 +53,17 @@ public class Hud extends Table {
         waveLabel = new Label("", skin);
 
         // Left: status.
-        add(goldLabel).width(120).left();
-        add(livesLabel).width(110).left();
-        add(waveLabel).width(110).left();
+        add(goldLabel).width(110).left();
+        add(livesLabel).width(95).left();
+        add(waveLabel).width(95).left();
         add().expandX(); // empty cell that takes all spare width: pushes the shop to the middle
 
         // Middle: one toggle button per tower type, with its price and keyboard shortcut.
         int key = 1;
         for (TowerType type : towerTypes) {
-            TextButton button = new TextButton(type.name() + "  " + type.buildCost() + "g  [" + key++ + "]", skin, "toggle");
+            // Two short lines ("Rocket" / "150g [3]") so five towers fit in the bar.
+            TextButton button = new TextButton(type.name() + "\n" + type.buildCost() + "g  [" + key++ + "]", skin, "toggle-small");
+            button.pad(2, 10, 2, 10);
             button.setProgrammaticChangeEvents(false); // setChecked() from update() must not fire the listener
             button.addListener(new ChangeListener() {
                 @Override
@@ -70,7 +72,7 @@ public class Hud extends Table {
                 }
             });
             shopButtons.put(type, button);
-            add(button).height(48).padRight(10);
+            add(button).height(52).padRight(6);
         }
         add().expandX();
 

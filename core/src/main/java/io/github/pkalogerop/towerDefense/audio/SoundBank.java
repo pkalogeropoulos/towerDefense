@@ -29,6 +29,8 @@ public class SoundBank implements Disposable {
     public enum Sfx {
         HIT("sounds/hit.ogg", 0.35f),
         EXPLOSION("sounds/explosion.ogg", 0.5f),
+        ROCKET_EXPLOSION("sounds/rocket_explosion.ogg", 0.55f),
+        PUSH("sounds/push.ogg", 0.6f),
         ESCAPED("sounds/escaped.ogg", 0.6f),
         BUILD("sounds/build.ogg", 0.7f),
         UPGRADE("sounds/upgrade.ogg", 0.7f),

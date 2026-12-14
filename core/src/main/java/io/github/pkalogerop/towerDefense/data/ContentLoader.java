@@ -132,7 +132,9 @@ public final class ContentLoader {
                     levels,
                     sprites.string("base"), sprites.string("head"), sprites.string("projectile"),
                     t.string("fireSound"),
-                    ground, air));
+                    ground, air,
+                    t.optionalNumberAtLeast("headPivotY", 0, TowerType.DEFAULT_HEAD_PIVOT_Y),
+                    t.optionalNumberAtLeast("barrelLength", 0, TowerType.DEFAULT_BARREL_LENGTH)));
         }
         if (towers.isEmpty()) throw root.error("'towers' must contain at least one tower");
         return towers;
@@ -159,7 +161,8 @@ public final class ContentLoader {
                     sprites,
                     e.optionalIntegerAtLeast("armor", 0, 0),
                     e.optionalBoolean("flying", false),
-                    e.optionalBoolean("knockbackImmune", false)));
+                    e.optionalBoolean("knockbackImmune", false),
+                    e.has("trail") ? e.string("trail") : null));
         }
         if (enemies.isEmpty()) throw root.error("'enemies' must contain at least one enemy");
         return enemies;

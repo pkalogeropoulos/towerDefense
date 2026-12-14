@@ -5,12 +5,11 @@
       "name": "Gun",
       "projectileSpeed": 8,
       "turnSpeed": 540,
+      "targets": ["ground", "air"],
+      "headPivotY": 22,
+      "barrelLength": 37,
       "fireSound": "sounds/gun_shot.ogg",
-      "sprites": {
-        "base": "tower_base_gun",
-        "head": "tower_head_gun",
-        "projectile": "bullet_gun"
-      },
+      "sprites": { "base": "tower_base_gun", "head": "tower_head_gun", "projectile": "bullet_gun" },
       "levels": [
         { "cost": 50, "range": 2.5,  "fireRate": 3,   "damage": 2 },
         { "cost": 40, "range": 2.75, "fireRate": 3.5, "damage": 3 },
@@ -22,16 +21,60 @@
       "name": "Cannon",
       "projectileSpeed": 6,
       "turnSpeed": 240,
+      "headPivotY": 22,
+      "barrelLength": 37,
       "fireSound": "sounds/cannon_shot.ogg",
-      "sprites": {
-        "base": "tower_base_cannon",
-        "head": "tower_head_cannon",
-        "projectile": "bullet_cannon"
-      },
+      "sprites": { "base": "tower_base_cannon", "head": "tower_head_cannon", "projectile": "bullet_cannon" },
       "levels": [
         { "cost": 120, "range": 3.5,  "fireRate": 0.7, "damage": 12 },
         { "cost": 90,  "range": 3.75, "fireRate": 0.8, "damage": 18 },
         { "cost": 150, "range": 4,    "fireRate": 0.9, "damage": 28 }
+      ]
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket",
+      "projectileSpeed": 5,
+      "turnSpeed": 200,
+      "targets": ["ground", "air"],
+      "headPivotY": 32,
+      "barrelLength": 22,
+      "fireSound": "sounds/rocket_launch.ogg",
+      "sprites": { "base": "tower_base_rocket", "head": "tower_head_rocket", "projectile": "rocket" },
+      "levels": [
+        { "cost": 150, "range": 3,    "fireRate": 0.6, "damage": 10, "splashRadius": 1 },
+        { "cost": 110, "range": 3.25, "fireRate": 0.7, "damage": 15, "splashRadius": 1.1 },
+        { "cost": 170, "range": 3.5,  "fireRate": 0.8, "damage": 22, "splashRadius": 1.25 }
+      ]
+    },
+    {
+      "id": "frost",
+      "name": "Frost",
+      "projectileSpeed": 7,
+      "turnSpeed": 400,
+      "headPivotY": 35,
+      "barrelLength": 20,
+      "fireSound": "sounds/frost_shot.ogg",
+      "sprites": { "base": "tower_base_frost", "head": "tower_head_frost", "projectile": "bullet_frost" },
+      "levels": [
+        { "cost": 90,  "range": 2.25, "fireRate": 1.5, "damage": 1,   "slow": { "factor": 0.6, "seconds": 2 } },
+        { "cost": 70,  "range": 2.5,  "fireRate": 1.5, "damage": 1.5, "slow": { "factor": 0.5, "seconds": 2 } },
+        { "cost": 100, "range": 2.75, "fireRate": 1.5, "damage": 2,   "slow": { "factor": 0.4, "seconds": 2 } }
+      ]
+    },
+    {
+      "id": "fear",
+      "name": "Fear",
+      "projectileSpeed": 7,
+      "turnSpeed": 360,
+      "headPivotY": 35,
+      "barrelLength": 20,
+      "fireSound": "sounds/fear_shot.ogg",
+      "sprites": { "base": "tower_base_fear", "head": "tower_head_fear", "projectile": "bullet_fear" },
+      "levels": [
+        { "cost": 100, "range": 2.5,  "fireRate": 0.5,  "damage": 1,   "knockback": 1 },
+        { "cost": 80,  "range": 2.75, "fireRate": 0.55, "damage": 1.5, "knockback": 1.5 },
+        { "cost": 120, "range": 3,    "fireRate": 0.6,  "damage": 2,   "knockback": 2 }
       ]
     }
   ]

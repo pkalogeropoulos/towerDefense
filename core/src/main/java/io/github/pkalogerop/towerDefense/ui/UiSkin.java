@@ -85,6 +85,7 @@ public class UiSkin extends Skin {
         add("default", buttonStyle(medium, up, over, down, disabled, null));
         add("small", buttonStyle(small, up, over, down, disabled, null));
         add("toggle", buttonStyle(medium, up, over, down, disabled, checked));
+        add("toggle-small", buttonStyle(small, up, over, down, disabled, checked));
 
         // Slider: a thin track and a knob. Fixed minimum sizes, because the 6x6 boxes have none of their own.
         Drawable track = box("slider-track", rgba(0x223040ff), rgba(0x5a6f86ff));
