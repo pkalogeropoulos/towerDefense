@@ -44,6 +44,7 @@ import io.github.pkalogerop.towerDefense.world.GameEvents;
 import io.github.pkalogerop.towerDefense.world.GameWorld;
 import io.github.pkalogerop.towerDefense.world.Level;
 import io.github.pkalogerop.towerDefense.world.Projectile;
+import io.github.pkalogerop.towerDefense.world.RoadMarks;
 import io.github.pkalogerop.towerDefense.world.Tower;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.util.ArrayList;
@@ -110,6 +111,14 @@ public class GameScreen extends BaseScreen {
     private static final float EXPLOSION_IMAGE_RADIUS = 30f;
     /** Seconds between two trail puffs (Moto dust). */
     private static final float TRAIL_INTERVAL = 0.06f;
+    /** Road marks: chevron arm length, line width, distance between the two chevrons (world units). */
+    private static final float MARK_SIZE = 9f;
+    private static final float MARK_WIDTH = 3f;
+    private static final float MARK_GAP = 13f;
+    /** Road marks: average opacity, how much it pulses, and how fast (radians per second). Subtle on purpose. */
+    private static final float MARK_ALPHA = 0.3f;
+    private static final float MARK_PULSE = 0.07f;
+    private static final float MARK_PULSE_SPEED = 1.6f;
     /** The flash flame's rounded base is 14 px above the bottom of its image: that point sits on the barrel end. */
     private static final float FLASH_BASE_Y = 14f;
     private static final float FIRE_SOUND_VOLUME = 0.35f;
@@ -123,6 +132,8 @@ public class GameScreen extends BaseScreen {
     private final int startingLives;
     private final Level level;
     private final GameWorld world;
+    /** Subtle entrance/exit marks on the roads (never on flight lanes). */
+    private final List<RoadMarks.Mark> roadMarks;
     /** Draws the Tiled map. Shares our SpriteBatch, so it does not own (or dispose) it. */
     private final OrthogonalTiledMapRenderer mapRenderer;
 
@@ -193,6 +204,7 @@ public class GameScreen extends BaseScreen {
         level = Level.load(data.mapFile());
         world = new GameWorld(level.getPaths(), level, data.waves(),
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
+        roadMarks = RoadMarks.compute(level.getPaths(), data.waves(), MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
 
@@ -578,6 +590,7 @@ public class GameScreen extends BaseScreen {
         mapRenderer.setView(camera);
         mapRenderer.render();
 
+        drawRoadMarks();
         drawGridAndHover();
         if (showPath) drawPath();
         drawSelection();
@@ -585,6 +598,32 @@ public class GameScreen extends BaseScreen {
         lightning.draw(game.shapes);
         drawBuildPreview();
         drawHpBars();
+    }
+
+    /**
+     * Two small chevrons on each road end, pointing the way enemies walk: pale at entrances, faintly red at exits.
+     * Kept subtle on purpose (low alpha, a slow "breathing" pulse) and drawn under towers and enemies.
+     */
+    private void drawRoadMarks() {
+        if (roadMarks.isEmpty()) return;
+        float alpha = MARK_ALPHA + MARK_PULSE * MathUtils.sin(animTime * MARK_PULSE_SPEED);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        game.shapes.begin(ShapeType.Filled);
+        for (RoadMarks.Mark mark : roadMarks) {
+            if (mark.exit()) game.shapes.setColor(1f, 0.35f, 0.3f, alpha);
+            else game.shapes.setColor(1f, 1f, 1f, alpha);
+            float cos = MathUtils.cosDeg(mark.angleDeg()), sin = MathUtils.sinDeg(mark.angleDeg());
+            for (float along : new float[]{-MARK_GAP / 2, MARK_GAP / 2}) {
+                // A ">" whose tip is "along" units ahead of the mark centre, in the walking direction.
+                float tipX = mark.x() + cos * along, tipY = mark.y() + sin * along;
+                float backX = tipX - cos * MARK_SIZE, backY = tipY - sin * MARK_SIZE;
+                game.shapes.rectLine(backX - sin * MARK_SIZE, backY + cos * MARK_SIZE, tipX, tipY, MARK_WIDTH);
+                game.shapes.rectLine(backX + sin * MARK_SIZE, backY - cos * MARK_SIZE, tipX, tipY, MARK_WIDTH);
+            }
+        }
+        game.shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     /** Grid lines and, in build mode, the red "can't build here" tile. Translucent, so blending must be on. */

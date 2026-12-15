@@ -186,6 +186,10 @@ Open `assets/maps/*.tmx` in [Tiled](https://www.mapeditor.org/). Required layout
   Tiles 300–307 are custom: merged edge tiles added as an extra row below the Kenney sheet in `terrain.png`.
   Leave at least two grass tiles between parallel road segments; there is no tile with road on both sides.
 
+Road entrances and exits get subtle chevron marks automatically (`world.RoadMarks`): a path is marked when a
+ground (non-flying) group walks it, so flight lanes stay unmarked and aircraft can still surprise the player.
+Strength and size: the `MARK_*` constants in `GameScreen`.
+
 To add a level: create the map, create `data/levels/<name>.json`, add it to `levels.json`, run the tests.
 
 ### How the levels get harder
