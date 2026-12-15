@@ -1,0 +1,60 @@
+# Ideas
+
+Things to check or build later. Nothing here is promised: it's a parking lot so ideas don't get lost.
+Tick or delete entries as they're done or dropped.
+
+## Before release
+- [ ] **Lock the levels again.** `TowerDefenseGame.UNLOCK_ALL_LEVELS` is `true` during development, so every
+      level is playable. Set it to `false` (normal rule: win a level to unlock the next one).
+- [ ] Steam packaging (roadmap step 9): jpackage/installer, Steamworks, store page, achievements.
+
+## Balance to verify by playtesting
+- [ ] Levels 13–16 sit at the edge for the test bot (it needs 95–100% of the starting gold and ends with 4–10
+      lives). A human who adapts (Frost/Snare at chokepoints, Cannons vs armored) should do better; check that
+      none of them feels unfair, especially Dust Storm (two flight lanes) and Crossfire.
+- [ ] Level 7 (Switchback) is gentler than levels 3–6 on purpose (a breather at the start of World 2). Keep it
+      or make it harder?
+- [ ] The bot uses one fixed build order, so its results swing ±5–10% with small gold changes. A smarter bot
+      (adapts tower choice to the wave) would make the difficulty numbers more trustworthy.
+
+## Making levels harder (beyond what levels 7–16 already use)
+Levels 7–16 get harder with more waves, harder enemy mixes, more entrances, shorter roads, less build space,
+tighter gold and the per-level `hpMultiplier`. Further levers to try:
+
+- **New enemy types**
+  - *Healer*: heals nearby enemies every few seconds (kill it first).
+  - *Shielded*: a shield that absorbs the first N hits or damage points, then breaks.
+  - *Splitter*: splits into 2–3 small, fast enemies when killed.
+  - *Regenerating*: slowly regains HP while not being hit.
+  - *Stealth / camo*: invisible to most towers unless a "detector" tower is nearby.
+  - *Fast flyer*: a light, quick air unit that pressures anti-air coverage.
+  - *Boss with phases*: speeds up or calls in escorts below 50% HP.
+- **Per-level modifiers in the level JSON**, alongside `hpMultiplier`:
+  - `speedMultiplier` (faster enemies)
+  - `armorBonus` (+1 armor for everyone)
+  - `rewardMultiplier` < 1 (less gold per kill)
+- **Restrictions as level rules**
+  - a tower limit ("max 8 towers")
+  - banned towers ("no Frost on this map")
+  - a single allowed tower type as a challenge level
+- **Lives**: fewer starting lives on later levels (e.g. 10), or a "one life" challenge.
+- **Difficulty modes** (Easy / Normal / Hard): multiply HP, gold and lives globally per mode. Stars could be per mode.
+- **Endless mode**: waves keep coming and scale up; a high-score per map.
+- **Map hazards**: tiles that become unbuildable mid-level, or a road that opens a second route in later waves.
+- **Wave pacing**: shorter pauses between waves, or waves that start automatically after a countdown.
+
+## Gameplay
+- [ ] Next-wave preview (which enemies come next), with a gold bonus for calling a wave early.
+- [ ] Targeting modes per tower: first / last / strongest / closest.
+- [ ] Selling refunds less mid-wave than between waves (discourages sell-and-rebuild tricks).
+- [ ] Tower special abilities with a cooldown (BTD-style), or a third upgrade path per tower.
+
+## UI
+- [ ] Move the selected tower's upgrade/sell panel into the right side panel (next BTD6-style step).
+- [ ] Level select: a themed background per world, and a world name ("Grasslands", "Desert", ...).
+- [ ] Show each level's difficulty (e.g. skulls 1–5) and wave count on its card.
+
+## Tools and content pipeline
+- [ ] Update the roster artifact (map catalog page) with levels 7–16.
+- [ ] Make the "gold margin" balance check (lowest share of starting gold at which the strong bot still wins)
+      a proper Gradle task instead of a scratch harness, so balance can be rechecked after every change.

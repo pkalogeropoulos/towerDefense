@@ -5,6 +5,16 @@
     { "id": "level3",  "name": "Horseshoe",   "file": "data/levels/level3.json" },
     { "id": "level4",  "name": "Dunes",       "file": "data/levels/level4.json" },
     { "id": "level5",  "name": "Crossroads",  "file": "data/levels/level5.json" },
-    { "id": "level6",  "name": "Sky Lane",    "file": "data/levels/level6.json" }
+    { "id": "level6",  "name": "Sky Lane",    "file": "data/levels/level6.json" },
+    { "id": "level7",  "name": "Switchback",  "file": "data/levels/level7.json" },
+    { "id": "level8",  "name": "Oasis",       "file": "data/levels/level8.json" },
+    { "id": "level9",  "name": "Pincer",      "file": "data/levels/level9.json" },
+    { "id": "level10", "name": "Short Fuse",  "file": "data/levels/level10.json" },
+    { "id": "level11", "name": "Labyrinth",   "file": "data/levels/level11.json" },
+    { "id": "level12", "name": "Three Gates", "file": "data/levels/level12.json" },
+    { "id": "level13", "name": "Dust Storm",  "file": "data/levels/level13.json" },
+    { "id": "level14", "name": "Gauntlet",    "file": "data/levels/level14.json" },
+    { "id": "level15", "name": "Crossfire",   "file": "data/levels/level15.json" },
+    { "id": "level16", "name": "Last Stand",  "file": "data/levels/level16.json" }
   ]
 }

@@ -261,11 +261,16 @@ public class GameScreen extends BaseScreen {
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
                 if (isGameOver() || paused) return true; // the map is frozen behind a panel
                 updateHover();
+                boolean wasPlacing = buildType != null;
                 if (button == Input.Buttons.RIGHT) {
                     clearModes();
                 } else if (button == Input.Buttons.LEFT) {
                     handleLeftClick();
                 }
+                // A map click closes the shop, except while placing: then the shop is already slid away and
+                // comes back by itself when placing ends (also when this very click ended it).
+                // Clicks on the shop itself never get here: the stage handles them first.
+                if (!wasPlacing && buildType == null) shopPanel.close();
                 return true;
             }
 

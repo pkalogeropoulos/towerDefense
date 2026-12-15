@@ -156,6 +156,12 @@ and that every path a wave names is a polyline in its map (it reads the `.tmx` a
 `save.Progress` (unlocks, stars, best result) and `save.Settings` are plain rules on top of a
 `save.KeyValueStore` interface. The game uses `PreferencesStore` (libGDX `Preferences`); tests use a map.
 Level progress is keyed by the level `id` in `levels.json`, so never rename an id once players have saves.
+`Progress` can be created with `unlockAll` (driven by `TowerDefenseGame.UNLOCK_ALL_LEVELS`, a development switch)
+so every level is playable while levels are being built; stars are still recorded normally.
+
+The level select splits the level list into pages of 6 with `ui.Pages` (plain arithmetic, unit tested) and
+rebuilds the card table on page change. A level's `hpMultiplier` is applied once while loading: `ContentLoader`
+replaces each enemy type with a scaled copy (`EnemyType.withHpMultiplier`), so the game logic never knows about it.
 
 ## Testing
 

@@ -32,6 +32,11 @@ public class TowerDefenseGame extends Game {
     public static final int TILE_SIZE = 64;
     public static final int MAP_COLS = 20;
     public static final int MAP_ROWS = 10;
+    /**
+     * Development switch: every level can be played without winning the previous one. Set it back to false
+     * before release (see IDEAS.md).
+     */
+    public static final boolean UNLOCK_ALL_LEVELS = true;
 
     /** Unique prefix for this game's saved files (Preferences are shared by all libGDX apps of a user). */
     private static final String SAVE_PREFIX = "io.github.pkalogerop.towerDefense.";
@@ -65,7 +70,7 @@ public class TowerDefenseGame extends Game {
         sounds = new SoundBank();
         profiler = new GLProfiler(Gdx.graphics);
         settings = new Settings(new PreferencesStore(SAVE_PREFIX + "settings"));
-        progress = new Progress(new PreferencesStore(SAVE_PREFIX + "progress"), content.levels());
+        progress = new Progress(new PreferencesStore(SAVE_PREFIX + "progress"), content.levels(), UNLOCK_ALL_LEVELS);
         sounds.setMasterVolume(settings.volume());
         applyDisplayMode();
         setScreen(new MainMenuScreen(this));

@@ -21,10 +21,17 @@ public class Progress {
 
     private final KeyValueStore store;
     private final List<LevelInfo> levels;
+    private final boolean unlockAll;
 
     public Progress(KeyValueStore store, List<LevelInfo> levels) {
+        this(store, levels, false);
+    }
+
+    /** @param unlockAll every level is playable regardless of wins (while building and testing levels) */
+    public Progress(KeyValueStore store, List<LevelInfo> levels, boolean unlockAll) {
         this.store = store;
         this.levels = List.copyOf(levels);
+        this.unlockAll = unlockAll;
     }
 
     /** Stars for a win with {@code livesLeft} of {@code startingLives} (integer percent: no float rounding surprises). */
@@ -42,8 +49,8 @@ public class Progress {
     }
 
     public boolean isUnlocked(int levelIndex) {
-        if (levelIndex == 0) return true;
         if (levelIndex < 0 || levelIndex >= levels.size()) return false;
+        if (levelIndex == 0 || unlockAll) return true;
         return stars(levels.get(levelIndex - 1).id()) > 0;
     }
 

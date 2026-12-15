@@ -1,6 +1,7 @@
 package io.github.pkalogerop.towerDefense.data;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
@@ -244,6 +245,32 @@ class ContentLoaderTest {
         assertEquals(false, list.get(2).flying());
         assertEquals(false, list.get(2).knockbackImmune());
         assertEquals(false, list.get(2).snareImmune());
+    }
+
+    @Test
+    void hpMultiplierScalesEveryEnemyOfTheLevel() {
+        GameContent content = content();
+        LevelData level = ContentLoader.parseLevel(LEVEL.replace("\"waveClearBonus\": 30,", "\"waveClearBonus\": 30, \"hpMultiplier\": 1.5,"),
+                "level.json", content);
+        assertEquals(1.5f, level.hpMultiplier(), 0.001f);
+        EnemyType soldier = level.waves().get(0).groups().get(0).type();
+        assertEquals(15, soldier.maxHp(), "10 x 1.5");
+        assertEquals(content.enemy("soldier").orElseThrow().reward(), soldier.reward(), "reward unchanged");
+        assertSame(soldier, level.waves().get(1).groups().get(0).type(), "one scaled type per enemy id");
+        assertEquals(60, level.waves().get(1).groups().get(1).type().maxHp(), "tank: 40 x 1.5");
+    }
+
+    @Test
+    void hpMultiplierIsOptional() {
+        LevelData level = ContentLoader.parseLevel(LEVEL, "level.json", content());
+        assertEquals(1f, level.hpMultiplier(), 0.001f);
+        assertEquals(10, level.waves().get(0).groups().get(0).type().maxHp());
+    }
+
+    @Test
+    void tooSmallHpMultiplierIsReported() {
+        String json = LEVEL.replace("\"waveClearBonus\": 30,", "\"waveClearBonus\": 30, \"hpMultiplier\": 0,");
+        assertEquals("level.json: 'hpMultiplier' must be >= 0.1 (was 0)", levelError(json));
     }
 
     @Test

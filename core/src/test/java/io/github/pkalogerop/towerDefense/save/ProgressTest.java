@@ -42,6 +42,15 @@ class ProgressTest {
     }
 
     @Test
+    void unlockAllOpensEveryLevelButNotPastTheEnd() {
+        Progress all = new Progress(store, LEVELS, true);
+        assertTrue(all.isUnlocked(1));
+        assertTrue(all.isUnlocked(2));
+        assertFalse(all.isUnlocked(3), "past the end");
+        assertFalse(all.isUnlocked(-1));
+    }
+
+    @Test
     void winningUnlocksTheNextLevelOnly() {
         progress.recordWin("a", 10, 20);
         assertTrue(progress.isUnlocked(1));

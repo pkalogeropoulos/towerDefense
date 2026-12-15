@@ -1,0 +1,40 @@
+{
+  "map": "maps/level10.tmx",
+  "startingGold": 285,
+  "startingLives": 20,
+  "waveClearBonus": 55,
+  "hpMultiplier": 1.15,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier",    "count": 18, "interval": 0.4 }
+    ] },
+    { "groups": [
+        { "enemy": "armored",    "count": 14, "interval": 0.5 }
+    ] },
+    { "groups": [
+        { "enemy": "moto",       "count": 18, "interval": 0.25 },
+        { "enemy": "scout",      "count": 14, "interval": 0.25, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "tank",       "count": 7,  "interval": 1.4 },
+        { "enemy": "armored",    "count": 12, "interval": 0.45, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "moto",       "count": 26, "interval": 0.16 }
+    ] },
+    { "groups": [
+        { "enemy": "tank",       "count": 10, "interval": 1 },
+        { "enemy": "moto",       "count": 18, "interval": 0.2, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "armored",    "count": 26, "interval": 0.3 },
+        { "enemy": "tank",       "count": 8,  "interval": 1, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "heavy_tank", "count": 1,  "interval": 0 },
+        { "enemy": "heavy_tank", "count": 1,  "interval": 0, "delay": 4 },
+        { "enemy": "moto",       "count": 16, "interval": 0.2, "delay": 1 },
+        { "enemy": "heavy_tank", "count": 1,  "interval": 0, "delay": 4 }
+    ] }
+  ]
+}

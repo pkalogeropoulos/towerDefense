@@ -40,6 +40,16 @@ public record EnemyType(String id, int maxHp, float speed, int livesCost, int re
         this(id, maxHp, speed, livesCost, reward, sprites, armor, flying, immune, immune, null);
     }
 
+    /**
+     * This type with {@code maxHp} multiplied (rounded, at least 1). Everything else, reward included, stays the
+     * same: a level can make its enemies tougher without new enemy types and without paying more gold.
+     */
+    public EnemyType withHpMultiplier(float multiplier) {
+        if (multiplier == 1f) return this;
+        return new EnemyType(id, Math.max(1, Math.round(maxHp * multiplier)), speed, livesCost, reward, sprites,
+                armor, flying, knockbackImmune, snareImmune, trailSprite);
+    }
+
     /** Every image this enemy type needs, for loading: body layers plus the trail. */
     public List<String> allSprites() {
         if (trailSprite == null) return sprites;

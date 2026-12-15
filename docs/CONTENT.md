@@ -105,7 +105,7 @@ from a 2-damage Gun bullet but 24 from a 28-damage Cannon shell. That is what gi
 { "levels": [ { "id": "level1", "name": "First Steps", "file": "data/levels/level1.json" } ] }
 ```
 
-Levels unlock in this order. The `id` is the save key for stars: **don't rename an id** once players have saves.
+Levels unlock in this order, and the level select shows them in pages ("worlds") of 6. The `id` is the save key for stars: **don't rename an id** once players have saves.
 Every file in `data/levels/` must be listed here (a test checks it).
 
 ### One level: `assets/data/levels/<name>.json`
@@ -128,6 +128,7 @@ Every file in `data/levels/` must be listed here (a test checks it).
 | `map` | Tiled map inside `assets/` | must exist |
 | `startingGold` / `startingLives` | at the start | gold ≥ 0, lives ≥ 1 |
 | `waveClearBonus` | gold paid when a wave is cleared | ≥ 0 |
+| `hpMultiplier` | multiplies the HP of every enemy in this level (optional, default 1); rewards stay the same | ≥ 0.1 |
 | `waves[].groups[]` | released one group after another | at least one per wave |
 | `enemy` | an enemy `id` | must exist (the error lists the known ids) |
 | `count` | how many | ≥ 1 |
@@ -186,6 +187,21 @@ Open `assets/maps/*.tmx` in [Tiled](https://www.mapeditor.org/). Required layout
   Leave at least two grass tiles between parallel road segments; there is no tile with road on both sides.
 
 To add a level: create the map, create `data/levels/<name>.json`, add it to `levels.json`, run the tests.
+
+### How the levels get harder
+
+| Levels | Waves | Roads | Enemy HP | Notes |
+|---|---|---|---|---|
+| 1–6 | 3–6 | 1–2, one flight lane | ×1 | introduces every enemy type |
+| 7 Switchback, 8 Oasis | 7 | 1 | ×1–1.1 | first Heavy Tanks as a final wave |
+| 9 Pincer, 10 Short Fuse | 7–8 | 2 / short road | ×1.1–1.15 | Short Fuse ends with 3 Heavy Tanks |
+| 11 Labyrinth, 12 Three Gates | 8 | 1 tight / 3 entrances | ×1.15–1.2 | cramped space, split defence |
+| 13 Dust Storm, 14 Gauntlet | 9 | 1 + two flight lanes / straight | ×1.2–1.25 | air pressure / few build spots |
+| 15 Crossfire, 16 Last Stand | 9–10 | 2 crossing / 3 + flight lane | ×1.3–1.35 | several Heavy Tanks at once |
+
+Starting gold rises with the levels, but more slowly than the threat. Balance was checked with a headless bot:
+the lowest share of its starting gold at which a fixed-strategy bot still wins goes from about 70% (level 7)
+to 95–100% (levels 12–16).
 
 ## Sprites
 

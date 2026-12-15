@@ -28,7 +28,7 @@ import java.util.function.Function;
 
 /**
  * The tower shop, docked on the right side of the map. It slides open and closed (tab or Tab key), and gets
- * out of the way while the player is placing a tower. Hovering a card shows what the tower does in a fixed
+ * out of the way while the player is placing a tower. A click on the map (when not placing) closes it. Hovering a card shows what the tower does in a fixed
  * info box at the bottom of the panel.
  *
  * <p>Why not a floating tooltip? libGDX tooltips always animate (they grow from 5% size when shown and
@@ -170,6 +170,11 @@ public class ShopPanel extends Group {
     /** Makes sure the player's choice is "open" (Tab while placing a tower). */
     public void open() {
         if (!wantedOpen) toggle();
+    }
+
+    /** Makes sure the player's choice is "closed" (a click on the map while the shop is open). */
+    public void close() {
+        if (wantedOpen) toggle();
     }
 
     /** Called every frame: card states, and sliding when the shown state must change. */

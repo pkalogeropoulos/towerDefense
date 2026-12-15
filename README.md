@@ -7,7 +7,9 @@ and clear every level with as many lives (stars) as you can.
 
 ## Features
 
-- 6 levels with increasing difficulty (grass and desert maps, two entrances, an air lane), unlocked in order, rated with 1–3 stars
+- 16 levels with increasing difficulty, in 3 worlds (pages) on the level select: grass and desert maps, up to
+  three entrances, crossing roads, flight lanes and boss waves; rated with 1–3 stars. Levels unlock in order
+  (currently **all unlocked** for testing: `UNLOCK_ALL_LEVELS` in `TowerDefenseGame`)
 - 7 tower types, each with 3 upgrade levels; selling refunds 70%:
   Gun (fast, hits air), Cannon (heavy), Rocket (splash, hits air), Frost (slows), Fear (pushes enemies back),
   Tesla (chain lightning through 3–5 enemies), Snare (nets that pin enemies in place)
@@ -39,7 +41,7 @@ Tests run from the `assets/` folder, like the game.
 
 | Input | In game |
 |---|---|
-| Left click | Pick a tower in the shop (right side), then click a free tile to build it / select a tower |
+| Left click | Pick a tower in the shop (right side), then click a free tile to build it / select a tower. A map click (when not placing) closes the shop |
 | Right click | Cancel build mode / deselect |
 | `1` … `7` | Build mode for the 1st … 7th tower in `towers.json` (Gun, Cannon, Rocket, Frost, Fear, Tesla, Snare) |
 | `U` / `S` | Upgrade / sell the selected tower |
@@ -79,6 +81,7 @@ raw/                 downloaded asset packs (ignored by git)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the code is organised and why
 - [docs/CONTENT.md](docs/CONTENT.md): adding or tuning towers, enemies, waves, levels, maps, sprites and sounds
 - [CREDITS.md](CREDITS.md): third-party assets and their licenses
+- [IDEAS.md](IDEAS.md): ideas and to-dos parked for later
 
 ## Where saves are stored
 

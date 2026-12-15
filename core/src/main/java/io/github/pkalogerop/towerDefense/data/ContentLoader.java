@@ -11,8 +11,10 @@ import io.github.pkalogerop.towerDefense.world.EnemyType;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import io.github.pkalogerop.towerDefense.world.Wave;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -183,6 +185,10 @@ public final class ContentLoader {
 
     public static LevelData parseLevel(String json, String fileName, GameContent content) {
         Node root = parseRoot(json, fileName);
+        // Optional: tougher enemies on later levels. Each enemy type is scaled once per level, so all its groups
+        // share the same scaled type.
+        float hpMultiplier = root.optionalNumberAtLeast("hpMultiplier", 0.1f, 1);
+        Map<String, EnemyType> scaled = new HashMap<>();
         List<Wave> waves = new ArrayList<>();
         int waveNumber = 1;
         for (Node w : root.array("waves", "wave")) {
@@ -194,7 +200,7 @@ public final class ContentLoader {
                 String enemyId = group.string("enemy");
                 EnemyType type = content.enemy(enemyId).orElseThrow(() -> group.error("unknown enemy '" + enemyId
                         + "' (known: " + content.enemies().stream().map(EnemyType::id).collect(Collectors.joining(", ")) + ")"));
-                groups.add(new Wave.SpawnGroup(type,
+                groups.add(new Wave.SpawnGroup(scaled.computeIfAbsent(enemyId, id -> type.withHpMultiplier(hpMultiplier)),
                         group.integerAtLeast("count", 1),
                         group.numberAtLeast("interval", 0),
                         group.optionalNumberAtLeast("delay", 0, 0),
@@ -209,7 +215,8 @@ public final class ContentLoader {
                 root.integerAtLeast("startingGold", 0),
                 root.integerAtLeast("startingLives", 1),
                 root.integerAtLeast("waveClearBonus", 0),
-                waves);
+                waves,
+                hpMultiplier);
     }
 
     private static Node parseRoot(String json, String fileName) {
