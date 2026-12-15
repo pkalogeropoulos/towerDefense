@@ -180,7 +180,11 @@ class ContentLoaderTest {
                 "levels": [ { "cost": 130, "range": 2.5, "fireRate": 0.8, "damage": 5, "chain": { "count": 3, "jump": 1.5 } } ] },
               { "id": "snare", "name": "Snare", "projectileSpeed": 5, "turnSpeed": 360, "fireSound": "n.ogg",
                 "sprites": { "base": "b", "head": "h", "projectile": "p" },
-                "levels": [ { "cost": 90, "range": 2.5, "fireRate": 0.5, "damage": 1, "snare": 1.5 } ] }
+                "levels": [ { "cost": 90, "range": 2.5, "fireRate": 0.5, "damage": 1, "snare": 1.5 } ] },
+              { "id": "flak", "name": "Flak", "projectileSpeed": 10, "turnSpeed": 720, "fireSound": "k.ogg",
+                "targets": ["air"],
+                "sprites": { "base": "b", "head": "h", "projectile": "p" },
+                "levels": [ { "cost": 120, "range": 4.5, "fireRate": 0.8, "damage": 30 } ] }
             ] }
             """;
 
@@ -215,6 +219,14 @@ class ContentLoaderTest {
     }
 
     @Test
+    void loadsAnAirOnlyTower() {
+        TowerType flak = ContentLoader.parseContent(SPECIAL_TOWERS, "towers.json", ENEMIES, "enemies.json").towers().get(5);
+        assertEquals(true, flak.targetsAir());
+        assertEquals(false, flak.targetsGround(), "[\"air\"] = air only");
+        assertEquals(4.5f * TILE, flak.levels().get(0).range(), 0.001f);
+    }
+
+    @Test
     void chainOfOneIsReported() {
         String json = SPECIAL_TOWERS.replace("\"count\": 3", "\"count\": 1");
         assertEquals("towers.json: tower 'tesla', level 1, chain: 'count' must be >= 2 (was 1)", towersError(json));
@@ -224,6 +236,25 @@ class ContentLoaderTest {
     void chainWithSplashIsReported() {
         String json = SPECIAL_TOWERS.replace("\"damage\": 5, \"chain\"", "\"damage\": 5, \"splashRadius\": 1, \"chain\"");
         assertEquals("towers.json: tower 'tesla', level 1: can't have both 'splashRadius' and 'chain'", towersError(json));
+    }
+
+    @Test
+    void flyersCanHaveATrailAndArmor() {
+        String enemies = """
+                { "enemies": [
+                  { "id": "jet", "maxHp": 12, "speed": 5, "livesCost": 1, "reward": 8, "sprites": ["j"],
+                    "flying": true, "trail": "fx_contrail" },
+                  { "id": "fortress", "maxHp": 160, "speed": 0.8, "livesCost": 6, "reward": 80, "sprites": ["f"],
+                    "flying": true, "armor": 5 }
+                ] }
+                """;
+        List<EnemyType> list = ContentLoader.parseContent(TOWERS, "towers.json", enemies, "enemies.json").enemies();
+        assertEquals(true, list.get(0).flying());
+        assertEquals("fx_contrail", list.get(0).trailSprite());
+        assertEquals(List.of("j", "fx_contrail"), list.get(0).allSprites(), "the trail is loaded with the body");
+        assertEquals(true, list.get(1).flying());
+        assertEquals(5, list.get(1).armor());
+        assertEquals(null, list.get(1).trailSprite());
     }
 
     @Test

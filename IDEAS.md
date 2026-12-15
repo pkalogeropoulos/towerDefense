@@ -9,11 +9,18 @@ Tick or delete entries as they're done or dropped.
 - [ ] Steam packaging (roadmap step 9): jpackage/installer, Steamworks, store page, achievements.
 
 ## Balance to verify by playtesting
-- [ ] Levels 13–16 sit at the edge for the test bot (it needs 95–100% of the starting gold and ends with 4–10
-      lives). A human who adapts (Frost/Snare at chokepoints, Cannons vs armored) should do better; check that
-      none of them feels unfair, especially Dust Storm (two flight lanes) and Crossfire.
+- [ ] Levels 13–17 sit near the edge for the test bot (it needs 85–100% of the starting gold). A human who adapts
+      (Frost/Snare at chokepoints, Cannons vs armored, Flak vs Sky Fortresses) should do better; check that
+      none of them feels unfair, especially Dust Storm, Crossfire and Air Raid.
 - [ ] Level 7 (Switchback) is gentler than levels 3–6 on purpose (a breather at the start of World 2). Keep it
       or make it harder?
+- [ ] Flak makes Sky Lane much easier for the bot (needs 40% of the starting gold instead of 90%). Fine for an
+      air-heavy level where Flak is "the answer", but if it feels too strong: lower its level-1 damage
+      (30 → 25 still one-shots a plain Bomber) or raise its cost. Future air levels could add tougher flyers.
+- [ ] Rockets (5 tiles/s) can't catch Jets (5 tiles/s): intended (Gun or Flak for Jets), but check that it
+      reads as fair in play, not as a bug. Option: make rockets faster.
+- [ ] Air Raid is meant to be won with Flak + Guns. Should a level ever *require* one tower? If not, give the
+      Rocket a fair chance there (faster rockets, or fewer Jets).
 - [ ] The bot uses one fixed build order, so its results swing ±5–10% with small gold changes. A smarter bot
       (adapts tower choice to the wave) would make the difficulty numbers more trustworthy.
 

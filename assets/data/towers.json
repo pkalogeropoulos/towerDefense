@@ -113,6 +113,23 @@
         { "cost": 70,  "range": 2.5,  "fireRate": 0.5, "damage": 1, "snare": 2 },
         { "cost": 100, "range": 2.75, "fireRate": 0.5, "damage": 1, "snare": 2.5 }
       ]
+    },
+    {
+      "id": "flak",
+      "name": "Flak",
+      "description": "Long-range missiles that tear aircraft apart. Can't hit ground troops at all.",
+      "projectileSpeed": 10,
+      "turnSpeed": 720,
+      "targets": ["air"],
+      "headPivotY": 32,
+      "barrelLength": 26,
+      "fireSound": "sounds/flak_launch.ogg",
+      "sprites": { "base": "tower_base_flak", "head": "tower_head_flak", "projectile": "missile_flak" },
+      "levels": [
+        { "cost": 120, "range": 4.5, "fireRate": 0.8, "damage": 30 },
+        { "cost": 90,  "range": 5,   "fireRate": 1.0, "damage": 45 },
+        { "cost": 130, "range": 5.5, "fireRate": 1.2, "damage": 65 }
+      ]
     }
   ]
 }

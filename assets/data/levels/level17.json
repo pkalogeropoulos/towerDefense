@@ -1,0 +1,57 @@
+{
+  "map": "maps/level17.tmx",
+  "startingGold": 475,
+  "startingLives": 20,
+  "waveClearBonus": 65,
+  "hpMultiplier": 1.35,
+  "waves": [
+    { "groups": [
+        { "enemy": "soldier",      "count": 6,  "interval": 0.8 },
+        { "enemy": "bomber",       "count": 4,  "interval": 1.4, "delay": 2, "path": "airWest" }
+    ] },
+    { "groups": [
+        { "enemy": "jet",          "count": 8,  "interval": 0.4, "path": "airWest" },
+        { "enemy": "bomber",       "count": 4,  "interval": 1.2, "delay": 2, "path": "airNorth" }
+    ] },
+    { "groups": [
+        { "enemy": "bomber",       "count": 6,  "interval": 1, "path": "airEast" },
+        { "enemy": "scout",        "count": 6,  "interval": 0.5, "delay": 1 },
+        { "enemy": "jet",          "count": 8,  "interval": 0.35, "delay": 2, "path": "airNorth" }
+    ] },
+    { "groups": [
+        { "enemy": "sky_fortress", "count": 1,  "interval": 0, "path": "airWest" },
+        { "enemy": "jet",          "count": 10, "interval": 0.3, "delay": 3, "path": "airEast" }
+    ] },
+    { "groups": [
+        { "enemy": "bomber",       "count": 8,  "interval": 0.8, "path": "airNorth" },
+        { "enemy": "bomber",       "count": 8,  "interval": 0.8, "path": "airWest" },
+        { "enemy": "armored",      "count": 5,  "interval": 0.8, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "jet",          "count": 14, "interval": 0.25, "path": "airWest" },
+        { "enemy": "jet",          "count": 14, "interval": 0.25, "delay": 2, "path": "airEast" }
+    ] },
+    { "groups": [
+        { "enemy": "sky_fortress", "count": 2,  "interval": 4, "path": "airNorth" },
+        { "enemy": "bomber",       "count": 10, "interval": 0.7, "delay": 1, "path": "airEast" },
+        { "enemy": "moto",         "count": 6,  "interval": 0.5, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "jet",          "count": 18, "interval": 0.2, "path": "airNorth" },
+        { "enemy": "bomber",       "count": 12, "interval": 0.6, "delay": 1, "path": "airWest" },
+        { "enemy": "tank",         "count": 3,  "interval": 2, "delay": 1 }
+    ] },
+    { "groups": [
+        { "enemy": "sky_fortress", "count": 2,  "interval": 4, "path": "airEast" },
+        { "enemy": "sky_fortress", "count": 1,  "interval": 0, "delay": 2, "path": "airWest" },
+        { "enemy": "jet",          "count": 16, "interval": 0.22, "delay": 2, "path": "airNorth" }
+    ] },
+    { "groups": [
+        { "enemy": "sky_fortress", "count": 3,  "interval": 3, "path": "airWest" },
+        { "enemy": "sky_fortress", "count": 2,  "interval": 3, "delay": 3, "path": "airNorth" },
+        { "enemy": "jet",          "count": 20, "interval": 0.2, "delay": 1, "path": "airEast" },
+        { "enemy": "bomber",       "count": 14, "interval": 0.5, "delay": 1, "path": "airNorth" },
+        { "enemy": "heavy_tank",   "count": 1,  "interval": 0, "delay": 2 }
+    ] }
+  ]
+}

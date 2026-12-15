@@ -512,11 +512,14 @@ public class GameScreen extends BaseScreen {
         }
     }
 
-    /** A fading puff {@code ahead} units in front of the enemy (negative = behind it). */
+    /**
+     * A fading puff {@code ahead} units in front of the enemy (negative = behind it). Aircraft puffs (contrails)
+     * go on the air layer, so they show above towers instead of being hidden under them.
+     */
     private void puff(Enemy enemy, String sprite, float ahead, float alpha) {
         float x = enemy.getPosition().x + MathUtils.cosDeg(enemy.getAngleDeg()) * ahead;
         float y = enemy.getPosition().y + MathUtils.sinDeg(enemy.getAngleDeg()) * ahead;
-        groundEffects.addCentered(regions.get(sprite), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, alpha, 0f);
+        (enemy.isFlying() ? airEffects : groundEffects).addCentered(regions.get(sprite), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, alpha, 0f);
     }
 
     private void toggleSpeed() {
@@ -801,6 +804,10 @@ public class GameScreen extends BaseScreen {
                 chainLightning(projectile);
             } else if (hit.snareSeconds() > 0) {
                 game.sounds.play(Sfx.NET_HIT);
+            } else if (!projectile.getSource().targetsGround()) {
+                // Flak: a small burst in the sky (no scorch mark: nothing hits the ground).
+                game.sounds.play(Sfx.AIR_BURST);
+                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, p.y, MathUtils.random(360f), 0.25f, 0.25f, 0.6f, 1f, 0f);
             } else {
                 game.sounds.play(Sfx.HIT);
                 String spark = hit.slowFactor() < 1f ? FX_FROST : FX_SPARK; // icy spark for Frost hits

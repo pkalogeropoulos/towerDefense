@@ -7,14 +7,16 @@ and clear every level with as many lives (stars) as you can.
 
 ## Features
 
-- 16 levels with increasing difficulty, in 3 worlds (pages) on the level select: grass and desert maps, up to
+- 17 levels with increasing difficulty, in 3 worlds (pages) on the level select: grass and desert maps, up to
   three entrances, crossing roads, flight lanes and boss waves; rated with 1–3 stars. Levels unlock in order
   (currently **all unlocked** for testing: `UNLOCK_ALL_LEVELS` in `TowerDefenseGame`)
-- 7 tower types, each with 3 upgrade levels; selling refunds 70%:
+- 8 tower types, each with 3 upgrade levels; selling refunds 70%:
   Gun (fast, hits air), Cannon (heavy), Rocket (splash, hits air), Frost (slows), Fear (pushes enemies back),
-  Tesla (chain lightning through 3–5 enemies), Snare (nets that pin enemies in place)
-- 7 enemy types sent in configurable waves: Soldier, Scout, Tank, Armored Trooper (armor), Heavy Tank
-  (boss: heavy armor, can't be pushed or netted), Bomber (flies, only anti-air towers hit it), Moto (very fast)
+  Tesla (chain lightning through 3–5 enemies), Snare (nets that pin enemies in place),
+  Flak (air only: very long range, huge damage to aircraft)
+- 9 enemy types sent in configurable waves: Soldier, Scout, Tank, Armored Trooper (armor), Heavy Tank
+  (boss: heavy armor, can't be pushed or netted), Moto (very fast), and aircraft that only anti-air towers hit:
+  Bomber, Jet (very fast, leaves a contrail) and Sky Fortress (flying boss: heavy armor and HP)
 - All gameplay numbers in JSON files (`assets/data/`), reloadable in-game with **F5**
 - Sound effects, muzzle flashes, hit sparks, scorch marks, floating gold text
 - 1×/2× game speed, pause menu, settings (volume, fullscreen), saved progress

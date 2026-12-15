@@ -27,4 +27,4 @@ Modifications:
 - Eight road inner-corner tiles (ids 300–303 grass, 304–307 sand, in `assets/tiles/terrain.png`) were created by
   merging Kenney edge tiles; level maps were assembled from the tileset.
 - The Frost, Fear and Moto sprites (and the frost spark `fx_frost`) are Kenney sprites recoloured; `fx_ring`, `fx_dust`, `fx_explosion`, the Tesla
-  head and orb and the Snare net were drawn in code; the Snare head is a recoloured Kenney head with that net on it.
+  head and orb, the Snare net, the Flak head and missile, the Jet, the Sky Fortress and the contrail puff (`fx_contrail`) were drawn in code (the Flak base is a recoloured Kenney base); the Snare head is a recoloured Kenney head with that net on it.

@@ -15,6 +15,7 @@
     { "id": "level13", "name": "Dust Storm",  "file": "data/levels/level13.json" },
     { "id": "level14", "name": "Gauntlet",    "file": "data/levels/level14.json" },
     { "id": "level15", "name": "Crossfire",   "file": "data/levels/level15.json" },
-    { "id": "level16", "name": "Last Stand",  "file": "data/levels/level16.json" }
+    { "id": "level16", "name": "Last Stand",  "file": "data/levels/level16.json" },
+    { "id": "level17", "name": "Air Raid",    "file": "data/levels/level17.json" }
   ]
 }

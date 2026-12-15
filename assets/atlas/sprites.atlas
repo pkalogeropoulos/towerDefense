@@ -6,259 +6,301 @@ filter: Linear, Linear
 repeat: none
 armored
   rotate: false
-  xy: 1, 183
+  xy: 1, 103
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bomber
   rotate: false
-  xy: 1, 117
+  xy: 79, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_cannon
   rotate: false
-  xy: 67, 183
+  xy: 1, 37
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_fear
   rotate: false
-  xy: 1, 51
+  xy: 145, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_frost
   rotate: false
-  xy: 67, 117
+  xy: 211, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_gun
   rotate: false
-  xy: 133, 183
+  xy: 277, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_tesla
   rotate: false
-  xy: 793, 227
+  xy: 1003, 225
   size: 20, 20
   orig: 20, 20
   offset: 0, 0
   index: -1
+fx_contrail
+  rotate: false
+  xy: 793, 163
+  size: 16, 16
+  orig: 16, 16
+  offset: 0, 0
+  index: -1
 fx_dust
   rotate: false
-  xy: 67, 51
+  xy: 343, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_explosion
   rotate: false
-  xy: 133, 117
+  xy: 409, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_flash
   rotate: false
-  xy: 199, 183
+  xy: 475, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_frost
   rotate: false
-  xy: 133, 51
+  xy: 541, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_ring
   rotate: false
-  xy: 199, 117
+  xy: 607, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_scorch
   rotate: false
-  xy: 265, 183
+  xy: 673, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 fx_spark
   rotate: false
-  xy: 199, 51
+  xy: 739, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 heavy_tank_body
   rotate: false
-  xy: 265, 117
+  xy: 805, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 heavy_tank_turret
   rotate: false
-  xy: 331, 183
+  xy: 871, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
+jet
+  rotate: false
+  xy: 1, 1
+  size: 40, 34
+  orig: 40, 34
+  offset: 0, 0
+  index: -1
+missile_flak
+  rotate: false
+  xy: 43, 5
+  size: 12, 30
+  orig: 12, 30
+  offset: 0, 0
+  index: -1
 moto
   rotate: false
-  xy: 265, 51
+  xy: 937, 181
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 net
   rotate: false
-  xy: 1, 1
+  xy: 727, 65
   size: 48, 48
   orig: 48, 48
   offset: 0, 0
   index: -1
 rocket
   rotate: false
-  xy: 331, 117
+  xy: 67, 103
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 scout
   rotate: false
-  xy: 397, 183
+  xy: 67, 37
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
+sky_fortress
+  rotate: false
+  xy: 1, 169
+  size: 76, 76
+  orig: 76, 76
+  offset: 0, 0
+  index: -1
 soldier
   rotate: false
-  xy: 331, 51
+  xy: 133, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tank_body
   rotate: false
-  xy: 397, 117
+  xy: 133, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tank_turret
   rotate: false
-  xy: 463, 183
+  xy: 199, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_cannon
   rotate: false
-  xy: 397, 51
+  xy: 199, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_fear
   rotate: false
-  xy: 463, 117
+  xy: 265, 115
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+tower_base_flak
+  rotate: false
+  xy: 265, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_frost
   rotate: false
-  xy: 529, 183
+  xy: 331, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_gun
   rotate: false
-  xy: 463, 51
+  xy: 331, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_rocket
   rotate: false
-  xy: 529, 117
+  xy: 397, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_snare
   rotate: false
-  xy: 595, 183
+  xy: 397, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_tesla
   rotate: false
-  xy: 529, 51
+  xy: 463, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_cannon
   rotate: false
-  xy: 595, 117
+  xy: 463, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_fear
   rotate: false
-  xy: 661, 183
+  xy: 529, 115
+  size: 64, 64
+  orig: 64, 64
+  offset: 0, 0
+  index: -1
+tower_head_flak
+  rotate: false
+  xy: 529, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_frost
   rotate: false
-  xy: 595, 51
+  xy: 595, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_gun
   rotate: false
-  xy: 661, 117
+  xy: 595, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_rocket
   rotate: false
-  xy: 727, 183
+  xy: 661, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_snare
   rotate: false
-  xy: 661, 51
+  xy: 661, 49
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_tesla
   rotate: false
-  xy: 727, 117
+  xy: 727, 115
   size: 64, 64
   orig: 64, 64
   offset: 0, 0

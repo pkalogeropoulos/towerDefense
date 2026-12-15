@@ -92,7 +92,7 @@ around the wrong point when it turns.
 | `flying` | only towers with `"air"` in `targets` can shoot it; drawn above everything with a shadow (optional) | true/false |
 | `knockbackImmune` | ignores knockback, for bosses (optional) | true/false |
 | `snareImmune` | ignores Snare nets, for bosses (optional) | true/false |
-| `trail` | atlas region dropped behind it while it moves, e.g. dust (optional) | must exist in the atlas |
+| `trail` | atlas region dropped behind it while it moves, e.g. dust, or a contrail for aircraft (drawn above towers) (optional) | must exist in the atlas |
 
 Enemy sprites must face **right**. Armor makes many weak hits useless: an armor-4 Heavy Tank takes 1 damage
 from a 2-damage Gun bullet but 24 from a 28-damage Cannon shell. That is what gives each tower a job.
@@ -197,11 +197,15 @@ To add a level: create the map, create `data/levels/<name>.json`, add it to `lev
 | 9 Pincer, 10 Short Fuse | 7–8 | 2 / short road | ×1.1–1.15 | Short Fuse ends with 3 Heavy Tanks |
 | 11 Labyrinth, 12 Three Gates | 8 | 1 tight / 3 entrances | ×1.15–1.2 | cramped space, split defence |
 | 13 Dust Storm, 14 Gauntlet | 9 | 1 + two flight lanes / straight | ×1.2–1.25 | air pressure / few build spots |
-| 15 Crossfire, 16 Last Stand | 9–10 | 2 crossing / 3 + flight lane | ×1.3–1.35 | several Heavy Tanks at once |
+| 15 Crossfire, 16 Last Stand | 9–10 | 2 crossing + flight lane / 3 + flight lane | ×1.3–1.35 | several Heavy Tanks at once; Jets and Sky Fortresses join |
+| 17 Air Raid | 10 | short road + 3 flight lanes | ×1.35 | mostly aircraft: Flak (and Guns for Jets) are the answer |
+
+Jets first appear in 13 Dust Storm, Sky Fortresses in its final wave.
 
 Starting gold rises with the levels, but more slowly than the threat. Balance was checked with a headless bot:
 the lowest share of its starting gold at which a fixed-strategy bot still wins goes from about 70% (level 7)
-to 95–100% (levels 12–16).
+to 85–100% (levels 12–17). On levels with aircraft the bot gives anti-air towers the same share of its
+builds as the level's share of flying enemy HP (at least half); Air Raid is measured with Flak as its anti-air.
 
 ## Sprites
 
@@ -217,7 +221,8 @@ is sheet tile 246.
 
 - Tower shots: `fireSound` in `towers.json`.
 - On hit: shots with `splashRadius` play `ROCKET_EXPLOSION` (plus a fireball sized to the radius), all others
-  `HIT`, except chain shots (`ZAP`, plus the lightning bolt) and snare shots (`NET_HIT`); a knockback that
+  `HIT`, except chain shots (`ZAP`, plus the lightning bolt), snare shots (`NET_HIT`) and shots from air-only
+  towers (`AIR_BURST`, plus a small burst in the sky, no scorch mark); a knockback that
   actually moved the enemy plays `PUSH`.
 - Everything else: the `Sfx` enum in `audio/SoundBank.java` (file and volume per sound). To swap a sound,
   replace the file in `assets/sounds/` or change the enum.

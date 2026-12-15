@@ -13,6 +13,10 @@
     { "id": "bomber",  "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "flying": true,
       "sprites": ["bomber"] },
     { "id": "moto",    "maxHp": 8,  "speed": 4, "livesCost": 1, "reward": 6, "trail": "fx_dust",
-      "sprites": ["moto"] }
+      "sprites": ["moto"] },
+    { "id": "jet",     "maxHp": 12, "speed": 5, "livesCost": 1, "reward": 8, "flying": true, "trail": "fx_contrail",
+      "sprites": ["jet"] },
+    { "id": "sky_fortress", "maxHp": 160, "speed": 0.8, "livesCost": 6, "reward": 80, "armor": 5, "flying": true,
+      "sprites": ["sky_fortress"] }
   ]
 }

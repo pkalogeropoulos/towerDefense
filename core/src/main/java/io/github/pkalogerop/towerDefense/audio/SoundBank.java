@@ -33,6 +33,7 @@ public class SoundBank implements Disposable {
         PUSH("sounds/push.ogg", 0.6f),
         ZAP("sounds/zap.ogg", 0.35f),
         NET_HIT("sounds/net_hit.ogg", 0.7f),
+        AIR_BURST("sounds/air_burst.ogg", 0.4f),
         ESCAPED("sounds/escaped.ogg", 0.6f),
         BUILD("sounds/build.ogg", 0.7f),
         UPGRADE("sounds/upgrade.ogg", 0.7f),

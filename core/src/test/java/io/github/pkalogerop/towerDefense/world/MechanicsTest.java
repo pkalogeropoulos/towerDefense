@@ -371,6 +371,13 @@ class MechanicsTest {
         Tower aa = new Tower(antiAir, 0, 0);
         aa.update(0.01f, List.of(plane, walker()), shots::add);
         assertSame(plane, aa.getTarget(), "air-only tower picks the plane and ignores the walker");
+
+        // Flak: with only ground troops in range it never shoots at all.
+        Tower flak = new Tower(antiAir, 0, 0);
+        List<Projectile> flakShots = new ArrayList<>();
+        for (int i = 0; i < 100; i++) flak.update(0.05f, List.of(walker()), flakShots::add);
+        assertNull(flak.getTarget());
+        assertTrue(flakShots.isEmpty(), "air-only towers never fire at ground troops");
     }
 
     /**
