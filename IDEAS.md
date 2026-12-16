@@ -8,6 +8,39 @@ Tick or delete entries as they're done or dropped.
       level is playable. Set it to `false` (normal rule: win a level to unlock the next one).
 - [ ] Steam packaging (roadmap step 9): jpackage/installer, Steamworks, store page, achievements.
 
+### Going public: market check (Dec 2026)
+- **Art:** our sprites are Kenney's free CC0 "Tower Defense (Top-Down)" pack. Many itch.io and game-jam tower
+  defense games use it (e.g. *Vindicta*), so players recognise it at once. No successful Steam game is built on it.
+- **Gameplay:** fixed roads, upgrades, air vs ground, armour, slows and stars are genre standards.
+  - *Fieldrunners* 1/2: military towers, land and air enemies.
+  - *Bloons TD 6*: shop panel, upgrades.
+  - *Kingdom Rush*: road campaign, stars.
+- **Market:** about 550 tower defense games released on Steam in 2025, more in 2026. The genre does slightly
+  worse than the Steam average at reaching 1,000 reviews.
+- **Recent small-team hits all have a twist:**
+  - *Gnomes*: roguelike plus maze-building.
+  - *Tangy TD*: tower synergies and builds.
+  - *Towerful Defense*: roguelike runs.
+
+  They also used a demo, Steam Next Fest and outreach to streamers.
+
+**Plan:**
+- [ ] **Step 1: free itch.io release** of the current game, to get feedback from strangers. Cheap, and honest
+      about the free art.
+- [ ] **Step 2: find a hook** before a paid Steam release, so the game is "a tower defense where X". Candidates:
+  - roguelike runs with random tower or perk picks
+  - synergies between towers
+  - endless mode with high scores
+  - difficulty modes
+- [ ] **Step 3: an own visual identity.**
+  - Recolour or redraw at least the towers and enemies.
+  - A title logo.
+  - A theme per world, so it doesn't read as "the Kenney tower defense".
+- [ ] **Step 4: Steam marketing.**
+  - Steam page early, to collect wishlists.
+  - A playable demo for Steam Next Fest or the Tower Defense Fest.
+  - Personal emails to streamers and YouTubers who play tower defense.
+
 ## Balance to verify by playtesting
 - [ ] Levels 13–17 sit near the edge for the test bot (it needs 85–100% of the starting gold). A human who adapts
       (Frost/Snare at chokepoints, Cannons vs armored, Flak vs Sky Fortresses) should do better; check that
