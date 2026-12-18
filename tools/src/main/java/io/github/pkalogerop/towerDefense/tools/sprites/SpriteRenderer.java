@@ -137,19 +137,20 @@ public final class SpriteRenderer {
             }
             if (json.length() > 2) json.append(",\n");
             json.append(String.format(Locale.ROOT,
-                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f }",
+                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f, \"pitch\": %.1f }",
                     name, first.image.getWidth(), first.image.getHeight(), first.originX, first.originY,
-                    Math.max(1, rotations), first.top));
+                    Math.max(1, rotations), first.top, first.pitch));
         }
         return json.append("\n}\n").toString();
     }
 
     /**
      * One rendered image, with its origin (the pixel, from the bottom-left, where the ground point under the
-     * model is) and its top (how many pixels above the origin the top of the stack appears: where a turret
-     * head sits on this tower).
+     * model is), its top (how many pixels above the origin the top of the stack appears: where a turret
+     * head sits on this tower) and the camera tilt it was seen from (0 = straight down: the game may spin
+     * such a sprite freely; tilted ones must use their pre-rendered angles instead).
      */
-    public record Rendered(BufferedImage image, float originX, float originY, float top) {
+    public record Rendered(BufferedImage image, float originX, float originY, float top, float pitch) {
     }
 
     /** One sprite, turned {@code angleDeg} counter-clockwise from facing right. */
@@ -208,7 +209,7 @@ public final class SpriteRenderer {
                 ? Finisher.shadowOnly(frame, view)
                 : Finisher.finish(frame, view, sprite.getBoolean("outline", true), sprite.getBoolean("shadow", true));
         float top = (float) (y * Math.sin(Math.toRadians(view.pitchDeg())) * view.pixelsPerUnit());
-        return new Rendered(image, anchor[0], anchor[1], top);
+        return new Rendered(image, anchor[0], anchor[1], top, view.pitchDeg());
     }
 
     /** The parts list with "@stack" references replaced by that stack's parts. */

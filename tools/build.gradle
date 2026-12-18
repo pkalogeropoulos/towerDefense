@@ -4,6 +4,10 @@
 // palette, outlines, shadows), all set in assets-src/render.json. See SpriteRenderer.
 eclipse.project.name = appName + '-tools'
 
+// The root build makes every module list the assets first (generateAssetList, which waits for packTextures).
+// The tools don't use that list, and packTextures must run AFTER renderSprites: drop the dependency here.
+processResources.setDependsOn(processResources.dependsOn.findAll { it != 'generateAssetList' })
+
 dependencies {
   // Only for its JSON reader (pure Java, no graphics needed).
   implementation "com.badlogicgames.gdx:gdx:$gdxVersion"

@@ -180,6 +180,7 @@ class SpriteRendererTest {
         assertEquals(32f, m.get("tower").getFloat("originY"));
         // Two stacked cubes are 2 units high; seen at 30 degrees that is 2 * sin(30) * 64 = 64 pixels up.
         assertEquals(64f, m.get("tower").getFloat("top"), 0.2f);
+        assertEquals(30f, m.get("tower").getFloat("pitch"));
     }
 
     private static int centre(Rasterizer.Part part, Style style) {

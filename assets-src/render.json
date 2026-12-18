@@ -110,7 +110,7 @@
       "parts": [{ "model": "weapon-ballista", "scale": 1.2 }] },
 
     { "name": "soldier", "palette": "alien", "size": [64, 64], "anchor": [32, 22], "yaw": 90, "rotations": 16,
-      "parts": [{ "model": "space:alien", "scale": 0.7, "center": true }] },
+      "parts": [{ "model": "space:alien", "scale": 0.85, "center": true }] },
     { "name": "scout", "palette": "alien", "size": [64, 64], "anchor": [32, 26], "yaw": 90, "rotations": 16,
       "parts": [{ "model": "space:rover", "scale": 1.8, "center": true }] },
     { "name": "moto", "palette": "alien", "size": [64, 64], "anchor": [32, 28], "yaw": 90, "rotations": 16,

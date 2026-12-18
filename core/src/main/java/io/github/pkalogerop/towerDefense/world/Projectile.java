@@ -183,6 +183,11 @@ public class Projectile {
         return position;
     }
 
+    /** The enemy this shot was fired at (it may be dead or gone by now). */
+    public Enemy getTarget() {
+        return target;
+    }
+
     /** Where the shot was fired from. Do not modify the returned vector. */
     public Vector2 getOrigin() {
         return origin;

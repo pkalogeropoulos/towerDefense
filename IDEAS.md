@@ -41,6 +41,15 @@ Tick or delete entries as they're done or dropped.
   - A playable demo for Steam Next Fest or the Tower Defense Fest.
   - Personal emails to streamers and YouTubers who play tower defense.
 
+## Redesign (meadow style, alien invasion)
+- [x] 2a: every tower and enemy rendered from the 3D kits (`gradlew renderSprites`)
+- [x] 2b: the game draws them (3/4 view, angle frames, growing towers, flying shadows)
+- [ ] 2c: maps in the new style (rendered road tiles, converter for all 17 maps)
+- [ ] 2d: polish: effects, road marks, range circle, HUD and menus in the meadow palette
+- [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
+      flat-sprite code, the old tileset and its CREDITS notes
+- [ ] Still 2D: Rocket, Frost, Fear and Tesla projectiles, the Snare net, all effects. Render them too?
+
 ## Balance to verify by playtesting
 - [ ] Levels 13–17 sit near the edge for the test bot (it needs 85–100% of the starting gold). A human who adapts
       (Frost/Snare at chokepoints, Cannons vs armored, Flak vs Sky Fortresses) should do better; check that

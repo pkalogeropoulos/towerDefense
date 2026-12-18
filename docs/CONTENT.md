@@ -14,9 +14,9 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
     "id": "gun", "name": "Gun",
     "projectileSpeed": 8, "turnSpeed": 540,
     "targets": ["ground", "air"],
-    "headPivotY": 22, "barrelLength": 37,
+    "barrelLength": 37,
     "fireSound": "sounds/gun_shot.ogg",
-    "sprites": { "base": "tower_base_gun", "head": "tower_head_gun", "projectile": "bullet_gun" },
+    "sprites": { "base": "gun_body", "head": "gun_head", "projectile": "proj_bullet" },
     "levels": [
       { "cost": 50, "range": 2.5,  "fireRate": 3,   "damage": 2 },
       { "cost": 40, "range": 2.75, "fireRate": 3.5, "damage": 3 }
@@ -32,10 +32,10 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 | `projectileSpeed` | tiles/s | > 0 |
 | `turnSpeed` | turret rotation, degrees/s | > 0 |
 | `targets` | what it can shoot: `["ground"]`, `["air"]` or both (optional, default `["ground"]`) | only `"ground"` / `"air"` |
-| `headPivotY` | pixels from the bottom of the 64×64 head image to the turret's rotation centre (optional, default 32) | ≥ 0 |
-| `barrelLength` | pixels from that centre to the muzzle, where shots and flashes start (optional, default 30) | ≥ 0 |
+| `headPivotY` | only for old flat 2D heads (unused by the 3D sprites; removed in the clean-up step) | ≥ 0 |
+| `barrelLength` | pixels from the head's middle to the muzzle, where the muzzle flash appears (optional, default 30) | ≥ 0 |
 | `fireSound` | sound file inside `assets/` | must exist |
-| `sprites.base/head/projectile` | atlas region names (see Sprites) | must exist in the atlas |
+| `sprites.base/head/projectile` | sprite names (see Sprites): `base` is the body, rendered once per level as `<base>_1`, `<base>_2`, ... | must exist |
 | `levels[]` | level 1 = build, each next entry = an upgrade | at least one |
 | `levels[].cost` | gold to build (level 1) or to upgrade to this level | whole number ≥ 0 |
 | `levels[].range` | tiles from the tower centre | > 0 |
@@ -65,16 +65,16 @@ The optional effects combine freely (a slowing rocket is just data). Their rules
 
 Order matters: the shop shows towers in file order and key `1` is the first tower.
 Selling refunds 70% of everything spent on the tower (`Tower.SELL_REFUND_PERCENT`).
-Turret head sprites must point **up**. Their rotation centre differs per image (22 px for the Kenney gun and
-cannon heads, 32–35 px for the others): measure it once and put it in `headPivotY`, otherwise the turret wobbles
-around the wrong point when it turns.
+Towers are drawn as a body for their current level (the tower grows with each upgrade) with the head on
+its top: the body's `top` in the sprite manifest says where. Heads turn by picking the closest of their 32
+pre-rendered angles.
 
 ## Enemies: `assets/data/enemies.json`
 
 ```json
 { "enemies": [
   { "id": "tank", "maxHp": 40, "speed": 0.8, "livesCost": 3, "reward": 25,
-    "sprites": ["tank_body", "tank_turret"] },
+    "sprites": ["tank"] },
   { "id": "bomber", "maxHp": 25, "speed": 2, "livesCost": 2, "reward": 15, "flying": true,
     "sprites": ["bomber"] }
 ] }
@@ -87,14 +87,15 @@ around the wrong point when it turns.
 | `speed` | tiles/s | > 0 |
 | `livesCost` | lives lost when it escapes | whole number ≥ 0 |
 | `reward` | gold for a kill | whole number ≥ 0 |
-| `sprites` | atlas regions drawn bottom to top, all rotated to the walking direction | at least one |
+| `sprites` | sprite names drawn bottom to top, all facing the walking direction (see Sprites) | at least one |
 | `armor` | subtracted from every hit; a hit still does at least 1 damage (optional, default 0) | whole number ≥ 0 |
-| `flying` | only towers with `"air"` in `targets` can shoot it; drawn above everything with a shadow (optional) | true/false |
+| `flying` | only towers with `"air"` in `targets` can shoot it; drawn above everything, lifted above its ground shadow (`<sprite>_shadow`) (optional) | true/false |
 | `knockbackImmune` | ignores knockback, for bosses (optional) | true/false |
 | `snareImmune` | ignores Snare nets, for bosses (optional) | true/false |
 | `trail` | atlas region dropped behind it while it moves, e.g. dust, or a contrail for aircraft (drawn above towers) (optional) | must exist in the atlas |
 
-Enemy sprites must face **right**. Armor makes many weak hits useless: an armor-4 Heavy Tank takes 1 damage
+Enemies turn by picking the closest of their 16 pre-rendered angles (a single-image sprite, like a round UFO,
+never turns). Armor makes many weak hits useless: an armor-4 Heavy Tank takes 1 damage
 from a 2-damage Gun bullet but 24 from a 28-damage Cannon shell. That is what gives each tower a job.
 
 ## Levels
@@ -212,6 +213,25 @@ to 85–100% (levels 12–17). On levels with aircraft the bot gives anti-air to
 builds as the level's share of flying enemy HP (at least half); Air Raid is measured with Flak as its anti-air.
 
 ## Sprites
+
+Towers, enemies and most projectiles are **3D-rendered** in the game's "meadow" style (alien invasion):
+
+1. Add or change the sprite in `assets-src/render.json` (parts from the 3D kits, palette, angles; see
+   docs/ARCHITECTURE.md, "3D-rendered sprites").
+2. Run `gradlew renderSprites packTextures`: PNGs go to `assets-raw/sprites/r3d/`, their sizes, origins,
+   frame counts and heights to `assets/data/sprites3d.json`.
+3. Use the sprite's name in JSON. A name that is in `sprites3d.json` is a 3D sprite; any other name is a plain
+   2D atlas image (the effects and a few projectiles).
+4. Commit the PNGs, the manifest and the regenerated `assets/atlas/` files.
+
+| Data | Sprite |
+|---|---|
+| Gun, Cannon, Rocket, Frost, Fear, Tesla, Snare, Flak | `<id>_body` (3 levels) + `<id>_head` (32 angles) |
+| Soldier, Scout, Moto, Armored, Tank, Heavy Tank | alien trooper, rover, hover racer, speeder, mining craft, cargo hauler (16 angles) |
+| Bomber, Jet, Sky Fortress | UFOs of 3 sizes (+ `_shadow`); the Fortress is armed and has 16 angles |
+| projectiles | `proj_bullet` (Gun), `proj_cannonball` (Cannon), `proj_arrow` (Flak); the rest still 2D |
+
+Plain 2D images:
 
 1. Put a PNG in `assets-raw/sprites/`. The file name without `.png` becomes its region name.
 2. Run `gradlew packTextures` (also runs automatically before `lwjgl3:run` and `core:test`).

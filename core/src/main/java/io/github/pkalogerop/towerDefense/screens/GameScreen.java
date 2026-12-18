@@ -24,6 +24,9 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.art.Sprite;
+import io.github.pkalogerop.towerDefense.art.SpriteManifest;
+import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
 import io.github.pkalogerop.towerDefense.effects.Effects;
 import io.github.pkalogerop.towerDefense.effects.Lightning;
@@ -48,9 +51,11 @@ import io.github.pkalogerop.towerDefense.world.RoadMarks;
 import io.github.pkalogerop.towerDefense.world.Tower;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * The gameplay screen ("view"). Passes input to the {@link GameWorld} ("model"), advances it every frame,
@@ -75,18 +80,28 @@ public class GameScreen extends BaseScreen {
     private static final float HP_BAR_HEIGHT = 4f;
     private static final Color SELECTION_COLOR = new Color(0.4f, 0.8f, 1f, 1f);
 
+    /** The muzzle-flash image points UP; libGDX's angle 0 points right. */
+    private static final float FLASH_ANGLE_OFFSET = -90f;
     /**
-     * Kenney's turret heads point UP (90 degrees) while libGDX's angle 0 points RIGHT, so we subtract 90.
-     * Each head rotates around its body centre, which differs per image (the barrel takes part of the top):
-     * that pivot, and the barrel length for the muzzle flash, come from towers.json ("headPivotY",
-     * "barrelLength"). Rotating around the wrong point would make the head wobble.
+     * The 3D sprites are seen from a tilted camera ("3/4 view", see assets-src/render.json): heights show as
+     * an upward shift on screen. Aircraft are drawn this many units above their map position, with their
+     * shadow on the ground below: the gap is what makes them look airborne.
      */
-    private static final float HEAD_ANGLE_OFFSET = -90f;
-    /** Kenney projectiles (rockets) point UP; libGDX's angle 0 points right. */
-    private static final float SPRITE_UP_OFFSET = -90f;
-    /** Where an aircraft's shadow falls (sun from the top left). */
-    private static final float SHADOW_OFFSET_X = 10f;
-    private static final float SHADOW_OFFSET_Y = -14f;
+    private static final float FLY_HEIGHT = 34f;
+    /** Where an aircraft's shadow falls from its map position (sun from the top left). */
+    private static final float FLY_SHADOW_OFFSET_X = 8f;
+    private static final float FLY_SHADOW_OFFSET_Y = -6f;
+    /** Height of a turret head's middle above the top of its tower body: where shots and flashes start. */
+    private static final float HEAD_MIDDLE = 10f;
+    /** Height of a ground enemy's middle: where shots hit it. */
+    private static final float BODY_MIDDLE = 10f;
+    /** Barrels foreshorten when pointing up or down the screen: cos(35 degrees), the camera tilt. */
+    private static final float TILT_COS = 0.82f;
+    /** In the build preview the head faces down-right, towards the viewer. */
+    private static final float PREVIEW_AIM_DEG = -45f;
+    /** Back to front: things further up the screen (bigger y) are drawn first, so nearer ones overlap them. */
+    private static final Comparator<Object> BACK_TO_FRONT =
+            Comparator.comparingDouble(o -> -(o instanceof Tower t ? t.getPosition().y : ((Enemy) o).getPosition().y));
     private static final Color SLOWED_TINT = new Color(0.6f, 0.8f, 1f, 1f);
 
     /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
@@ -142,8 +157,14 @@ public class GameScreen extends BaseScreen {
      * Drawing only from this texture lets the SpriteBatch draw all sprites without switching textures.
      */
     private final TextureAtlas atlas;
-    /** Sprite regions by name, looked up once (findRegion searches a list, too slow for every frame). */
+    /** Effect images by name, looked up once (findRegion searches a list, too slow for every frame). */
     private final Map<String, TextureRegion> regions = new HashMap<>();
+    /** Towers, enemies and projectiles: 3D-rendered sprites (with angle frames) and older 2D ones. */
+    private final Sprites sprites;
+    /** Towers and ground enemies of this frame, sorted back to front (reused, no garbage per frame). */
+    private final List<Object> depthSorted = new ArrayList<>();
+    /** Height each flying shot started at (its tower's head). Weak keys: finished shots drop out by themselves. */
+    private final Map<Projectile, Float> shotStartHeight = new WeakHashMap<>();
 
     // UI (Scene2D actors, added to the stage).
     private final Hud hud;
@@ -209,23 +230,36 @@ public class GameScreen extends BaseScreen {
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
 
         atlas = new TextureAtlas(ATLAS_FILE);
+        sprites = new Sprites(atlas, SpriteManifest.load(Gdx.files.internal(SpriteManifest.FILE)));
         List<String> names = new ArrayList<>();
-        for (EnemyType type : game.content.enemies()) names.addAll(type.allSprites());
-        for (TowerType type : game.content.towers()) names.addAll(type.sprites());
+        for (EnemyType type : game.content.enemies()) {
+            if (type.trailSprite() != null) names.add(type.trailSprite());
+        }
         names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST, NET_SPRITE));
-        for (String name : names) {
-            TextureRegion region = atlas.findRegion(name);
-            if (region == null) {
-                atlas.dispose();
-                throw new GdxRuntimeException(ATLAS_FILE + " has no sprite '" + name
-                        + "' (add assets-raw/sprites/" + name + ".png and run gradlew packTextures)");
+        try {
+            for (String name : names) {
+                TextureRegion region = atlas.findRegion(name);
+                if (region == null) {
+                    throw new GdxRuntimeException(ATLAS_FILE + " has no sprite '" + name
+                            + "' (add assets-raw/sprites/" + name + ".png and run gradlew packTextures)");
+                }
+                regions.put(name, region);
             }
-            regions.put(name, region);
+            // Look every sprite up now, so a missing one fails here with a clear message, not mid-game.
+            for (TowerType type : game.content.towers()) {
+                for (int level = 1; level <= type.levels().size(); level++) sprites.towerBody(type.baseSprite(), level);
+                sprites.get(type.headSprite());
+                sprites.get(type.projectileSprite());
+            }
+            for (EnemyType type : game.content.enemies()) type.sprites().forEach(sprites::get);
+        } catch (RuntimeException e) {
+            atlas.dispose();
+            throw e;
         }
 
         // UI. Method references (this::upgradeSelected) are passed as the buttons' callbacks.
         hud = new Hud(game.skin, world::startNextWave, this::toggleSpeed, this::pause);
-        shopPanel = new ShopPanel(game.skin, game.content.towers(), regions::get, this::toggleBuildMode,
+        shopPanel = new ShopPanel(game.skin, game.content.towers(), sprites, this::toggleBuildMode,
                 game.settings.shopOpen(), game.settings::setShopOpen);
         towerPanel = new TowerPanel(game.skin, this::upgradeSelected, this::sellSelected);
         gameOverPanel = new GameOverPanel(game.skin, this::nextLevel, this::playAgain, this::goToLevelSelect);
@@ -530,7 +564,7 @@ public class GameScreen extends BaseScreen {
      */
     private void puff(Enemy enemy, String sprite, float ahead, float alpha) {
         float x = enemy.getPosition().x + MathUtils.cosDeg(enemy.getAngleDeg()) * ahead;
-        float y = enemy.getPosition().y + MathUtils.sinDeg(enemy.getAngleDeg()) * ahead;
+        float y = enemy.getPosition().y + MathUtils.sinDeg(enemy.getAngleDeg()) * ahead + flyHeight(enemy);
         (enemy.isFlying() ? airEffects : groundEffects).addCentered(regions.get(sprite), x, y, MathUtils.random(360f), 0.5f, 0.5f, 1.2f, alpha, 0f);
     }
 
@@ -693,78 +727,104 @@ public class GameScreen extends BaseScreen {
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    /** Towers, enemies and projectiles, all in ONE batch begin/end: fewer GPU round-trips. */
+    /**
+     * Towers, enemies and projectiles, all in ONE batch begin/end: fewer GPU round-trips.
+     *
+     * <p>Seen from a tilted camera, a tall tower further down the screen must cover what stands behind it, so
+     * towers and ground enemies are drawn back to front (by map y). Shots fly above them, then the air
+     * effects, then the aircraft (their shadows were drawn on the ground first).
+     */
     private void drawSprites() {
         game.batch.begin();
         groundEffects.draw(game.batch);
-        for (Tower tower : world.getTowers()) drawTower(tower.getType(), tower.getPosition(), tower.getAimDeg());
-        for (Enemy enemy : world.getEnemies()) if (!enemy.isFlying()) drawEnemy(enemy);
+        for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawFlyerShadow(enemy);
+
+        depthSorted.clear();
+        depthSorted.addAll(world.getTowers());
+        for (Enemy enemy : world.getEnemies()) if (!enemy.isFlying()) depthSorted.add(enemy);
+        depthSorted.sort(BACK_TO_FRONT);
+        for (Object o : depthSorted) {
+            if (o instanceof Tower t) drawTower(t.getType(), t.getLevel(), t.getPosition(), t.getAimDeg());
+            else drawEnemy((Enemy) o);
+        }
+
         for (Projectile projectile : world.getProjectiles()) {
-            TextureRegion sprite = regions.get(projectile.getSource().projectileSprite());
+            Sprite sprite = sprites.get(projectile.getSource().projectileSprite());
+            Vector2 p = projectile.getPosition();
+            float y = p.y + shotHeight(projectile);
             if (projectile.getHit().snareSeconds() > 0) {
                 // A thrown net spins and opens up (grows) as it flies.
-                float flown = projectile.getPosition().dst(projectile.getOrigin());
+                float flown = p.dst(projectile.getOrigin());
                 float scale = Math.min(1f, NET_START_SCALE + flown / NET_OPEN_DISTANCE * (1f - NET_START_SCALE));
-                drawCentered(sprite, projectile.getPosition(), animTime * NET_SPIN_DEG_PER_SEC, scale);
+                sprite.draw(game.batch, p.x, y, animTime * NET_SPIN_DEG_PER_SEC, scale);
             } else {
-                // Rotated to the flight direction: rockets fly nose-first (their sprite points UP, hence -90).
-                drawCentered(sprite, projectile.getPosition(), projectile.getAngleDeg() + SPRITE_UP_OFFSET);
+                sprite.draw(game.batch, p.x, y, projectile.getAngleDeg()); // nose-first
             }
         }
         airEffects.draw(game.batch);
-        // Aircraft last, above everything on the ground: first their shadow, then the plane.
-        for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawFlyingEnemy(enemy);
+        for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawEnemy(enemy);
         game.batch.end();
     }
 
-    /** A dark, offset copy of the first sprite layer as a ground shadow, then the enemy itself. */
-    private void drawFlyingEnemy(Enemy enemy) {
-        TextureRegion body = regions.get(enemy.getType().sprites().get(0));
-        game.batch.setColor(0f, 0f, 0f, 0.3f);
+    /** An aircraft's soft shadow on the ground, a little down-right of it (sun from the top left). */
+    private void drawFlyerShadow(Enemy enemy) {
+        Sprite shadow = sprites.shadowOf(enemy.getType().sprites().get(0));
+        if (shadow == null) return;
         Vector2 p = enemy.getPosition();
-        game.batch.draw(body, p.x - body.getRegionWidth() / 2f + SHADOW_OFFSET_X, p.y - body.getRegionHeight() / 2f + SHADOW_OFFSET_Y,
-                body.getRegionWidth() / 2f, body.getRegionHeight() / 2f, body.getRegionWidth(), body.getRegionHeight(),
-                0.9f, 0.9f, enemy.getAngleDeg());
-        game.batch.setColor(Color.WHITE);
-        drawEnemy(enemy);
+        shadow.draw(game.batch, p.x + FLY_SHADOW_OFFSET_X, p.y + FLY_SHADOW_OFFSET_Y, enemy.getAngleDeg());
     }
 
-    /** Base (fixed) + head (rotated around its body centre). Must be called between batch.begin()/end(). */
-    private void drawTower(TowerType type, Vector2 pos, float aimDeg) {
-        drawCentered(regions.get(type.baseSprite()), pos, 0f);
-        TextureRegion head = regions.get(type.headSprite());
-        float w = head.getRegionWidth(), h = head.getRegionHeight();
-        float pivotY = type.headPivotY();
-        game.batch.draw(head, pos.x - w / 2, pos.y - pivotY, w / 2, pivotY, w, h, 1f, 1f,
-                aimDeg + HEAD_ANGLE_OFFSET);
+    /** Body for the tower's level, with the head on top of it, facing {@code aimDeg}. Between batch.begin()/end(). */
+    private void drawTower(TowerType type, int level, Vector2 pos, float aimDeg) {
+        Sprite body = sprites.towerBody(type.baseSprite(), level);
+        body.draw(game.batch, pos.x, pos.y, 0f);
+        sprites.get(type.headSprite()).draw(game.batch, pos.x, pos.y + body.top(), aimDeg);
     }
 
-    /**
-     * Each sprite layer is drawn centred on the enemy and rotated around its centre to face the direction
-     * of travel. Kenney's units face right, which is 0 degrees in libGDX, so no extra offset is needed.
-     */
+    /** Each sprite layer, facing the direction of travel (aircraft lifted above their shadow). */
     private void drawEnemy(Enemy enemy) {
         if (enemy.isSlowed()) game.batch.setColor(SLOWED_TINT); // icy blue while slowed by a Frost Tower
-        for (String file : enemy.getType().sprites()) {
-            drawCentered(regions.get(file), enemy.getPosition(), enemy.getAngleDeg());
-        }
+        Vector2 p = enemy.getPosition();
+        float y = p.y + flyHeight(enemy);
+        for (String name : enemy.getType().sprites()) sprites.get(name).draw(game.batch, p.x, y, enemy.getAngleDeg());
         if (enemy.isSnared()) {
             // The net lies over the enemy and fades out during its last moments, as the enemy breaks free.
             float alpha = Math.min(1f, enemy.getSnareSecondsLeft() / NET_FADE_SECONDS);
             game.batch.setColor(1f, 1f, 1f, alpha);
             float tilt = System.identityHashCode(enemy) % 90; // each net lies a bit differently, and stays put
-            drawCentered(regions.get(NET_SPRITE), enemy.getPosition(), tilt);
+            TextureRegion net = regions.get(NET_SPRITE);
+            float w = net.getRegionWidth(), h = net.getRegionHeight();
+            game.batch.draw(net, p.x - w / 2, p.y + BODY_MIDDLE - h / 2, w / 2, h / 2, w, h, 1f, 1f, tilt);
         }
         game.batch.setColor(Color.WHITE);
     }
 
-    private void drawCentered(TextureRegion region, Vector2 pos, float angleDeg) {
-        drawCentered(region, pos, angleDeg, 1f);
+    /** How far above its map position an enemy is drawn: aircraft fly, everything else is on the ground. */
+    private static float flyHeight(Enemy enemy) {
+        return enemy.isFlying() ? FLY_HEIGHT : 0f;
     }
 
-    private void drawCentered(TextureRegion region, Vector2 pos, float angleDeg, float scale) {
-        float w = region.getRegionWidth(), h = region.getRegionHeight();
-        game.batch.draw(region, pos.x - w / 2, pos.y - h / 2, w / 2, h / 2, w, h, scale, scale, angleDeg);
+    /** Height of an enemy's middle above its map position: where shots hit it and effects appear. */
+    private static float hitHeight(Enemy enemy) {
+        return enemy.isFlying() ? FLY_HEIGHT : BODY_MIDDLE;
+    }
+
+    /** Height of a tower's head middle above the ground: where its shots and muzzle flash start. */
+    private float headHeight(Tower tower) {
+        return sprites.towerBody(tower.getType().baseSprite(), tower.getLevel()).top() + HEAD_MIDDLE;
+    }
+
+    /**
+     * A shot's height above the ground: it leaves the head and descends (or climbs, towards an aircraft) to its
+     * target's middle, in proportion to how much of the way it has flown.
+     */
+    private float shotHeight(Projectile projectile) {
+        float start = shotStartHeight.getOrDefault(projectile, 0f);
+        float end = hitHeight(projectile.getTarget());
+        float flown = projectile.getPosition().dst(projectile.getOrigin());
+        float left = projectile.getPosition().dst(projectile.getTarget().getPosition());
+        float done = flown + left > 0 ? flown / (flown + left) : 1f;
+        return start + (end - start) * done;
     }
 
     /**
@@ -781,7 +841,7 @@ public class GameScreen extends BaseScreen {
         game.batch.begin();
         // setColor tints everything drawn next: here 60% opacity, and red if unaffordable.
         if (affordable) game.batch.setColor(1f, 1f, 1f, 0.6f); else game.batch.setColor(1f, 0.3f, 0.3f, 0.6f);
-        drawTower(buildType, previewPos.set(cx, cy), 90f);
+        drawTower(buildType, 1, previewPos.set(cx, cy), PREVIEW_AIM_DEG);
         game.batch.setColor(Color.WHITE); // the batch is shared: always reset
         game.batch.end();
     }
@@ -792,7 +852,7 @@ public class GameScreen extends BaseScreen {
         for (Enemy enemy : world.getEnemies()) {
             float max = enemy.getType().maxHp();
             if (enemy.getHp() >= max) continue;
-            float x = enemy.getPosition().x - HP_BAR_WIDTH / 2, y = enemy.getPosition().y + 26;
+            float x = enemy.getPosition().x - HP_BAR_WIDTH / 2, y = enemy.getPosition().y + flyHeight(enemy) + 26;
             game.shapes.setColor(0.8f, 0.1f, 0.1f, 1f);
             game.shapes.rect(x, y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
             game.shapes.setColor(0.2f, 0.9f, 0.2f, 1f);
@@ -812,11 +872,14 @@ public class GameScreen extends BaseScreen {
         @Override
         public void shotFired(Tower tower, Projectile projectile) {
             game.sounds.play(tower.getType().fireSound(), FIRE_SOUND_VOLUME);
-            // Flash at the end of the barrel, pointing the way the turret faces.
+            float head = headHeight(tower);
+            shotStartHeight.put(projectile, head);
+            // Flash at the end of the barrel, pointing the way the turret faces (shorter when it points up or
+            // down the screen: the tilted camera foreshortens it).
             float aim = tower.getAimDeg();
             float barrel = tower.getType().barrelLength();
             float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * barrel;
-            float tipY = tower.getPosition().y + MathUtils.sinDeg(aim) * barrel;
+            float tipY = tower.getPosition().y + head + MathUtils.sinDeg(aim) * barrel * TILT_COS;
             Projectile.Hit hit = projectile.getHit();
             if (hit.snareSeconds() > 0) return; // throwing a net: no muzzle flash
             if (hit.chainCount() > 1) {          // Tesla: an electric spark on the electrode instead of a flame
@@ -825,18 +888,19 @@ public class GameScreen extends BaseScreen {
             }
             TextureRegion flash = regions.get(FX_FLASH);
             airEffects.add(flash, tipX, tipY, flash.getRegionWidth() / 2f, FLASH_BASE_Y,
-                    aim + HEAD_ANGLE_OFFSET, 0.07f, 0.8f, 1f, 1f, 0.3f);
+                    aim + FLASH_ANGLE_OFFSET, 0.07f, 0.8f, 1f, 1f, 0.3f);
         }
 
         @Override
         public void projectileHit(Projectile projectile) {
             Vector2 p = projectile.getPosition();
+            float hy = p.y + shotHeight(projectile); // where the shot is drawn: on its target, not on the ground
             Projectile.Hit hit = projectile.getHit();
             if (hit.splashRadius() > 0) {
                 // Rocket: a fireball the size of the blast radius, plus a scorch mark.
                 game.sounds.play(Sfx.ROCKET_EXPLOSION);
                 float scale = hit.splashRadius() / EXPLOSION_IMAGE_RADIUS;
-                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, p.y, MathUtils.random(360f), 0.35f,
+                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, hy, MathUtils.random(360f), 0.35f,
                         scale * 0.4f, scale, 1f, 0f);
                 groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1.3f, 1.3f, 1f, 0f);
             } else if (hit.chainCount() > 1) {
@@ -846,11 +910,11 @@ public class GameScreen extends BaseScreen {
             } else if (!projectile.getSource().targetsGround()) {
                 // Flak: a small burst in the sky (no scorch mark: nothing hits the ground).
                 game.sounds.play(Sfx.AIR_BURST);
-                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, p.y, MathUtils.random(360f), 0.25f, 0.25f, 0.6f, 1f, 0f);
+                airEffects.addCentered(regions.get(FX_EXPLOSION), p.x, hy, MathUtils.random(360f), 0.25f, 0.25f, 0.6f, 1f, 0f);
             } else {
                 game.sounds.play(Sfx.HIT);
                 String spark = hit.slowFactor() < 1f ? FX_FROST : FX_SPARK; // icy spark for Frost hits
-                airEffects.addCentered(regions.get(spark), p.x, p.y, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
+                airEffects.addCentered(regions.get(spark), p.x, hy, MathUtils.random(360f), 0.2f, 0.3f, 0.9f, 1f, 0f);
             }
         }
 
@@ -867,12 +931,14 @@ public class GameScreen extends BaseScreen {
             float barrel = projectile.getSource().barrelLength();
             float[] points = new float[(chain.size() + 1) * 2];
             points[0] = origin.x + MathUtils.cos(aim) * barrel;
-            points[1] = origin.y + MathUtils.sin(aim) * barrel;
+            points[1] = origin.y + shotStartHeight.getOrDefault(projectile, 0f) + MathUtils.sin(aim) * barrel * TILT_COS;
             for (int i = 0; i < chain.size(); i++) {
-                Vector2 p = chain.get(i).getPosition();
+                Enemy struck = chain.get(i);
+                Vector2 p = struck.getPosition();
+                float y = p.y + hitHeight(struck);
                 points[i * 2 + 2] = p.x;
-                points[i * 2 + 3] = p.y;
-                airEffects.addCentered(regions.get(FX_SPARK), p.x, p.y, MathUtils.random(360f), 0.15f, 0.3f, 0.7f, 1f, 0f);
+                points[i * 2 + 3] = y;
+                airEffects.addCentered(regions.get(FX_SPARK), p.x, y, MathUtils.random(360f), 0.15f, 0.3f, 0.7f, 1f, 0f);
             }
             lightning.add(points);
         }
@@ -889,7 +955,7 @@ public class GameScreen extends BaseScreen {
             game.sounds.play(Sfx.EXPLOSION);
             Vector2 p = enemy.getPosition();
             groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1f, 1f, 1f, 0f);
-            floatText("+" + enemy.getType().reward(), p.x, p.y + 20, UiSkin.GOLD);
+            floatText("+" + enemy.getType().reward(), p.x, p.y + flyHeight(enemy) + 20, UiSkin.GOLD);
         }
 
         @Override

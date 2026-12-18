@@ -5,13 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas.TextureAtlasData;
+import io.github.pkalogerop.towerDefense.art.SpriteManifest;
+import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.world.EnemyType;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -36,16 +37,52 @@ class ShippedDataTest {
     }
 
     /**
-     * Region names in the packed atlas. TextureAtlasData only PARSES the .atlas text file (no GPU needed), and
-     * {@code new FileHandle(File)} works without a running libGDX application.
+     * Region names in the packed atlas, as "name" and, for numbered frames, "name#index" (the packer turns a
+     * trailing "_2" in a file name into frame index 2). TextureAtlasData only PARSES the .atlas text file (no
+     * GPU needed), and {@code new FileHandle(File)} works without a running libGDX application.
      */
     private static Set<String> atlasRegions() {
         FileHandle atlasFile = new FileHandle(Path.of("atlas/sprites.atlas").toFile());
         assertTrue(atlasFile.exists(), "atlas/sprites.atlas missing: run gradlew packTextures");
         TextureAtlasData data = new TextureAtlasData(atlasFile, atlasFile.parent(), false);
         Set<String> names = new java.util.HashSet<>();
-        for (TextureAtlasData.Region region : data.getRegions()) names.add(region.name);
+        for (TextureAtlasData.Region region : data.getRegions()) {
+            names.add(region.index < 0 ? region.name : region.name + "#" + region.index);
+        }
         return names;
+    }
+
+    private static SpriteManifest manifest() {
+        FileHandle file = new FileHandle(Path.of(SpriteManifest.FILE).toFile());
+        assertTrue(file.exists(), SpriteManifest.FILE + " missing: run gradlew renderSprites");
+        return SpriteManifest.load(file);
+    }
+
+    /**
+     * Checks that the game can find sprite {@code name} the way {@link io.github.pkalogerop.towerDefense.art.Sprites}
+     * looks it up: a 3D-rendered one (in the manifest) needs all its frames in the atlas under "r3d/", any other
+     * name needs a plain atlas image.
+     */
+    private static void assertSpriteExists(String name, SpriteManifest manifest, Set<String> regions) {
+        SpriteManifest.Entry e = manifest.get(name);
+        if (e == null) {
+            assertTrue(regions.contains(name), "sprite '" + name + "' is neither rendered (" + SpriteManifest.FILE
+                    + ") nor in the atlas");
+            return;
+        }
+        String region = SpriteManifest.ATLAS_PREFIX + name;
+        if (e.frames() > 1) {
+            for (int i = 0; i < e.frames(); i++) {
+                assertTrue(regions.contains(region + "#" + i), "frame " + i + " of '" + region
+                        + "' is not in the atlas: run gradlew renderSprites packTextures");
+            }
+            return;
+        }
+        int cut = region.lastIndexOf('_');
+        boolean numbered = cut > 0 && region.substring(cut + 1).matches("\\d+");
+        assertTrue(regions.contains(region) || numbered
+                        && regions.contains(region.substring(0, cut) + "#" + Integer.parseInt(region.substring(cut + 1))),
+                "'" + region + "' is not in the atlas: run gradlew renderSprites packTextures");
     }
 
     @Test
@@ -53,19 +90,29 @@ class ShippedDataTest {
         GameContent content = shippedContent();
         assertFalse(content.towers().isEmpty());
         assertFalse(content.enemies().isEmpty());
+        SpriteManifest manifest = manifest();
+        Set<String> regions = atlasRegions();
 
-        List<String> sprites = new ArrayList<>();
         for (TowerType t : content.towers()) {
-            sprites.addAll(t.sprites());
+            for (int level = 1; level <= t.levels().size(); level++) {
+                assertSpriteExists(Sprites.bodyName(manifest, t.baseSprite(), level), manifest, regions);
+            }
+            assertSpriteExists(t.headSprite(), manifest, regions);
+            assertSpriteExists(t.projectileSprite(), manifest, regions);
             assertTrue(Files.exists(Path.of(t.fireSound())), "missing sound file: " + t.fireSound());
             assertFalse(t.description().isBlank(), "tower '" + t.id() + "' has no description (shown in the shop info box)");
         }
-        for (EnemyType e : content.enemies()) sprites.addAll(e.allSprites()); // body sprites + trail
-        Set<String> regions = atlasRegions();
-        for (String sprite : sprites) {
-            assertTrue(regions.contains(sprite), "sprite '" + sprite + "' is not in the atlas (atlas has: "
-                    + regions.stream().sorted().collect(Collectors.joining(", ")) + ")");
+        for (EnemyType e : content.enemies()) {
+            for (String sprite : e.allSprites()) assertSpriteExists(sprite, manifest, regions); // bodies + trail
         }
+    }
+
+    @Test
+    void everyRenderedSpriteIsInTheAtlas() {
+        SpriteManifest manifest = manifest();
+        assertFalse(manifest.entries().isEmpty());
+        Set<String> regions = atlasRegions();
+        for (String name : manifest.entries().keySet()) assertSpriteExists(name, manifest, regions);
     }
 
     @Test

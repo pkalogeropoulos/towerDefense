@@ -150,6 +150,14 @@ sprite its size, origin (the ground point under it, in pixels from the bottom-le
 (how far above the origin the top of a tower body appears: where its head goes). Heads are rendered on
 their own, small, and drawn at `body top`, so the atlas needs one head set per tower, not one per level.
 
+In the game (`art` package): `SpriteManifest` reads the manifest, `Sprites` finds the `Sprite` for a data
+name (3D if the manifest has it, else a plain atlas image), and a `Sprite` draws itself at a map position
+facing an angle: tilted 3D sprites pick the closest pre-rendered frame (never rotated, so the light and the
+3/4 view stay right), flat ones (projectiles, old 2D art) are rotated. `GameScreen` draws towers and ground
+enemies **back to front** (by map y) so nearer, taller things overlap what stands behind them; shots then
+fly from the head's height to the target's middle; aircraft come last, lifted `FLY_HEIGHT` above their
+ground shadow. All game rules still work on the flat map positions: only the drawing is 3/4.
+
 It is a small software renderer (`Rasterizer`: orthographic camera, depth buffer, flat normals;
 `Finisher`: lines, outline, supersampling, shadow), so it needs no GPU or Blender and gives the same pixels
 everywhere. The kits themselves are not in git (download them again, see CREDITS.md); the rendered PNGs are.

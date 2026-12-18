@@ -4,7 +4,6 @@ import static io.github.pkalogerop.towerDefense.TowerDefenseGame.MAP_ROWS;
 import static io.github.pkalogerop.towerDefense.TowerDefenseGame.TILE_SIZE;
 import static io.github.pkalogerop.towerDefense.TowerDefenseGame.WORLD_WIDTH;
 
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -18,13 +17,13 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.utils.Align;
+import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.world.GameWorld;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 /**
  * The tower shop, docked on the right side of the map. It slides open and closed (tab or Tab key), and gets
@@ -51,9 +50,11 @@ public class ShopPanel extends Group {
     private static final float HEIGHT = MAP_ROWS * TILE_SIZE;
     private static final float TAB_WIDTH = 40f;
     private static final float TAB_HEIGHT = 84f;
-    private static final float ICON_SIZE = 56f;
+    /** Tower pictures are taller than wide: towers are tall in the 3/4 view. */
+    private static final float ICON_WIDTH = 56f;
+    private static final float ICON_HEIGHT = 74f;
     private static final float SLIDE_SECONDS = 0.25f;
-    private static final float CARD_HEIGHT = 100f;
+    private static final float CARD_HEIGHT = 118f;
     private static final String INFO_HINT = "Hover a tower to see what it does.";
 
     private final Map<TowerType, Card> cards = new LinkedHashMap<>();
@@ -71,12 +72,12 @@ public class ShopPanel extends Group {
     }
 
     /**
-     * @param regions       sprite lookup (atlas region by name), for the tower pictures
+     * @param sprites       the game's sprites, for the tower pictures
      * @param onPick        a card was clicked: toggle build mode for that tower
      * @param open          initial state (from the settings)
      * @param onOpenChanged the player opened/closed the panel: save it
      */
-    public ShopPanel(UiSkin skin, List<TowerType> towers, Function<String, TextureRegion> regions,
+    public ShopPanel(UiSkin skin, List<TowerType> towers, Sprites sprites,
                      Consumer<TowerType> onPick, boolean open, Consumer<Boolean> onOpenChanged) {
         this.onOpenChanged = onOpenChanged;
         setSize(WIDTH, HEIGHT);
@@ -91,7 +92,7 @@ public class ShopPanel extends Group {
         TextButtonStyle cardStyle = skin.get("toggle-small", TextButtonStyle.class); // its drawables suit a Button too
         int key = 1;
         for (TowerType type : towers) {
-            TowerIcon icon = new TowerIcon(type, regions.apply(type.baseSprite()), regions.apply(type.headSprite()), ICON_SIZE);
+            TowerIcon icon = new TowerIcon(sprites.towerBody(type.baseSprite(), 1), sprites.get(type.headSprite()), ICON_WIDTH, ICON_HEIGHT);
             Label name = new Label(type.name(), skin, "small");
             name.setColor(UiSkin.TEXT);
             Label price = new Label(type.buildCost() + "g  [" + key++ + "]", skin, "small");
