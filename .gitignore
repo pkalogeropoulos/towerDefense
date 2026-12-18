@@ -4,6 +4,7 @@ gradle-app.setting
 /build/
 /android/build/
 /core/build/
+/tools/build/
 /lwjgl2/build/
 /lwjgl3/build/
 /html/build/
@@ -165,3 +166,6 @@ Thumbs.db
 
 # Raw source art (asset packs). Only what the game uses is copied into assets/.
 raw/
+
+## Downloaded 3D kits (input of renderSprites; download them again, see CREDITS.md)
+/assets-src/kenney_*/

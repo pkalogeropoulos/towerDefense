@@ -1,0 +1,144 @@
+{
+  "kits": {
+    "td":    { "models": "assets-src/kenney_tower-defense-kit/Models/OBJ format", "colormap": "Textures/colormap.png" },
+    "space": { "models": "assets-src/kenney_space-kit/Models/OBJ format" }
+  },
+  "output": "assets-raw/sprites/r3d",
+  "manifest": "assets/data/sprites3d.json",
+  "style": "meadow",
+
+  "styles": {
+    "meadow": {
+      "pitchDeg": 35,
+      "swatches": {
+        "8,2": "#8cb369", "9,2": "#8cb369",
+        "0,2": "#e4c590", "1,2": "#e4c590",
+        "14,2": "#ef6f5e", "15,2": "#ef6f5e",
+        "12,3": "#ece1c9", "13,3": "#ece1c9",
+        "8,3": "#557a86", "9,3": "#557a86",
+        "6,3": "#2e3440", "7,3": "#2e3440",
+        "4,1": "#4f86c6", "5,1": "#4f86c6"
+      },
+      "materials": {
+        "metal": "#ece1c9", "metalDark": "#b8ae9c", "metalRed": "#ef6f5e", "dark": "#2e3440"
+      },
+      "shadeTint": "#24305e",
+      "shadeTintAmount": 0.35,
+      "outlineColor": "#1b2033"
+    }
+  },
+
+  "palettes": {
+    "alien": {
+      "swatches": {
+        "12,3": "#5c5f8a", "13,3": "#5c5f8a", "8,3": "#454868", "9,3": "#454868",
+        "14,2": "#c86bfa", "15,2": "#c86bfa", "14,3": "#b8f5d9", "15,3": "#b8f5d9"
+      },
+      "materials": {
+        "metal": "#6a6e9c", "metalDark": "#4c4f73", "metalRed": "#c86bfa", "dark": "#262838", "crystal": "#7cf5b4"
+      }
+    },
+    "gun":    { "swatches": { "14,2": "#ef6f5e", "15,2": "#ef6f5e" }, "materials": { "metalRed": "#ef6f5e" } },
+    "cannon": { "swatches": { "14,2": "#4f86c6", "15,2": "#4f86c6", "4,1": "#4f86c6", "5,1": "#4f86c6" } },
+    "rocket": { "swatches": { "14,2": "#f4a259", "15,2": "#f4a259" }, "materials": { "metalRed": "#f4a259" } },
+    "frost":  { "swatches": { "14,2": "#7fd1e8", "15,2": "#7fd1e8" }, "materials": { "metalRed": "#7fd1e8", "metal": "#f2fbff" } },
+    "fear":   { "swatches": { "14,2": "#8e5a92", "15,2": "#8e5a92", "4,1": "#8e5a92", "5,1": "#8e5a92" }, "materials": { "metalRed": "#8e5a92" } },
+    "tesla":  { "swatches": { "14,2": "#8a7cf0", "15,2": "#8a7cf0" }, "materials": { "metalRed": "#8a7cf0" } },
+    "snare":  { "swatches": { "14,2": "#9aab45", "15,2": "#9aab45", "4,1": "#9aab45", "5,1": "#9aab45" } },
+    "flak":   { "swatches": { "14,2": "#2a9d8f", "15,2": "#2a9d8f", "4,1": "#2a9d8f", "5,1": "#2a9d8f" }, "materials": { "metalRed": "#2a9d8f" } }
+  },
+
+  "stacks": {
+    "round1":  ["tower-round-base", "tower-round-bottom-a", "tower-round-top-a"],
+    "round2":  ["tower-round-base", "tower-round-bottom-a", "tower-round-middle-a", "tower-round-top-a"],
+    "round3":  ["tower-round-base", "tower-round-bottom-b", "tower-round-middle-a", "tower-round-middle-b", "tower-round-top-c"],
+    "roundB1": ["tower-round-base", "tower-round-bottom-c", "tower-round-top-b"],
+    "roundB2": ["tower-round-base", "tower-round-bottom-c", "tower-round-middle-c", "tower-round-top-b"],
+    "roundB3": ["tower-round-base", "tower-round-bottom-c", "tower-round-middle-c", "tower-round-middle-b", "tower-round-top-c"],
+    "square1": ["tower-square-bottom-a", "tower-square-top-a"],
+    "square2": ["tower-square-bottom-a", "tower-square-middle-a", "tower-square-top-a"],
+    "square3": ["tower-square-bottom-b", "tower-square-middle-a", "tower-square-middle-b", "tower-square-top-b"]
+  },
+
+  "sprites": [
+    { "name": "gun_body_1", "palette": "gun", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round1"] },
+    { "name": "gun_body_2", "palette": "gun", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round2"] },
+    { "name": "gun_body_3", "palette": "gun", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round3"] },
+    { "name": "gun_head", "palette": "gun", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "weapon-turret", "scale": 1.25 }] },
+
+    { "name": "cannon_body_1", "palette": "cannon", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square1"] },
+    { "name": "cannon_body_2", "palette": "cannon", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square2"] },
+    { "name": "cannon_body_3", "palette": "cannon", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square3"] },
+    { "name": "cannon_head", "palette": "cannon", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "weapon-cannon", "scale": 1.25 }] },
+
+    { "name": "rocket_body_1", "palette": "rocket", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB1"] },
+    { "name": "rocket_body_2", "palette": "rocket", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB2"] },
+    { "name": "rocket_body_3", "palette": "rocket", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB3"] },
+    { "name": "rocket_head", "palette": "rocket", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "space:turret_double", "scale": 0.8, "center": true }] },
+
+    { "name": "frost_body_1", "palette": "frost", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB1"] },
+    { "name": "frost_body_2", "palette": "frost", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB2"] },
+    { "name": "frost_body_3", "palette": "frost", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@roundB3"] },
+    { "name": "frost_head", "palette": "frost", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "space:turret_single", "scale": 0.8, "center": true }] },
+
+    { "name": "fear_body_1", "palette": "fear", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square1"] },
+    { "name": "fear_body_2", "palette": "fear", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square2"] },
+    { "name": "fear_body_3", "palette": "fear", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square3"] },
+    { "name": "fear_head", "palette": "fear", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "space:satelliteDish_large", "scale": 0.7, "center": true }] },
+
+    { "name": "tesla_body_1", "palette": "tesla", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round1"] },
+    { "name": "tesla_body_2", "palette": "tesla", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round2"] },
+    { "name": "tesla_body_3", "palette": "tesla", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@round3"] },
+    { "name": "tesla_head", "palette": "tesla", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "tower-round-crystals", "scale": 0.9 }] },
+
+    { "name": "snare_body_1", "palette": "snare", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square1"] },
+    { "name": "snare_body_2", "palette": "snare", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square2"] },
+    { "name": "snare_body_3", "palette": "snare", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square3"] },
+    { "name": "snare_head", "palette": "snare", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "weapon-catapult", "scale": 1.15 }] },
+
+    { "name": "flak_body_1", "palette": "flak", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square1"] },
+    { "name": "flak_body_2", "palette": "flak", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square2"] },
+    { "name": "flak_body_3", "palette": "flak", "scale": 0.8, "size": [64, 144], "anchor": [32, 32], "parts": ["@square3"] },
+    { "name": "flak_head", "palette": "flak", "size": [72, 72], "anchor": [36, 28], "yaw": 90, "rotations": 32, "shadow": false,
+      "parts": [{ "model": "weapon-ballista", "scale": 1.2 }] },
+
+    { "name": "soldier", "palette": "alien", "size": [64, 64], "anchor": [32, 22], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:alien", "scale": 0.7, "center": true }] },
+    { "name": "scout", "palette": "alien", "size": [64, 64], "anchor": [32, 26], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:rover", "scale": 1.8, "center": true }] },
+    { "name": "moto", "palette": "alien", "size": [64, 64], "anchor": [32, 28], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:craft_racer", "scale": 0.42, "center": true, "y": 0.08 }] },
+    { "name": "armored", "palette": "alien", "size": [72, 72], "anchor": [36, 30], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:craft_speederB", "scale": 0.4, "center": true, "y": 0.08 }] },
+    { "name": "tank", "palette": "alien", "size": [72, 72], "anchor": [36, 30], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:craft_miner", "scale": 0.42, "center": true, "y": 0.06 }] },
+    { "name": "heavy_tank", "palette": "alien", "size": [88, 88], "anchor": [44, 36], "yaw": 90, "rotations": 16,
+      "parts": [{ "model": "space:craft_cargoB", "scale": 0.55, "center": true, "y": 0.06 }] },
+
+    { "name": "bomber", "palette": "alien", "size": [64, 64], "anchor": [32, 26], "shadow": false,
+      "parts": [{ "model": "enemy-ufo-a", "scale": 0.7 }] },
+    { "name": "jet", "palette": "alien", "size": [48, 48], "anchor": [24, 20], "shadow": false,
+      "parts": [{ "model": "enemy-ufo-c", "scale": 0.5 }] },
+    { "name": "sky_fortress", "palette": "alien", "size": [96, 96], "anchor": [48, 38], "yaw": 90, "rotations": 16, "shadow": false,
+      "parts": [{ "model": "enemy-ufo-d-weapon", "scale": 1.15 }] },
+    { "name": "bomber_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [64, 64], "parts": [{ "model": "enemy-ufo-a", "scale": 0.7 }] },
+    { "name": "jet_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [48, 48], "parts": [{ "model": "enemy-ufo-c", "scale": 0.5 }] },
+    { "name": "sky_fortress_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [96, 96], "parts": [{ "model": "enemy-ufo-d", "scale": 1.15 }] },
+
+    { "name": "proj_bullet", "pitchDeg": 0, "size": [24, 24], "yaw": 90, "shadow": false,
+      "parts": [{ "model": "weapon-ammo-bullet", "scale": 0.8 }] },
+    { "name": "proj_cannonball", "pitchDeg": 0, "size": [24, 24], "shadow": false,
+      "parts": [{ "model": "weapon-ammo-cannonball", "scale": 0.8 }] },
+    { "name": "proj_arrow", "pitchDeg": 0, "size": [40, 24], "yaw": 90, "shadow": false,
+      "parts": [{ "model": "weapon-ammo-arrow", "scale": 0.9 }] },
+    { "name": "proj_boulder", "pitchDeg": 0, "size": [24, 24], "shadow": false,
+      "parts": [{ "model": "weapon-ammo-boulder", "scale": 0.7 }] }
+  ]
+}

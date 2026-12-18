@@ -75,6 +75,8 @@ core/                the game: all logic and screens, platform-independent
     effects/  audio/ visual effects, sound playback
   src/test/java/     JUnit 5 tests
 lwjgl3/              desktop launcher (window, icons, packaging)
+tools/               development tools (not shipped): the 3D-to-sprite renderer (gradlew renderSprites)
+assets-src/          render.json (sprite styles) + downloaded 3D kits (kits ignored by git)
 raw/                 downloaded asset packs (ignored by git)
 ```
 

@@ -9,6 +9,7 @@ How the code is organised, and the reasons behind the main decisions. Package na
 |---|---|
 | `core` | The whole game. Depends only on libGDX (plus FreeType), so it could run on other platforms. |
 | `lwjgl3` | The desktop launcher: `Lwjgl3Launcher` opens the window and starts `TowerDefenseGame`. Also holds packaging (Construo) settings. |
+| `tools` | Development tools, never shipped. `tools.sprites.SpriteRenderer` (`gradlew renderSprites`) renders 3D models into 2D sprites in our own style, see below. |
 
 ## Big picture: model, view, data
 
@@ -127,6 +128,31 @@ duplicates edge pixels into the padding to avoid seams on rotated sprites.
 
 The Tiled map uses its own tileset texture (`assets/tiles/terrain.png`), drawn by `OrthogonalTiledMapRenderer`
 with our shared batch.
+
+### 3D-rendered sprites (`tools` module, "meadow" style)
+
+`gradlew renderSprites` turns free 3D models (OBJ) into the 2D sprites of the new look. Everything is set in
+`assets-src/render.json`:
+- **kits**: model folders. The Tower Defense Kit colours models from one swatch image (`colormap`), the
+  Space Kit uses one flat colour per named material; a part names its model `"kit:model"` (`td` is default).
+- **styles**: camera tilt (35° "3/4 view"), cel-shading bands, the palette (`swatches` for colormap kits,
+  `materials` for material kits), crease/overlap lines, outline, drop shadow. `meadow` is the game's style.
+- **palettes**: named colour accents per sprite: `alien` for every enemy (indigo hulls, violet glow, mint
+  domes), one accent per tower (coral Gun, blue Cannon, icy Frost, ...).
+- **stacks**: shared tower bodies (`round1..3`, `roundB1..3`, `square1..3`): the tower grows with each level.
+- **sprites**: per sprite its parts (scale, turn, offset, centring), size, anchor (where the ground point
+  under it lands), `rotations` (32 for turret heads, 16 for ground enemies; frames `name_00`, `name_01`, ...
+  which the atlas groups into one list), `shadowOnly` (ground shadows for flyers), colour accents.
+
+Output: PNGs in `assets-raw/sprites/r3d/` (packed with the rest; region names `r3d/<name>`, one 2048 atlas
+page thanks to `combineSubdirectories`) and `assets/data/sprites3d.json`, the manifest the game reads: per
+sprite its size, origin (the ground point under it, in pixels from the bottom-left), frame count and `top`
+(how far above the origin the top of a tower body appears: where its head goes). Heads are rendered on
+their own, small, and drawn at `body top`, so the atlas needs one head set per tower, not one per level.
+
+It is a small software renderer (`Rasterizer`: orthographic camera, depth buffer, flat normals;
+`Finisher`: lines, outline, supersampling, shadow), so it needs no GPU or Blender and gives the same pixels
+everywhere. The kits themselves are not in git (download them again, see CREDITS.md); the rendered PNGs are.
 
 ## Resource ownership (GPU memory)
 

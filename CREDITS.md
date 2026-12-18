@@ -19,8 +19,10 @@ All third-party assets are by **Kenney** ([kenney.nl](https://kenney.nl)) under
 | Sci-Fi Sounds | shots, hits, explosions | https://kenney.nl/assets/sci-fi-sounds |
 | Interface Sounds | clicks, build, upgrade, sell, errors | https://kenney.nl/assets/interface-sounds |
 | Music Jingles | victory and defeat jingles | https://kenney.nl/assets/music-jingles |
+| Tower Defense Kit (3D, v2.1) | towers, turret heads, UFOs, projectiles (rendered by `gradlew renderSprites`, recoloured and re-shaded by our renderer) | https://kenney.nl/assets/tower-defense-kit |
+| Space Kit (3D, v2.0) | alien ground units, the Rocket/Frost/Fear turret heads (rendered the same way) | https://kenney.nl/assets/space-kit |
 
-The license files ship inside the downloaded packs (`raw/<pack>/License.txt`); the Kenney Fonts download
+The license files ship inside the downloaded packs (`raw/<pack>/License.txt`, `assets-src/<kit>/License.txt`); the Kenney Fonts download
 contains no license file, its CC0 license is stated on the pack's page above.
 
 Modifications:

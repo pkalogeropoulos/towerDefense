@@ -29,8 +29,9 @@ tasks.register('packTextures') {
   outputs.dir(output)
   doLast {
     def settings = new TexturePacker.Settings()
-    settings.maxWidth = 1024
-    settings.maxHeight = 1024
+    // 2048: room for the 3D-rendered sprites (32 angles per turret head, 16 per enemy; see tools/).
+    settings.maxWidth = 2048
+    settings.maxHeight = 2048
     // 2px gap between images, filled with copies of their edge pixels ("duplicatePadding"), so filtering
     // never samples a neighbour's pixels: that is what causes thin lines around scaled/rotated sprites.
     settings.paddingX = 2
@@ -42,10 +43,14 @@ tasks.register('packTextures') {
     // Keep each image's full 64x64 frame, so our pivot measurements (e.g. HEAD_PIVOT_Y) stay valid.
     settings.stripWhitespaceX = false
     settings.stripWhitespaceY = false
+    // Pack sub-folders (r3d/: the 3D-rendered sprites) into the same texture; region names keep the folder ("r3d/gun_head").
+    settings.combineSubdirectories = true
     delete(output)
     TexturePacker.process(settings, input.path, output.path, 'sprites')
   }
 }
+// "gradlew renderSprites packTextures" must render first, then pack what was rendered.
+tasks.named('packTextures') { mustRunAfter ':tools:renderSprites' }
 
 allprojects {
   apply plugin: 'eclipse'

@@ -1,0 +1,32 @@
+// Development tools. Nothing here ships with the game.
+//
+// renderSprites: turns the 3D models in assets-src into 2D sprites with OUR look (camera, cel shading,
+// palette, outlines, shadows), all set in assets-src/render.json. See SpriteRenderer.
+eclipse.project.name = appName + '-tools'
+
+dependencies {
+  // Only for its JSON reader (pure Java, no graphics needed).
+  implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+
+  testImplementation platform("org.junit:junit-bom:$junitVersion")
+  testImplementation "org.junit.jupiter:junit-jupiter"
+  testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+test {
+  useJUnitPlatform()
+  testLogging { events "failed"; exceptionFormat "full" }
+}
+
+// gradlew renderSprites                      -> writes into the output folder named in render.json
+// gradlew renderSprites --args="<job> <out>" -> another job file or output folder
+tasks.register('renderSprites', JavaExec) {
+  group = 'build'
+  description = 'Renders the 3D models in assets-src into 2D sprites (see assets-src/render.json)'
+  mainClass = 'io.github.pkalogerop.towerDefense.tools.sprites.SpriteRenderer'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.projectDir
+  args = ['assets-src/render.json']
+  // The renderer draws in software and keeps big buffers for 32-angle sprite sets.
+  maxHeapSize = '1g'
+}
