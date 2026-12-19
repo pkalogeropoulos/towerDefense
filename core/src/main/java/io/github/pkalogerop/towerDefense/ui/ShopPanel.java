@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -57,6 +58,9 @@ public class ShopPanel extends Group {
     private static final float CARD_HEIGHT = 118f;
     private static final String INFO_HINT = "Hover a tower to see what it does.";
 
+    private final UiSkin skin;
+    /** The arrow on the tab: which way the panel will slide. */
+    private final Image tabArrow;
     private final Map<TowerType, Card> cards = new LinkedHashMap<>();
     private final TextButton tab;
     private final Label info;
@@ -139,8 +143,14 @@ public class ShopPanel extends Group {
         addActor(body);
 
         // The tab: always visible, even when the body has slid off-screen to the right.
-        tab = new TextButton("", skin, "small");
+        tab = new TextButton("Tab", skin, "small");
         tab.setBounds(-TAB_WIDTH, HEIGHT - TAB_HEIGHT - 12, TAB_WIDTH, TAB_HEIGHT);
+        // An arrow icon above the "Tab" text (the font has no arrow glyphs).
+        this.skin = skin;
+        tabArrow = new Image(skin.getDrawable("icon-arrow-right"));
+        tab.clearChildren();
+        tab.add(tabArrow).size(16).row();
+        tab.add(tab.getLabel());
         tab.addListener(new ChangeListener() {
             @Override
             public void changed(ChangeEvent event, Actor actor) {
@@ -210,8 +220,8 @@ public class ShopPanel extends Group {
         return shownOpen ? WORLD_WIDTH - WIDTH : WORLD_WIDTH;
     }
 
-    /** ">" pushes the panel away, "<" pulls it in; "Tab" reminds of the shortcut. */
+    /** An arrow to the right pushes the panel away, to the left pulls it in; "Tab" reminds of the shortcut. */
     private void updateTabText() {
-        tab.setText((shownOpen ? ">" : "<") + "\nTab");
+        tabArrow.setDrawable(skin.getDrawable(shownOpen ? "icon-arrow-right" : "icon-arrow-left"));
     }
 }

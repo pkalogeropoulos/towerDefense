@@ -13,7 +13,6 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -23,11 +22,10 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
-import com.badlogic.gdx.maps.MapLayers;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.art.MapDrawing;
 import io.github.pkalogerop.towerDefense.art.Palette;
 import io.github.pkalogerop.towerDefense.art.Sprite;
-import io.github.pkalogerop.towerDefense.art.SpriteManifest;
 import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
 import io.github.pkalogerop.towerDefense.effects.CloudShadows;
@@ -126,8 +124,8 @@ public class GameScreen extends BaseScreen {
     /** The glaze shimmers a little (plus or minus this much, this many times per second) so it catches the eye. */
     private static final float FROST_SHIMMER = 0.12f, FROST_SHIMMER_SPEED = 2.5f;
 
-    /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
-    private static final String ATLAS_FILE = "atlas/sprites.atlas";
+    /** All sprites: the game's shared atlas (packed by packTextures, loaded once in TowerDefenseGame). */
+    private static final String ATLAS_FILE = TowerDefenseGame.ATLAS_FILE;
     // Effect sprites (view only, not in the data files): atlas region names.
     private static final String FX_FLASH = "fx_flash";
     private static final String FX_SPARK = "fx_spark";
@@ -183,7 +181,7 @@ public class GameScreen extends BaseScreen {
     private final List<RoadMarks.Mark> roadMarks;
 
     /**
-     * One texture holding every sprite, plus where each one is. This screen loaded it, so it disposes it.
+     * One texture holding every sprite, plus where each one is: the game's, shared (not disposed here).
      * Drawing only from this texture lets the SpriteBatch draw all sprites without switching textures.
      */
     private final TextureAtlas atlas;
@@ -191,8 +189,6 @@ public class GameScreen extends BaseScreen {
     private final Map<String, TextureRegion> regions = new HashMap<>();
     /** Towers, enemies and projectiles: 3D-rendered sprites (with angle frames) and older 2D ones. */
     private final Sprites sprites;
-    /** Map layers drawn as tiles: all but the decorations, which are drawn as standing sprites instead. */
-    private final int[] tileLayers;
     /** Towers, ground enemies and decorations of this frame, sorted back to front (reused, no garbage per frame). */
     private final List<Object> depthSorted = new ArrayList<>();
     /**
@@ -269,17 +265,16 @@ public class GameScreen extends BaseScreen {
         world = new GameWorld(level.getPaths(), level, data.waves(),
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
         roadMarks = RoadMarks.compute(level.getPaths(), data.waves(), MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
-        tileLayers = tileLayers(level);
         clouds = new CloudShadows(levelIndex, CLOUD_COUNT, MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
 
-        atlas = new TextureAtlas(ATLAS_FILE);
-        sprites = new Sprites(atlas, SpriteManifest.load(Gdx.files.internal(SpriteManifest.FILE)));
+        atlas = game.atlas;
+        sprites = game.sprites;
         List<String> names = new ArrayList<>();
         for (EnemyType type : game.content.enemies()) {
             if (type.trailSprite() != null) names.add(type.trailSprite());
         }
         names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST, FX_CLOUD, NET_SPRITE));
-        try {
+        try { // (a level that fails here has loaded its map: free it before passing the error on)
             for (String name : names) {
                 TextureRegion region = atlas.findRegion(name);
                 if (region == null) {
@@ -297,7 +292,7 @@ public class GameScreen extends BaseScreen {
             for (EnemyType type : game.content.enemies()) type.sprites().forEach(sprites::get);
             for (Level.Decor d : level.getDecor()) sprites.get(d.sprite());
         } catch (RuntimeException e) {
-            atlas.dispose();
+            level.dispose();
             throw e;
         }
 
@@ -884,49 +879,20 @@ public class GameScreen extends BaseScreen {
     /** Map y of something in the depth-sorted list: its ground point. */
     private static float depthY(Object o) {
         if (o instanceof Tower t) return t.getPosition().y;
-        if (o instanceof Level.Decor d) return d.row() * TILE_SIZE + TILE_SIZE / 2f;
+        if (o instanceof Level.Decor d) return MapDrawing.depthY(d);
         return ((Enemy) o).getPosition().y;
     }
 
-    /** Indexes of the map's tile layers to draw as tiles: every tile layer except the decorations. */
-    private static int[] tileLayers(Level level) {
-        MapLayers layers = level.getMap().getLayers();
-        List<Integer> keep = new ArrayList<>();
-        for (int i = 0; i < layers.size(); i++) {
-            if (!(layers.get(i) instanceof TiledMapTileLayer)) continue; // e.g. the path objects
-            if (!Level.DECOR_LAYER.equals(layers.get(i).getName()) || level.getDecor().isEmpty()) keep.add(i);
-        }
-        return keep.stream().mapToInt(Integer::intValue).toArray();
-    }
-
-    /**
-     * The map's ground: every tile drawn into its 64 x 64 cell. The tileset's images have more pixels than that
-     * (sharp on big screens), so they are drawn at the grid size, not at their pixel size, which is what libGDX's
-     * own map renderer would do.
-     */
+    /** The map's ground tiles (decorations are drawn as standing sprites, see MapDrawing). */
     private void drawGround() {
-        MapLayers layers = level.getMap().getLayers();
         game.batch.begin();
-        for (int index : tileLayers) {
-            TiledMapTileLayer layer = (TiledMapTileLayer) layers.get(index);
-            for (int row = 0; row < MAP_ROWS; row++) {
-                for (int col = 0; col < MAP_COLS; col++) {
-                    TiledMapTileLayer.Cell cell = layer.getCell(col, row);
-                    if (cell == null || cell.getTile() == null) continue;
-                    game.batch.draw(cell.getTile().getTextureRegion(), col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-                }
-            }
-        }
+        MapDrawing.drawGround(game.batch, level);
         game.batch.end();
     }
 
-    /**
-     * A decoration, standing on its tile. Each tile turns its decoration by a different quarter turn (fixed per
-     * tile), so a row of the same tree doesn't look copy-pasted.
-     */
+    /** A decoration, standing on its tile. */
     private void drawDecor(Level.Decor d) {
-        float angle = 90f * ((d.col() * 7 + d.row() * 3) % 4);
-        sprites.get(d.sprite()).draw(game.batch, d.col() * TILE_SIZE + TILE_SIZE / 2f, d.row() * TILE_SIZE + TILE_SIZE / 2f, angle);
+        MapDrawing.drawDecor(game.batch, sprites, d);
     }
 
     /** An aircraft's soft shadow on the ground, a little down-right of it (sun from the top left). */
@@ -1241,6 +1207,5 @@ public class GameScreen extends BaseScreen {
         if (game.profiler.isEnabled() && debugPanel.isVisible()) game.profiler.disable(); // only if WE turned it on
         super.dispose();       // the stage
         level.dispose();       // frees the map and its tileset texture
-        atlas.dispose();       // the one sprite texture
     }
 }

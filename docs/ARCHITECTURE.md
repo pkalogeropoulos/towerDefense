@@ -100,9 +100,14 @@ fall through to the map.
 
 ## UI (Scene2D)
 
-- `ui.UiSkin` is the style sheet, built in code: FreeType fonts (rendered at 2× and drawn at half size, so
-  they stay sharp when the window is larger), 9-patch panel and button backgrounds generated from tiny
-  pixmaps, slider/checkbox styles, a code-drawn star. Screens only refer to style names.
+- `ui.UiSkin` is the style sheet, built in code, in the meadow palette: FreeType fonts (rendered at 2× and
+  drawn at half size, so they stay sharp when the window is larger); rounded 9-patch backgrounds drawn at 4×
+  with mipmaps (deep navy panels; coral "toy" buttons with a darker lip, pushed in when pressed; slate small
+  buttons; teal for checked); a gold slider knob; code-drawn star, coin, heart and arrow icons (the font has
+  no arrow glyphs). Screens only refer to style names.
+- The title screen and level select draw a living meadow behind the UI (`screens.MenuBackdrop`: a real map,
+  towers turning to follow aliens marching along its roads, UFOs with shadows, clouds, under a navy veil).
+  Level cards show a picture of their map (`previews/<map>` in the atlas, made by `gradlew mapPreviews`).
 - `Hud` (top bar), `ShopPanel` (tower shop, right side), `TowerPanel` (selected tower), `GameOverPanel`
   (result), `PausePanel`, `SettingsPanel` are Tables (ShopPanel is a Group, so its tab can stick out to the left). They never touch the world: buttons call back into the screen (lambdas/method references).
 - Labels are only updated when their value changes (`setText` re-lays out text; doing it every frame for
@@ -187,9 +192,10 @@ each has exactly one owner that calls `dispose()`:
 
 | Owner | Resources |
 |---|---|
-| `TowerDefenseGame` | `SpriteBatch`, `ShapeRenderer`, `UiSkin` (fonts + UI textures), `SoundBank` |
+| `TowerDefenseGame` | `SpriteBatch`, `ShapeRenderer`, `UiSkin` (fonts + UI textures), `SoundBank`, the sprite `TextureAtlas` (shared by the battle, the menu backdrop and the level previews) |
 | each screen (`BaseScreen`) | its `Stage` (which does not own the shared batch) |
-| `GameScreen` | `Level` (map + tileset texture), sprite `TextureAtlas`, map renderer |
+| `GameScreen` | `Level` (map + tileset texture) |
+| `MainMenuScreen`, `LevelSelectScreen` | their `MenuBackdrop` (a `Level`) |
 
 `TowerDefenseGame.changeScreen(next)` switches screens and disposes the old one after the current frame
 (`postRunnable`), because it is usually called from inside the old screen.

@@ -67,3 +67,15 @@ tasks.register('decorateMaps', JavaExec) {
   workingDir = rootProject.projectDir
   args = ['assets/tiles/meadow.tsx'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
 }
+
+// Small pictures of every map for the level select cards, into the sprite atlas sources (previews/<map>.png).
+// Re-run after changing a map, then packTextures.
+tasks.register('mapPreviews', JavaExec) {
+  group = 'build'
+  description = 'Draws a preview of every map into assets-raw/sprites/previews (see MapPreviews)'
+  mainClass = 'io.github.pkalogerop.towerDefense.tools.maps.MapPreviews'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.projectDir
+  // 440 px wide: twice the 220 units a card shows, like all our art (sharp on big screens).
+  args = ['assets/tiles/meadow.tsx', 'assets-raw/sprites/previews', '440'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
+}

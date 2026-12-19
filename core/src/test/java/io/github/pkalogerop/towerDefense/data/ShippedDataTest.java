@@ -191,6 +191,18 @@ class ShippedDataTest {
         }
     }
 
+    /** Every level card shows its map: each map needs its picture in the atlas (gradlew mapPreviews packTextures). */
+    @Test
+    void everyMapHasAPreviewInTheAtlas() throws Exception {
+        GameContent content = shippedContent();
+        Set<String> regions = atlasRegions();
+        for (LevelInfo info : ContentLoader.parseLevelList(read(ContentLoader.LEVELS_FILE), ContentLoader.LEVELS_FILE)) {
+            String map = ContentLoader.parseLevel(read(info.file()), info.file(), content).mapFile();
+            String name = map.substring(map.lastIndexOf('/') + 1).replace(".tmx", "");
+            assertTrue(regions.contains("previews/" + name), "no preview of " + map + ": run gradlew mapPreviews packTextures");
+        }
+    }
+
     /** Tile id to its Tiled properties, from a .tsx file. */
     private static Map<Integer, Map<String, String>> tileProperties(String tsx) throws Exception {
         var doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Path.of(tsx).toFile());

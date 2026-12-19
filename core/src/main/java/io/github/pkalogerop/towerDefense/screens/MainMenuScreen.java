@@ -5,20 +5,33 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.InputProcessor;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.ui.Container;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Stack;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
 import io.github.pkalogerop.towerDefense.ui.SettingsPanel;
+import io.github.pkalogerop.towerDefense.ui.UiSkin;
 
-/** The first screen: title plus Play / Settings / Quit (also Enter / Esc). */
+/**
+ * The first screen: the title over a living meadow (see {@link MenuBackdrop}), plus Play / Settings / Quit
+ * (also Enter / Esc).
+ */
 public class MainMenuScreen extends BaseScreen {
 
+    /** How much the backdrop is dimmed behind the title and buttons. */
+    private static final float VEIL = 0.35f;
+
     private final SettingsPanel settingsPanel;
+    private final MenuBackdrop backdrop;
+    /** The title and buttons: hidden while the settings are open, so the dialog stands alone. */
+    private final Table root;
 
     public MainMenuScreen(TowerDefenseGame game) {
         super(game);
+        backdrop = new MenuBackdrop(game, VEIL);
 
         TextButton play = button("Play  [Enter]", this::play);
         TextButton settings = button("Settings", this::openSettings);
@@ -26,9 +39,12 @@ public class MainMenuScreen extends BaseScreen {
 
         // A Table lays out its children in rows and cells, a bit like CSS grid/flexbox.
         // setFillParent(true) = the table covers the whole stage; its content is centred by default.
-        Table root = new Table();
+        root = new Table();
         root.setFillParent(true);
-        root.add(new Label("TOWER DEFENSE", game.skin, "title")).padBottom(50).row(); // row() = next line
+        root.add(title("TOWER DEFENSE")).row(); // row() = next line
+        Label subtitle = new Label("ALIEN INVASION", game.skin, "heading");
+        subtitle.setColor(UiSkin.GOLD);
+        root.add(subtitle).padTop(4).padBottom(46).row();
         root.add(play).width(260).height(52).padBottom(14).row();
         root.add(settings).width(260).height(52).padBottom(14).row();
         root.add(quit).width(260).height(52);
@@ -36,6 +52,16 @@ public class MainMenuScreen extends BaseScreen {
 
         settingsPanel = new SettingsPanel(game, this::closeSettings);
         stage.addActor(settingsPanel);
+    }
+
+    /** The title with a navy drop shadow (the same text, offset, behind it), so it reads over the meadow. */
+    private Stack title(String text) {
+        Label shadow = new Label(text, game.skin, "title-shadow");
+        Container<Label> offset = new Container<>(shadow);
+        offset.padLeft(5).padTop(6); // down-right, like the sprites' shadows
+        Container<Label> front = new Container<>(new Label(text, game.skin, "title"));
+        front.padRight(5).padBottom(6);
+        return new Stack(offset, front);
     }
 
     private TextButton button(String text, Runnable action) {
@@ -55,11 +81,13 @@ public class MainMenuScreen extends BaseScreen {
     }
 
     private void openSettings() {
+        root.setVisible(false);
         settingsPanel.open();
     }
 
     private void closeSettings() {
         settingsPanel.close();
+        root.setVisible(true);
     }
 
     /** Keyboard shortcuts. Only reached for keys the UI didn't consume (see BaseScreen.show()). */
@@ -87,11 +115,17 @@ public class MainMenuScreen extends BaseScreen {
 
     @Override
     protected void update(float delta) {
-        // Nothing to update: the buttons react to events.
+        backdrop.update(delta); // the buttons react to events by themselves
     }
 
     @Override
     protected void draw() {
-        // Nothing but the UI, which BaseScreen draws.
+        backdrop.draw(game.batch, game.shapes); // the UI comes on top, drawn by BaseScreen
+    }
+
+    @Override
+    public void dispose() {
+        super.dispose();
+        backdrop.dispose();
     }
 }

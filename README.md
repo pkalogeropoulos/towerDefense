@@ -20,6 +20,8 @@ and clear every level with as many lives (stars) as you can.
 - Art: an alien invasion of a meadow, in a 3/4 view. Towers and enemies are free 3D models rendered into
   sprites in our own style (`gradlew renderSprites`); towers grow taller with every upgrade, turrets and units
   turn through pre-rendered angles, aircraft fly above their shadows
+- A title screen and level select over a living meadow (towers tracking marching aliens, UFOs, drifting
+  clouds); level cards show a picture of their map; HUD with coin and heart icons, rounded meadow-palette UI
 - All gameplay numbers in JSON files (`assets/data/`), reloadable in-game with **F5**
 - Sound effects, muzzle flashes, hit sparks, scorch marks, floating gold text
 - 1×/2× game speed, pause menu, settings (volume, fullscreen), saved progress

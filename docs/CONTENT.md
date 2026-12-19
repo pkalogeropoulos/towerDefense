@@ -180,6 +180,10 @@ tile wide and pieces join seamlessly; parallel roads may touch. The 17 shipped m
 2D tileset by `gradlew tools:convertMaps` (`tools.maps.MapConverter`), which rebuilds every road from the
 ground paths; it skips maps that already use the meadow tileset.
 
+**Level previews:** each level card shows its map. After changing a map, run `gradlew tools:mapPreviews
+packTextures` (`tools.maps.MapPreviews` draws `assets-raw/sprites/previews/<map>.png`); `ShippedDataTest`
+fails if a level's map has no preview.
+
 **Ground variety:** `gradlew tools:decorateMaps` (`tools.maps.MapDecorator`) sprinkles the ground variants over
 about a third of every map's plain ground, never the same variant next to itself. It is seeded by the map's
 file name (the same map always looks the same) and resets variants first, so run it again after editing a map

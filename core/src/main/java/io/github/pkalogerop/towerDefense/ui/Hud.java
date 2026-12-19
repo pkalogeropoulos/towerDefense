@@ -3,6 +3,7 @@ package io.github.pkalogerop.towerDefense.ui;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
@@ -46,10 +47,12 @@ public class Hud extends Table {
         livesLabel.setColor(UiSkin.LIVES);
         waveLabel = new Label("", skin);
 
-        // Left: status.
-        add(goldLabel).width(110).left();
-        add(livesLabel).width(95).left();
-        add(waveLabel).width(95).left();
+        // Left: status. Each number gets room for 4 digits, so the bar doesn't jump when numbers grow.
+        add(new Image(skin.getDrawable("icon-coin"))).padRight(8);
+        add(goldLabel).width(80).left().padRight(18);
+        add(new Image(skin.getDrawable("icon-heart"))).padRight(8);
+        add(livesLabel).width(56).left().padRight(18);
+        add(waveLabel).minWidth(140).left();
         // Middle: an empty cell that takes all spare width, pushing the rest to the right. Free space for
         // later (e.g. a preview of the next wave).
         add().expandX();
@@ -94,11 +97,11 @@ public class Hud extends Table {
         }
         if (world.getGold() != shownGold) {
             shownGold = world.getGold();
-            goldLabel.setText("Gold " + shownGold);
+            goldLabel.setText(String.valueOf(shownGold));
         }
         if (world.getLives() != shownLives) {
             shownLives = world.getLives();
-            livesLabel.setText("Lives " + shownLives);
+            livesLabel.setText(String.valueOf(shownLives));
         }
         if (world.getWaveNumber() != shownWave) {
             shownWave = world.getWaveNumber();

@@ -4,8 +4,11 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.profiling.GLProfiler;
+import io.github.pkalogerop.towerDefense.art.SpriteManifest;
+import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.audio.SoundBank;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
 import io.github.pkalogerop.towerDefense.data.GameContent;
@@ -38,6 +41,9 @@ public class TowerDefenseGame extends Game {
      */
     public static final boolean UNLOCK_ALL_LEVELS = true;
 
+    /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
+    public static final String ATLAS_FILE = "atlas/sprites.atlas";
+
     /** Unique prefix for this game's saved files (Preferences are shared by all libGDX apps of a user). */
     private static final String SAVE_PREFIX = "io.github.pkalogerop.towerDefense.";
 
@@ -60,12 +66,21 @@ public class TowerDefenseGame extends Game {
     public Settings settings;
     /** Unlocked levels and stars, saved to Preferences. */
     public Progress progress;
+    /**
+     * Every sprite image in one texture (assets/atlas, built by packTextures), loaded once for the whole game:
+     * the battle, the title screen backdrop and the level previews all draw from it.
+     */
+    public TextureAtlas atlas;
+    /** Towers, enemies, decorations and effects by name: 3D-rendered sprites and plain images (see Sprites). */
+    public Sprites sprites;
 
     @Override
     public void create() {
         batch = new SpriteBatch();
         shapes = new ShapeRenderer();
         skin = new UiSkin();
+        atlas = new TextureAtlas(ATLAS_FILE);
+        sprites = new Sprites(atlas, SpriteManifest.load(Gdx.files.internal(SpriteManifest.FILE)));
         content = ContentLoader.loadContent(); // invalid data stops the game here, with a precise message
         sounds = new SoundBank();
         profiler = new GLProfiler(Gdx.graphics);
@@ -106,5 +121,6 @@ public class TowerDefenseGame extends Game {
         shapes.dispose();
         skin.dispose();
         sounds.dispose();
+        atlas.dispose();
     }
 }

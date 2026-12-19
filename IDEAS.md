@@ -47,7 +47,7 @@ Tick or delete entries as they're done or dropped.
 - [x] 2c: maps in the new style (rendered road tiles, converter for all 17 maps, 3D decorations)
 - [x] 2d-1: effects, projectiles and on-map markers in the toon style; hit flash, screen shake
 - [x] 2d-2: livelier maps (ground variants, drifting cloud shadows, framed edges)
-- [ ] 2d-3: HUD, shop, panels, menus in the meadow palette; title screen; map previews on level cards
+- [x] 2d-3: UI in the meadow palette, title screen and level select over a living meadow, map previews on level cards
 - [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
   flat-sprite code, the old tileset and its CREDITS notes
 - [ ] Maps: more decor kinds (fences, crates, alien wreckage), real map borders (cliffs, forest edge), ambient
@@ -70,12 +70,11 @@ Tick or delete entries as they're done or dropped.
 Suggested order: 1 -> 2 -> 3 (prototype on 2-3 maps) -> itch.io release for feedback -> 4 and 5 based on what players say.
 
 ### 1. Finish the look (redesign 2d + 2e)
-- [ ] Effects in the new style: explosions, frost sparks, Tesla orb, Snare net, Rocket missile are still flat 2D.
+- [x] Effects in the new style: explosions, frost sparks, Tesla orb, Snare net, Rocket missile are still flat 2D.
       Render them from the kits or make soft particle effects in the meadow palette; hit flashes on enemies,
       a small screen shake on big explosions.
-- [ ] Livelier maps: grass variation (flowers, darker patches, pebbles) and map borders (cliffs, fences,
-      forest edges) so the field doesn't just end.
-- [ ] UI in the meadow palette: HUD, shop, panels and menus; a title screen made from the 3D art.
+- [x] Livelier maps: ground variants, cloud shadows, framed edges (real borders: see Redesign above).
+- [x] UI in the meadow palette: HUD, shop, panels and menus; a title screen made from the 3D art.
 - [ ] Clean-up (2e): remove the old 2D art and the flat-sprite code.
 
 ### 2. Game feel ("juice")
