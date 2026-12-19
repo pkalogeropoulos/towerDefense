@@ -45,11 +45,13 @@ Tick or delete entries as they're done or dropped.
 - [x] 2a: every tower and enemy rendered from the 3D kits (`gradlew renderSprites`)
 - [x] 2b: the game draws them (3/4 view, angle frames, growing towers, flying shadows)
 - [x] 2c: maps in the new style (rendered road tiles, converter for all 17 maps, 3D decorations)
-- [ ] 2d: polish: effects, road marks, range circle, HUD and menus in the meadow palette
+- [x] 2d-1: effects, projectiles and on-map markers in the toon style; hit flash, screen shake
+- [ ] 2d-2: livelier maps (grass variation, details, map edges)
+- [ ] 2d-3: HUD, shop, panels, menus in the meadow palette; title screen; map previews on level cards
 - [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
       flat-sprite code, the old tileset and its CREDITS notes
 - [ ] Maps look a bit empty: grass variation tiles (flowers, darker patches), more decor kinds, map edges.
-- [ ] Still 2D: Rocket, Frost, Fear and Tesla projectiles, the Snare net, all effects. Render them too?
+- [ ] Settings: a "screen shake" on/off switch (accessibility).
 
 ## Roadmap to "top notch" (Dec 2026)
 Suggested order: 1 -> 2 -> 3 (prototype on 2-3 maps) -> itch.io release for feedback -> 4 and 5 based on what players say.
