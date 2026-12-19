@@ -48,7 +48,7 @@ Tick or delete entries as they're done or dropped.
 - [x] 2d-1: effects, projectiles and on-map markers in the toon style; hit flash, screen shake
 - [x] 2d-2: livelier maps (ground variants, drifting cloud shadows, framed edges)
 - [x] 2d-3: UI in the meadow palette, title screen and level select over a living meadow, map previews on level cards
-- [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
+- [x] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
   flat-sprite code, the old tileset and its CREDITS notes
 - [ ] Maps: more decor kinds (fences, crates, alien wreckage), real map borders (cliffs, forest edge), ambient
       animals or butterflies; a "cloud shadows" switch in the settings.
@@ -75,7 +75,7 @@ Suggested order: 1 -> 2 -> 3 (prototype on 2-3 maps) -> itch.io release for feed
       a small screen shake on big explosions.
 - [x] Livelier maps: ground variants, cloud shadows, framed edges (real borders: see Redesign above).
 - [x] UI in the meadow palette: HUD, shop, panels and menus; a title screen made from the 3D art.
-- [ ] Clean-up (2e): remove the old 2D art and the flat-sprite code.
+- [x] Clean-up (2e): remove the old 2D art and the flat-sprite code.
 
 ### 2. Game feel ("juice")
 - [ ] Towers bounce when built or upgraded, heads recoil when firing, enemies squash on hit.

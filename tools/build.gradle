@@ -35,17 +35,6 @@ tasks.register('renderSprites', JavaExec) {
   maxHeapSize = '1g'
 }
 
-// One-time migration (already done for the shipped maps): rewrites maps that still use the old 2D tileset
-// to the meadow tileset, rebuilding the roads from their paths. Maps already converted are skipped.
-tasks.register('convertMaps', JavaExec) {
-  group = 'build'
-  description = 'Converts assets/maps/*.tmx from the old 2D tileset to the meadow tileset (see MapConverter)'
-  mainClass = 'io.github.pkalogerop.towerDefense.tools.maps.MapConverter'
-  classpath = sourceSets.main.runtimeClasspath
-  workingDir = rootProject.projectDir
-  args = ['assets/tiles/meadow.tsx'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
-}
-
 // Redraws the effect images (explosions, sparks, puffs, rings, the Snare net, energy orbs) into
 // assets-raw/sprites in the toon style of the 3D sprites. Needs no 3D kit.
 tasks.register('drawEffects', JavaExec) {

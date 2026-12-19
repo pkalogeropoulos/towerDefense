@@ -39,6 +39,11 @@ and clear every level with as many lives (stars) as you can.
 | `gradlew lwjgl3:run` | Starts the game (packs the sprite atlas first if needed) |
 | `gradlew core:test` | Runs the unit tests (game rules, data loading, saved progress) |
 | `gradlew packTextures` | Repacks `assets-raw/sprites/*.png` into `assets/atlas/sprites.atlas` |
+| `gradlew tools:test` | Runs the art-tool tests (renderer, tileset, effects, map tools) |
+| `gradlew renderSprites` | Renders towers, enemies, decorations and the map tileset from the 3D kits in `assets-src` (needs the kits, see CREDITS) |
+| `gradlew drawEffects` | Draws the effect images, orbs and net in code |
+| `gradlew tools:decorateMaps` | Sprinkles ground variants (flowers, pebbles...) over the maps |
+| `gradlew tools:mapPreviews` | Draws the map pictures for the level cards |
 | `gradlew lwjgl3:jar` | Builds a runnable jar in `lwjgl3/build/libs/` (needs Java installed to run) |
 
 On Windows use `.\gradlew` in PowerShell, or just double-click **`run.bat`** to start the game.

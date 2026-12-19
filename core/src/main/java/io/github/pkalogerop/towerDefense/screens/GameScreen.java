@@ -103,11 +103,6 @@ public class GameScreen extends BaseScreen {
     /** Where an aircraft's shadow falls from its map position (sun from the top left). */
     private static final float FLY_SHADOW_OFFSET_X = 8f;
     private static final float FLY_SHADOW_OFFSET_Y = -6f;
-    /**
-     * Fallback for heads without a measured muzzle (old 2D heads): the head's middle, this high above the top of
-     * its tower body. Rendered heads carry the exact point where their barrel ends (see {@link #muzzle}).
-     */
-    private static final float HEAD_MIDDLE = 10f;
     /** Height of a ground enemy's middle: where shots hit it. */
     private static final float BODY_MIDDLE = 10f;
     /** Barrels foreshorten when pointing up or down the screen: cos(35 degrees), the camera tilt. */
@@ -189,7 +184,7 @@ public class GameScreen extends BaseScreen {
     private final TextureAtlas atlas;
     /** Effect images by name, looked up once (findRegion searches a list, too slow for every frame). */
     private final Map<String, TextureRegion> regions = new HashMap<>();
-    /** Towers, enemies and projectiles: 3D-rendered sprites (with angle frames) and older 2D ones. */
+    /** Towers, enemies and projectiles: 3D-rendered sprites (with angle frames) and flat images (orbs, net). */
     private final Sprites sprites;
     /** Towers, ground enemies and decorations of this frame, sorted back to front (reused, no garbage per frame). */
     private final List<Object> depthSorted = new ArrayList<>();
@@ -970,14 +965,8 @@ public class GameScreen extends BaseScreen {
      */
     private Vector2 muzzle(Tower tower, Vector2 out) {
         float top = sprites.towerBody(tower.getType().baseSprite(), tower.getLevel()).top();
-        Sprite head = sprites.get(tower.getType().headSprite());
-        float aim = tower.getAimDeg();
-        if (head.hasMuzzle()) {
-            head.muzzle(aim, TILT_COS, out);
-            return out.add(0, top);
-        }
-        float barrel = tower.getType().barrelLength();
-        return out.set(MathUtils.cosDeg(aim) * barrel, top + HEAD_MIDDLE + MathUtils.sinDeg(aim) * barrel * TILT_COS);
+        sprites.get(tower.getType().headSprite()).muzzle(tower.getAimDeg(), TILT_COS, out);
+        return out.add(0, top); // (a head without a measured muzzle fires from its mount: (0, 0))
     }
 
     /**

@@ -75,10 +75,10 @@ public final class MapDecorator {
 
     /** The map XML with its plain ground re-sprinkled with variants. */
     static String decorate(String xml, Ground ground, String seedName) {
-        int[][] g = MapConverter.layer(xml, "ground");
+        int[][] g = TmxLayers.read(xml, "ground");
         Random random = new Random(seedName.hashCode());
-        for (int r = 0; r < MapConverter.ROWS; r++) {
-            for (int c = 0; c < MapConverter.COLS; c++) {
+        for (int r = 0; r < TmxLayers.ROWS; r++) {
+            for (int c = 0; c < TmxLayers.COLS; c++) {
                 String theme = ground.themeOf().get(g[r][c]);
                 if (theme == null) continue; // a road
                 g[r][c] = ground.plain().get(theme);
@@ -90,6 +90,6 @@ public final class MapDecorator {
                 if (!allowed.isEmpty()) g[r][c] = allowed.get(random.nextInt(allowed.size()));
             }
         }
-        return MapConverter.replaceLayer(xml, "ground", g);
+        return TmxLayers.replace(xml, "ground", g);
     }
 }

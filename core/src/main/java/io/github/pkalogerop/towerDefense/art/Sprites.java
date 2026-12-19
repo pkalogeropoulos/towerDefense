@@ -11,8 +11,8 @@ import java.util.Map;
  * Finds the {@link Sprite} for a name used in the data files (towers.json, enemies.json).
  *
  * <p>A name the {@link SpriteManifest} knows is a 3D-rendered sprite ({@code r3d/<name>} in the atlas, with
- * its origin, frames and tilt from the manifest); any other name is a plain atlas image (older 2D art), drawn
- * centred and rotated. Tower bodies come in one sprite per level: {@code <base>_1}, {@code <base>_2}, ...
+ * its origin, frames and tilt from the manifest); any other name is a plain atlas image (effects, the Fear and
+ * Tesla orbs, the Snare net: see tools.effects), drawn centred and rotated. Tower bodies come in one sprite per level: {@code <base>_1}, {@code <base>_2}, ...
  *
  * <p>Sprites are built once and cached: looking up atlas regions searches a list, too slow for every frame.
  */

@@ -146,8 +146,6 @@ public final class ContentLoader {
                     sprites.string("base"), sprites.string("head"), sprites.string("projectile"),
                     t.string("fireSound"),
                     ground, air,
-                    t.optionalNumberAtLeast("headPivotY", 0, TowerType.DEFAULT_HEAD_PIVOT_Y),
-                    t.optionalNumberAtLeast("barrelLength", 0, TowerType.DEFAULT_BARREL_LENGTH),
                     t.has("description") ? t.string("description") : ""));
         }
         if (towers.isEmpty()) throw root.error("'towers' must contain at least one tower");

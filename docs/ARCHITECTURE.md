@@ -172,7 +172,7 @@ their own, small, and drawn at `body top`, so the atlas needs one head set per t
 In the game (`art` package): `SpriteManifest` reads the manifest, `Sprites` finds the `Sprite` for a data
 name (3D if the manifest has it, else a plain atlas image), and a `Sprite` draws itself at a map position
 facing an angle: tilted 3D sprites pick the closest pre-rendered frame (never rotated, so the light and the
-3/4 view stay right), flat ones (projectiles, old 2D art) are rotated. `GameScreen` draws towers and ground
+3/4 view stay right), flat ones (projectiles, effects) are rotated. `GameScreen` draws towers and ground
 enemies **back to front** (by map y) so nearer, taller things overlap what stands behind them; shots then
 fly from the muzzle (each head's measured barrel end, turned with the head) to the target's middle; aircraft come last, lifted `FLY_HEIGHT` above their
 ground shadow. All game rules still work on the flat map positions: only the drawing is 3/4.

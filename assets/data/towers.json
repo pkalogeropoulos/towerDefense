@@ -7,8 +7,6 @@
       "projectileSpeed": 8,
       "turnSpeed": 540,
       "targets": ["ground", "air"],
-      "headPivotY": 22,
-      "barrelLength": 37,
       "fireSound": "sounds/gun_shot.ogg",
       "sprites": { "base": "gun_body", "head": "gun_head", "projectile": "proj_bullet" },
       "levels": [
@@ -23,8 +21,6 @@
       "description": "Slow, heavy shells that punch through armor.",
       "projectileSpeed": 6,
       "turnSpeed": 240,
-      "headPivotY": 22,
-      "barrelLength": 37,
       "fireSound": "sounds/cannon_shot.ogg",
       "sprites": { "base": "cannon_body", "head": "cannon_head", "projectile": "proj_cannonball" },
       "levels": [
@@ -40,8 +36,6 @@
       "projectileSpeed": 5,
       "turnSpeed": 200,
       "targets": ["ground", "air"],
-      "headPivotY": 32,
-      "barrelLength": 22,
       "fireSound": "sounds/rocket_launch.ogg",
       "sprites": { "base": "rocket_body", "head": "rocket_head", "projectile": "proj_rocket" },
       "levels": [
@@ -56,8 +50,6 @@
       "description": "Little damage, but slows its target, giving your other towers more time.",
       "projectileSpeed": 7,
       "turnSpeed": 400,
-      "headPivotY": 35,
-      "barrelLength": 20,
       "fireSound": "sounds/frost_shot.ogg",
       "sprites": { "base": "frost_body", "head": "frost_head", "projectile": "proj_frost" },
       "levels": [
@@ -72,8 +64,6 @@
       "description": "Every hit throws the enemy back along the road. Bosses can't be pushed.",
       "projectileSpeed": 7,
       "turnSpeed": 360,
-      "headPivotY": 35,
-      "barrelLength": 20,
       "fireSound": "sounds/fear_shot.ogg",
       "sprites": { "base": "fear_body", "head": "fear_head", "projectile": "bullet_fear" },
       "levels": [
@@ -88,8 +78,6 @@
       "description": "Lightning that jumps from enemy to enemy down the line. Weak against armor.",
       "projectileSpeed": 30,
       "turnSpeed": 600,
-      "headPivotY": 32,
-      "barrelLength": 24,
       "fireSound": "sounds/tesla_shot.ogg",
       "sprites": { "base": "tesla_body", "head": "tesla_head", "projectile": "bullet_tesla" },
       "levels": [
@@ -104,8 +92,6 @@
       "description": "Throws nets that pin an enemy in place. Place it in front of your damage. Bosses break nets.",
       "projectileSpeed": 5,
       "turnSpeed": 360,
-      "headPivotY": 32,
-      "barrelLength": 18,
       "fireSound": "sounds/net_throw.ogg",
       "sprites": { "base": "snare_body", "head": "snare_head", "projectile": "net" },
       "levels": [
@@ -121,8 +107,6 @@
       "projectileSpeed": 10,
       "turnSpeed": 720,
       "targets": ["air"],
-      "headPivotY": 32,
-      "barrelLength": 26,
       "fireSound": "sounds/flak_launch.ogg",
       "sprites": { "base": "flak_body", "head": "flak_head", "projectile": "proj_arrow" },
       "levels": [

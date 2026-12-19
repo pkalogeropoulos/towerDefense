@@ -35,7 +35,7 @@ class MapDecoratorTest {
     @Test
     void sprinklesVariantsOnPlainGroundOnlyWithoutRepeatingNeighbours() {
         String out = MapDecorator.decorate(map(), GROUND, "level1.tmx");
-        int[][] g = MapConverter.layer(out, "ground");
+        int[][] g = TmxLayers.read(out, "ground");
         int variants = 0;
         for (int r = 0; r < 10; r++) {
             for (int c = 0; c < 20; c++) {
@@ -52,7 +52,7 @@ class MapDecoratorTest {
             }
         }
         assertTrue(variants > 180 * 0.2 && variants < 180 * 0.5, "about a third of the plain tiles: " + variants);
-        assertEquals(MapConverter.layer(map(), "decor")[0][0], MapConverter.layer(out, "decor")[0][0], "decor untouched");
+        assertEquals(TmxLayers.read(map(), "decor")[0][0], TmxLayers.read(out, "decor")[0][0], "decor untouched");
     }
 
     @Test

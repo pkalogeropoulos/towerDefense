@@ -14,7 +14,6 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
     "id": "gun", "name": "Gun",
     "projectileSpeed": 8, "turnSpeed": 540,
     "targets": ["ground", "air"],
-    "barrelLength": 37,
     "fireSound": "sounds/gun_shot.ogg",
     "sprites": { "base": "gun_body", "head": "gun_head", "projectile": "proj_bullet" },
     "levels": [
@@ -32,8 +31,6 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 | `projectileSpeed` | tiles/s | > 0 |
 | `turnSpeed` | turret rotation, degrees/s | > 0 |
 | `targets` | what it can shoot: `["ground"]`, `["air"]` or both (optional, default `["ground"]`) | only `"ground"` / `"air"` |
-| `headPivotY` | only for old flat 2D heads (unused by the 3D sprites; removed in the clean-up step) | ≥ 0 |
-| `barrelLength` | only for heads without a measured muzzle (old 2D heads); rendered heads know where their barrel ends (optional, default 30) | ≥ 0 |
 | `fireSound` | sound file inside `assets/` | must exist |
 | `sprites.base/head/projectile` | sprite names (see Sprites): `base` is the body, rendered once per level as `<base>_1`, `<base>_2`, ... | must exist |
 | `levels[]` | level 1 = build, each next entry = an upgrade | at least one |
@@ -176,9 +173,7 @@ hand. Every tile has Tiled properties, visible in Tiled's tile properties panel:
 | `variant` | for plain ground with small details (flowers, tufts, clover, pebbles; in the desert pebbles, dry tufts, cacti, cracks): still plain, buildable ground, only livelier |
 
 To draw a road in Tiled, pick for each road tile the piece whose `roads` matches its neighbours. Roads are one
-tile wide and pieces join seamlessly; parallel roads may touch. The 17 shipped maps were converted from the old
-2D tileset by `gradlew tools:convertMaps` (`tools.maps.MapConverter`), which rebuilds every road from the
-ground paths; it skips maps that already use the meadow tileset.
+tile wide and pieces join seamlessly; parallel roads may touch.
 
 **Level previews:** each level card shows its map. After changing a map, run `gradlew tools:mapPreviews
 packTextures` (`tools.maps.MapPreviews` draws `assets-raw/sprites/previews/<map>.png`); `ShippedDataTest`

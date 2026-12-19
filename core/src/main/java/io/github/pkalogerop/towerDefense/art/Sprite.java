@@ -11,7 +11,7 @@ import com.badlogic.gdx.math.Vector2;
  *   <li><b>3D-rendered</b> (seen from our tilted camera): turning is done by picking the pre-rendered frame
  *       closest to the angle, never by rotating the image, so the light and the 3/4 view stay right. A
  *       single-frame tilted sprite (a tower body, a round UFO) is never rotated;</li>
- *   <li><b>flat</b> (seen straight down: older 2D sprites, rendered projectiles): one image, rotated.</li>
+ *   <li><b>flat</b> (seen straight down: rendered projectiles, the drawn orbs and net): one image, rotated.</li>
  * </ul>
  * The origin is the pixel that lands on the map position (for 3D sprites: the ground point under the model).
  */

@@ -11,20 +11,17 @@ import java.util.List;
  * @param projectileSpeed  world units per second (the JSON uses tiles per second)
  * @param turnSpeed        how fast the turret rotates, in degrees per second
  * @param levels           level 1 first; at least one
- * @param baseSprite       fixed bottom image
- * @param headSprite       turret image that rotates towards the target (Kenney heads point UP)
- * @param projectileSprite bullet image
+ * @param baseSprite       the tower body (rendered once per level: {@code <base>_1}, {@code <base>_2}, ...)
+ * @param headSprite       the turret that turns towards the target (32 pre-rendered angles)
+ * @param projectileSprite the shot
  * @param fireSound        sound file played on every shot
  * @param targetsGround    can shoot walking enemies
  * @param targetsAir       can shoot flying enemies
- * @param headPivotY       pixels from the bottom of the head image to the point it rotates around (its body centre)
- * @param barrelLength     pixels from that pivot to the barrel end, where the muzzle flash appears
  * @param description      one line for the shop info box ("Lightning that jumps between enemies"); may be empty
  */
 public record TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
                         String baseSprite, String headSprite, String projectileSprite, String fireSound,
-                        boolean targetsGround, boolean targetsAir, float headPivotY, float barrelLength,
-                        String description) {
+                        boolean targetsGround, boolean targetsAir, String description) {
 
     /**
      * Stats of one tower level.
@@ -71,30 +68,18 @@ public record TowerType(String id, String name, float projectileSpeed, float tur
         levels = List.copyOf(levels);
     }
 
-    /** Default pivot: the centre of a 64x64 head image. */
-    public static final float DEFAULT_HEAD_PIVOT_Y = 32f;
-    public static final float DEFAULT_BARREL_LENGTH = 30f;
-
-    /** A tower without a description. */
-    public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
-                     String baseSprite, String headSprite, String projectileSprite, String fireSound,
-                     boolean targetsGround, boolean targetsAir, float headPivotY, float barrelLength) {
-        this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound,
-                targetsGround, targetsAir, headPivotY, barrelLength, "");
-    }
-
-    /** A tower that only targets ground enemies, with a centred head pivot. */
+    /** A tower that only targets ground enemies, without a description. */
     public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
                      String baseSprite, String headSprite, String projectileSprite, String fireSound) {
         this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound, true, false);
     }
 
-    /** A tower with the given targets and a centred head pivot. */
+    /** A tower with the given targets, without a description. */
     public TowerType(String id, String name, float projectileSpeed, float turnSpeed, List<Level> levels,
                      String baseSprite, String headSprite, String projectileSprite, String fireSound,
                      boolean targetsGround, boolean targetsAir) {
         this(id, name, projectileSpeed, turnSpeed, levels, baseSprite, headSprite, projectileSprite, fireSound,
-                targetsGround, targetsAir, DEFAULT_HEAD_PIVOT_Y, DEFAULT_BARREL_LENGTH);
+                targetsGround, targetsAir, "");
     }
 
     /** True if this tower may shoot at {@code enemy} (ground or air). */

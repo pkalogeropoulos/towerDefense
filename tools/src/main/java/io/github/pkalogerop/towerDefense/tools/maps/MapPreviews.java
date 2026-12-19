@@ -59,16 +59,16 @@ public final class MapPreviews {
 
     /** The map drawn {@code width} pixels wide: ground first, then decorations on top. */
     static BufferedImage preview(String xml, Tileset tiles, int width) {
-        int cell = width / MapConverter.COLS;
-        BufferedImage out = new BufferedImage(cell * MapConverter.COLS, cell * MapConverter.ROWS, BufferedImage.TYPE_INT_ARGB);
+        int cell = width / TmxLayers.COLS;
+        BufferedImage out = new BufferedImage(cell * TmxLayers.COLS, cell * TmxLayers.ROWS, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = out.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
         g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
         for (String layer : new String[] {"ground", "decor"}) {
-            if (!MapConverter.hasLayer(xml, layer)) continue;
-            int[][] gids = MapConverter.layer(xml, layer);
-            for (int r = 0; r < MapConverter.ROWS; r++) {
-                for (int c = 0; c < MapConverter.COLS; c++) {
+            if (!TmxLayers.has(xml, layer)) continue;
+            int[][] gids = TmxLayers.read(xml, layer);
+            for (int r = 0; r < TmxLayers.ROWS; r++) {
+                for (int c = 0; c < TmxLayers.COLS; c++) {
                     if (gids[r][c] != 0) g.drawImage(tiles.tile(gids[r][c]), c * cell, r * cell, cell, cell, null);
                 }
             }

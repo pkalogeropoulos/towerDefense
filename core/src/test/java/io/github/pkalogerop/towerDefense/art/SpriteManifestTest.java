@@ -51,7 +51,7 @@ class SpriteManifestTest {
     void towerBodiesArePerLevelWhenRenderedThatWay() {
         SpriteManifest m = SpriteManifest.parse(JSON);
         assertEquals("gun_body_1", Sprites.bodyName(m, "gun_body", 1));
-        assertEquals("tower_base_x", Sprites.bodyName(m, "tower_base_x", 1), "an old 2D base: one image for all levels");
+        assertEquals("tower_base_x", Sprites.bodyName(m, "tower_base_x", 1), "a body not rendered per level: one image for all levels");
     }
 
     @Test

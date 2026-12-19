@@ -14,7 +14,6 @@ All third-party assets are by **Kenney** ([kenney.nl](https://kenney.nl)) under
 
 | Pack | Used for | Source |
 |---|---|---|
-| Tower Defense (top-down) | effects, a few projectiles (the old tiles, towers and enemies are no longer used; removed in the clean-up step) | https://kenney.nl/assets/tower-defense-top-down |
 | Kenney Fonts | UI font *Kenney Future* | https://kenney.nl/assets/kenney-fonts |
 | Sci-Fi Sounds | shots, hits, explosions | https://kenney.nl/assets/sci-fi-sounds |
 | Interface Sounds | clicks, build, upgrade, sell, errors | https://kenney.nl/assets/interface-sounds |
@@ -26,9 +25,8 @@ The license files ship inside the downloaded packs (`raw/<pack>/License.txt`, `a
 contains no license file, its CC0 license is stated on the pack's page above.
 
 Modifications:
-- Eight road inner-corner tiles (ids 300–303 grass, 304–307 sand, in `assets/tiles/terrain.png`) were created by
-  merging Kenney edge tiles; level maps were assembled from the tileset.
-- All effect images (`fx_*`), the Fear and Tesla orbs and the Snare net are drawn in code
-  (`tools.effects.EffectsGenerator`). Of the old 2D art, the Frost, Fear and Moto sprites were recoloured
-  Kenney sprites and the Tesla head, Flak head and missile, Jet and Sky Fortress were drawn in code; none of
-  them is used any more (removed in the clean-up step).
+- Every sprite and map tile is rendered from the two 3D kits by our own renderer (`tools.sprites`), with our
+  palette, cel shading, outlines and shadows; the map tileset and its ground variants are built the same way.
+- All effect images (`fx_*`), the Fear and Tesla orbs, the Snare net and the ground details (flowers, tufts,
+  pebbles...) are drawn in code (`tools.effects`).
+- Until the redesign the game used Kenney's 2D "Tower Defense (top-down)" pack; nothing from it remains.
