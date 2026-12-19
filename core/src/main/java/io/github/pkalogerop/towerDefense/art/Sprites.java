@@ -81,7 +81,7 @@ public final class Sprites {
         }
         // Seen straight down and a single image (projectiles): rotating it is fine. Tilted: never rotate.
         boolean spins = e.frames() == 1 && e.pitch() == 0;
-        return new Sprite(frames, e.originX(), e.originY(), e.top(), spins, 0f);
+        return new Sprite(frames, e.originX(), e.originY(), e.top(), spins, 0f, e.muzzleX(), e.muzzleY());
     }
 
     /**

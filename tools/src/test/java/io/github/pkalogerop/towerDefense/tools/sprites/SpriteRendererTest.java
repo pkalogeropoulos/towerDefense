@@ -183,6 +183,23 @@ class SpriteRendererTest {
         assertEquals(30f, m.get("tower").getFloat("pitch"));
     }
 
+    @Test
+    void theMuzzleIsTheEndOfTheBarrelAboveTheBasePlate() {
+        // A 40 x 40 head, origin (20, 10): a wide base plate low down, a barrel reaching further right higher up.
+        BufferedImage head = new BufferedImage(40, 40, BufferedImage.TYPE_INT_ARGB);
+        java.awt.Graphics2D g = head.createGraphics();
+        g.setColor(java.awt.Color.GRAY);
+        g.fillRect(2, 26, 36, 6);  // plate: rows 26-31 (5-10 px above the bottom), reaching x = 37
+        g.setColor(java.awt.Color.DARK_GRAY);
+        g.fillRect(20, 14, 14, 4); // barrel: rows 14-17, reaching x = 33
+        g.dispose();
+        float[] plate = SpriteRenderer.muzzle(head, 20, 10, Float.NEGATIVE_INFINITY);
+        assertEquals(37.5f - 20, plate[0], 1e-4, "without a limit the plate is the rightmost thing");
+        float[] barrel = SpriteRenderer.muzzle(head, 20, 10, 5);
+        assertEquals(33.5f - 20, barrel[0], 1e-4, "ignoring the lowest 5 px above the origin finds the barrel");
+        assertEquals((39 - 15.5f) - 10, barrel[1], 1e-4, "at the barrel's middle row, measured up from the origin");
+    }
+
     private static int centre(Rasterizer.Part part, Style style) {
         return Finisher.finish(Rasterizer.render(List.of(part), 0, style, 128, 128, 64, 64), style, false, false)
                 .getRGB(64, 64) & 0xFFFFFF;

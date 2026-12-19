@@ -33,7 +33,7 @@ times in **seconds**, turn speed in **degrees per second**. The loader converts 
 | `turnSpeed` | turret rotation, degrees/s | > 0 |
 | `targets` | what it can shoot: `["ground"]`, `["air"]` or both (optional, default `["ground"]`) | only `"ground"` / `"air"` |
 | `headPivotY` | only for old flat 2D heads (unused by the 3D sprites; removed in the clean-up step) | ≥ 0 |
-| `barrelLength` | pixels from the head's middle to the muzzle, where the muzzle flash appears (optional, default 30) | ≥ 0 |
+| `barrelLength` | only for heads without a measured muzzle (old 2D heads); rendered heads know where their barrel ends (optional, default 30) | ≥ 0 |
 | `fireSound` | sound file inside `assets/` | must exist |
 | `sprites.base/head/projectile` | sprite names (see Sprites): `base` is the body, rendered once per level as `<base>_1`, `<base>_2`, ... | must exist |
 | `levels[]` | level 1 = build, each next entry = an upgrade | at least one |
@@ -67,7 +67,9 @@ Order matters: the shop shows towers in file order and key `1` is the first towe
 Selling refunds 70% of everything spent on the tower (`Tower.SELL_REFUND_PERCENT`).
 Towers are drawn as a body for their current level (the tower grows with each upgrade) with the head on
 its top: the body's `top` in the sprite manifest says where. Heads turn by picking the closest of their 32
-pre-rendered angles.
+pre-rendered angles. Shots, muzzle flashes and Tesla bolts start at the end of the barrel: `renderSprites`
+measures it on each head (`"muzzle": true` in render.json; `{"minY": n}` skips a base plate wider than the
+barrel, `[x, y]` sets it by hand for heads without one, like the Tesla's crystals).
 
 ## Enemies: `assets/data/enemies.json`
 

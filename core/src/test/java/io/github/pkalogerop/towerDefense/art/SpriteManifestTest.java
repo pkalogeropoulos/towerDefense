@@ -14,7 +14,7 @@ class SpriteManifestTest {
     private static final String JSON = """
             {
               "gun_body_1": { "width": 64, "height": 144, "originX": 32.0, "originY": 32.0, "frames": 1, "top": 38.5, "pitch": 35.0 },
-              "gun_head": { "width": 72, "height": 72, "originX": 36.0, "originY": 28.0, "frames": 32, "top": 24.3, "pitch": 35.0 }
+              "gun_head": { "width": 72, "height": 72, "originX": 36.0, "originY": 28.0, "frames": 32, "top": 24.3, "pitch": 35.0, "muzzleX": 25.5, "muzzleY": 15.0 }
             }
             """;
 
@@ -27,6 +27,9 @@ class SpriteManifestTest {
         assertEquals(38.5f, body.top());
         assertEquals(35f, body.pitch());
         assertEquals(32, m.get("gun_head").frames());
+        assertEquals(25.5f, m.get("gun_head").muzzleX());
+        assertEquals(15f, m.get("gun_head").muzzleY());
+        assertEquals(0f, body.muzzleX(), "not a head: no muzzle");
         assertNull(m.get("cannon_head"));
         assertFalse(m.has("cannon_head"));
     }
@@ -47,6 +50,22 @@ class SpriteManifestTest {
         SpriteManifest m = SpriteManifest.parse(JSON);
         assertEquals("gun_body_1", Sprites.bodyName(m, "gun_body", 1));
         assertEquals("tower_base_x", Sprites.bodyName(m, "tower_base_x", 1), "an old 2D base: one image for all levels");
+    }
+
+    @Test
+    void theMuzzleTurnsWithTheHeadAndShortensUpAndDownTheScreen() {
+        Sprite head = new Sprite(new TextureRegion[] {new TextureRegion()}, 36, 28, 0, false, 0, 20, 10);
+        com.badlogic.gdx.math.Vector2 m = new com.badlogic.gdx.math.Vector2();
+        head.muzzle(0, 0.8f, m);
+        assertEquals(20f, m.x, 1e-4f, "facing right: the barrel's full length to the right");
+        assertEquals(10f, m.y, 1e-4f, "at the barrel's height");
+        head.muzzle(90, 0.8f, m);
+        assertEquals(0f, m.x, 1e-4f);
+        assertEquals(10f + 20f * 0.8f, m.y, 1e-4f, "facing up the screen: foreshortened by the camera tilt");
+        head.muzzle(-90, 0.8f, m);
+        assertEquals(10f - 16f, m.y, 1e-4f, "facing the viewer: below the barrel's height");
+        assertTrue(head.hasMuzzle());
+        assertFalse(new Sprite(new TextureRegion[] {new TextureRegion()}, 0, 0, 0, false, 0).hasMuzzle());
     }
 
     @Test

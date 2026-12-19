@@ -43,7 +43,9 @@ import javax.imageio.ImageIO;
  * default: the image centre), {@code yaw} (degrees to turn the model so it faces right), {@code rotations}
  * (render that many angles, counter-clockwise, as name_00, name_01, ...: the atlas then holds them as one
  * animation-style list), {@code outline} / {@code shadow} (default true), {@code shadowOnly} (just the soft
- * shadow, for things that fly), {@code pitchDeg} (another camera tilt; ground tiles use 0 so they join
+ * shadow, for things that fly), {@code muzzle} (turret heads: {@code true} measures where the barrel ends,
+ * {@code {"minY": n}} measures ignoring the lowest n pixels, {@code [x, y]} sets it by hand; written to the
+ * manifest as {@code muzzleX} / {@code muzzleY}), {@code pitchDeg} (another camera tilt; ground tiles use 0 so they join
  * seamlessly on our flat grid), {@code palette} and {@code swatches} / {@code materials} (colour accents),
  * and {@code scale} (the whole sprite: every part and the stacking).
  *
@@ -142,11 +144,42 @@ public final class SpriteRenderer {
             }
             if (json.length() > 2) json.append(",\n");
             json.append(String.format(Locale.ROOT,
-                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f, \"pitch\": %.1f }",
+                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f, \"pitch\": %.1f",
                     name, first.image.getWidth(), first.image.getHeight(), first.originX, first.originY,
                     Math.max(1, rotations), first.top, first.pitch));
+            JsonValue muzzleSpec = sprite.get("muzzle");
+            if (muzzleSpec != null && !(muzzleSpec.isBoolean() && !muzzleSpec.asBoolean())) {
+                float[] m = muzzleSpec.isArray() ? muzzleSpec.asFloatArray() // set by hand (a head with no barrel)
+                        : muzzle(first.image, first.originX, first.originY,
+                                muzzleSpec.isObject() ? muzzleSpec.getFloat("minY", Float.NEGATIVE_INFINITY) : Float.NEGATIVE_INFINITY);
+                json.append(String.format(Locale.ROOT, ", \"muzzleX\": %.1f, \"muzzleY\": %.1f", m[0], m[1]));
+            }
+            json.append(" }");
         }
         return json.append("\n}\n").toString();
+    }
+
+    /**
+     * Where the barrel ends on a turret head facing right (frame 0), relative to its origin: {x, y} in pixels,
+     * y up. Measured, not configured: the rightmost solid pixel column is the muzzle, at the middle of its solid
+     * pixels. Pixels lower than {@code minY} above the origin are ignored (a base plate wider than the barrel).
+     * The game turns this point with the head, so shots and flashes start at the barrel's end.
+     */
+    static float[] muzzle(BufferedImage head, float originX, float originY, float minY) {
+        int lowestRow = Float.isInfinite(minY) ? head.getHeight() - 1 : (int) Math.floor(head.getHeight() - 1 - originY - minY);
+        for (int x = head.getWidth() - 1; x >= 0; x--) {
+            int top = -1, bottom = -1;
+            for (int y = 0; y <= Math.min(lowestRow, head.getHeight() - 1); y++) {
+                if ((head.getRGB(x, y) >>> 24) < 128) continue;
+                if (top < 0) top = y;
+                bottom = y;
+            }
+            if (top >= 0) {
+                float middleFromBottom = head.getHeight() - 1 - (top + bottom) / 2f;
+                return new float[] {x + 0.5f - originX, middleFromBottom - originY};
+            }
+        }
+        return new float[] {0, 0};
     }
 
     /**

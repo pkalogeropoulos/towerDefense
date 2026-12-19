@@ -92,7 +92,10 @@ public class GameScreen extends BaseScreen {
     /** Where an aircraft's shadow falls from its map position (sun from the top left). */
     private static final float FLY_SHADOW_OFFSET_X = 8f;
     private static final float FLY_SHADOW_OFFSET_Y = -6f;
-    /** Height of a turret head's middle above the top of its tower body: where shots and flashes start. */
+    /**
+     * Fallback for heads without a measured muzzle (old 2D heads): the head's middle, this high above the top of
+     * its tower body. Rendered heads carry the exact point where their barrel ends (see {@link #muzzle}).
+     */
     private static final float HEAD_MIDDLE = 10f;
     /** Height of a ground enemy's middle: where shots hit it. */
     private static final float BODY_MIDDLE = 10f;
@@ -165,8 +168,13 @@ public class GameScreen extends BaseScreen {
     private final int[] tileLayers;
     /** Towers, ground enemies and decorations of this frame, sorted back to front (reused, no garbage per frame). */
     private final List<Object> depthSorted = new ArrayList<>();
-    /** Height each flying shot started at (its tower's head). Weak keys: finished shots drop out by themselves. */
-    private final Map<Projectile, Float> shotStartHeight = new WeakHashMap<>();
+    /**
+     * Where each flying shot appeared: its tower's muzzle, as an offset from the tower's map position (the shot's
+     * own starting point). Weak keys: finished shots drop out by themselves.
+     */
+    private final Map<Projectile, Vector2> shotStart = new WeakHashMap<>();
+    /** Reused for the offset of the shot being drawn. */
+    private final Vector2 shotOffset = new Vector2();
 
     // UI (Scene2D actors, added to the stage).
     private final Hud hud;
@@ -757,14 +765,15 @@ public class GameScreen extends BaseScreen {
         for (Projectile projectile : world.getProjectiles()) {
             Sprite sprite = sprites.get(projectile.getSource().projectileSprite());
             Vector2 p = projectile.getPosition();
-            float y = p.y + shotHeight(projectile);
+            shotOffset(projectile, shotOffset);
+            float x = p.x + shotOffset.x, y = p.y + shotOffset.y;
             if (projectile.getHit().snareSeconds() > 0) {
                 // A thrown net spins and opens up (grows) as it flies.
                 float flown = p.dst(projectile.getOrigin());
                 float scale = Math.min(1f, NET_START_SCALE + flown / NET_OPEN_DISTANCE * (1f - NET_START_SCALE));
-                sprite.draw(game.batch, p.x, y, animTime * NET_SPIN_DEG_PER_SEC, scale);
+                sprite.draw(game.batch, x, y, animTime * NET_SPIN_DEG_PER_SEC, scale);
             } else {
-                sprite.draw(game.batch, p.x, y, projectile.getAngleDeg()); // nose-first
+                sprite.draw(game.batch, x, y, projectile.getAngleDeg()); // nose-first
             }
         }
         airEffects.draw(game.batch);
@@ -841,22 +850,35 @@ public class GameScreen extends BaseScreen {
         return enemy.isFlying() ? FLY_HEIGHT : BODY_MIDDLE;
     }
 
-    /** Height of a tower's head middle above the ground: where its shots and muzzle flash start. */
-    private float headHeight(Tower tower) {
-        return sprites.towerBody(tower.getType().baseSprite(), tower.getLevel()).top() + HEAD_MIDDLE;
+    /**
+     * Where the tower's barrel ends right now, as an offset from its map position: the head sits on the body's
+     * top, and the measured muzzle point turns with the head (shorter up and down the screen, as the tilted
+     * camera sees it).
+     */
+    private Vector2 muzzle(Tower tower, Vector2 out) {
+        float top = sprites.towerBody(tower.getType().baseSprite(), tower.getLevel()).top();
+        Sprite head = sprites.get(tower.getType().headSprite());
+        float aim = tower.getAimDeg();
+        if (head.hasMuzzle()) {
+            head.muzzle(aim, TILT_COS, out);
+            return out.add(0, top);
+        }
+        float barrel = tower.getType().barrelLength();
+        return out.set(MathUtils.cosDeg(aim) * barrel, top + HEAD_MIDDLE + MathUtils.sinDeg(aim) * barrel * TILT_COS);
     }
 
     /**
-     * A shot's height above the ground: it leaves the head and descends (or climbs, towards an aircraft) to its
-     * target's middle, in proportion to how much of the way it has flown.
+     * Where a shot is drawn, as an offset from its map position: it appears at its tower's muzzle and glides to
+     * its target's middle (down to a ground enemy, up to an aircraft) as it covers the distance.
      */
-    private float shotHeight(Projectile projectile) {
-        float start = shotStartHeight.getOrDefault(projectile, 0f);
-        float end = hitHeight(projectile.getTarget());
+    private Vector2 shotOffset(Projectile projectile, Vector2 out) {
+        Vector2 start = shotStart.get(projectile);
         float flown = projectile.getPosition().dst(projectile.getOrigin());
         float left = projectile.getPosition().dst(projectile.getTarget().getPosition());
         float done = flown + left > 0 ? flown / (flown + left) : 1f;
-        return start + (end - start) * done;
+        float sx = start == null ? 0 : start.x, sy = start == null ? 0 : start.y;
+        float end = hitHeight(projectile.getTarget());
+        return out.set(sx * (1 - done), sy + (end - sy) * done);
     }
 
     /**
@@ -904,14 +926,11 @@ public class GameScreen extends BaseScreen {
         @Override
         public void shotFired(Tower tower, Projectile projectile) {
             game.sounds.play(tower.getType().fireSound(), FIRE_SOUND_VOLUME);
-            float head = headHeight(tower);
-            shotStartHeight.put(projectile, head);
-            // Flash at the end of the barrel, pointing the way the turret faces (shorter when it points up or
-            // down the screen: the tilted camera foreshortens it).
+            // The shot appears at the end of the barrel, and so does the flash, pointing the way the turret faces.
+            Vector2 tip = muzzle(tower, new Vector2());
+            shotStart.put(projectile, tip);
             float aim = tower.getAimDeg();
-            float barrel = tower.getType().barrelLength();
-            float tipX = tower.getPosition().x + MathUtils.cosDeg(aim) * barrel;
-            float tipY = tower.getPosition().y + head + MathUtils.sinDeg(aim) * barrel * TILT_COS;
+            float tipX = tower.getPosition().x + tip.x, tipY = tower.getPosition().y + tip.y;
             Projectile.Hit hit = projectile.getHit();
             if (hit.snareSeconds() > 0) return; // throwing a net: no muzzle flash
             if (hit.chainCount() > 1) {          // Tesla: an electric spark on the electrode instead of a flame
@@ -926,7 +945,7 @@ public class GameScreen extends BaseScreen {
         @Override
         public void projectileHit(Projectile projectile) {
             Vector2 p = projectile.getPosition();
-            float hy = p.y + shotHeight(projectile); // where the shot is drawn: on its target, not on the ground
+            float hy = p.y + shotOffset(projectile, shotOffset).y; // where the shot is drawn: on its target, not on the ground
             Projectile.Hit hit = projectile.getHit();
             if (hit.splashRadius() > 0) {
                 // Rocket: a fireball the size of the blast radius, plus a scorch mark.
@@ -950,20 +969,16 @@ public class GameScreen extends BaseScreen {
             }
         }
 
-        /**
-         * One bolt from the Tesla's electrode through every enemy struck, in order, plus a spark on each.
-         * The electrode is where the tower's barrel points: from the origin towards the first enemy.
-         */
+        /** One bolt from the Tesla's electrode (its muzzle) through every enemy struck, in order, plus a spark on each. */
         private void chainLightning(Projectile projectile) {
             game.sounds.play(Sfx.ZAP);
             List<Enemy> chain = projectile.getChain();
             if (chain.isEmpty()) return;
-            Vector2 origin = projectile.getOrigin(), first = chain.get(0).getPosition();
-            float aim = MathUtils.atan2(first.y - origin.y, first.x - origin.x);
-            float barrel = projectile.getSource().barrelLength();
+            Vector2 origin = projectile.getOrigin();
+            Vector2 tip = shotStart.getOrDefault(projectile, Vector2.Zero); // the electrode, as the shot was fired
             float[] points = new float[(chain.size() + 1) * 2];
-            points[0] = origin.x + MathUtils.cos(aim) * barrel;
-            points[1] = origin.y + shotStartHeight.getOrDefault(projectile, 0f) + MathUtils.sin(aim) * barrel * TILT_COS;
+            points[0] = origin.x + tip.x;
+            points[1] = origin.y + tip.y;
             for (int i = 0; i < chain.size(); i++) {
                 Enemy struck = chain.get(i);
                 Vector2 p = struck.getPosition();

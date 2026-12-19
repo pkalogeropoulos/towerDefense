@@ -2,6 +2,8 @@ package io.github.pkalogerop.towerDefense.art;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.math.Vector2;
 
 /**
  * Something the game can draw at a map position, facing some direction. Two kinds:
@@ -20,6 +22,7 @@ public final class Sprite {
     private final float top;
     private final boolean spins;
     private final float spinOffsetDeg;
+    private final float muzzleX, muzzleY;
 
     /**
      * @param top           pixels above the origin where something stacked on this sprite goes (tower: its head)
@@ -27,6 +30,12 @@ public final class Sprite {
      * @param spinOffsetDeg added to the angle when rotating (images that point up instead of right: -90)
      */
     public Sprite(TextureRegion[] frames, float originX, float originY, float top, boolean spins, float spinOffsetDeg) {
+        this(frames, originX, originY, top, spins, spinOffsetDeg, 0, 0);
+    }
+
+    /** @param muzzleX,muzzleY turret heads: where the barrel ends when facing right (pixels from the origin, y up) */
+    public Sprite(TextureRegion[] frames, float originX, float originY, float top, boolean spins, float spinOffsetDeg,
+                  float muzzleX, float muzzleY) {
         if (frames.length == 0) throw new IllegalArgumentException("A sprite needs at least one frame");
         this.frames = frames.clone();
         this.originX = originX;
@@ -34,6 +43,8 @@ public final class Sprite {
         this.top = top;
         this.spins = spins;
         this.spinOffsetDeg = spinOffsetDeg;
+        this.muzzleX = muzzleX;
+        this.muzzleY = muzzleY;
     }
 
     /** The image to show when facing {@code angleDeg}. */
@@ -50,6 +61,21 @@ public final class Sprite {
         TextureRegion r = frame(angleDeg);
         batch.draw(r, x - originX, y - originY, originX, originY, r.getRegionWidth(), r.getRegionHeight(),
                 scale, scale, spins ? angleDeg + spinOffsetDeg : 0f);
+    }
+
+    /** True if the renderer measured where this head's barrel ends. */
+    public boolean hasMuzzle() {
+        return muzzleX != 0 || muzzleY != 0;
+    }
+
+    /**
+     * Where the barrel ends when the head faces {@code angleDeg}, relative to the head's origin (y up). The
+     * barrel turns in the ground plane, so the tilted camera shortens its up/down part by {@code tiltCos}.
+     */
+    public void muzzle(float angleDeg, float tiltCos, Vector2 out) {
+        float rad = angleDeg * MathUtils.degreesToRadians;
+        out.set(MathUtils.cos(rad) * muzzleX,
+                MathUtils.sin(rad) * muzzleX * tiltCos + muzzleY);
     }
 
     public int frameCount() {
