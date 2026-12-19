@@ -38,6 +38,7 @@
         "metal": "#6a6e9c", "metalDark": "#4c4f73", "metalRed": "#c86bfa", "dark": "#262838", "crystal": "#7cf5b4"
       }
     },
+    "stone":  { "swatches": { "8,2": "#9aa39c", "9,2": "#9aa39c", "12,3": "#a9afb8", "13,3": "#a9afb8", "14,3": "#cdd2d8", "15,3": "#cdd2d8" } },
     "gun":    { "swatches": { "14,2": "#ef6f5e", "15,2": "#ef6f5e" }, "materials": { "metalRed": "#ef6f5e" } },
     "cannon": { "swatches": { "14,2": "#4f86c6", "15,2": "#4f86c6", "4,1": "#4f86c6", "5,1": "#4f86c6" } },
     "rocket": { "swatches": { "14,2": "#f4a259", "15,2": "#f4a259" }, "materials": { "metalRed": "#f4a259" } },
@@ -58,6 +59,26 @@
     "square1": ["tower-square-bottom-a", "tower-square-top-a"],
     "square2": ["tower-square-bottom-a", "tower-square-middle-a", "tower-square-top-a"],
     "square3": ["tower-square-bottom-b", "tower-square-middle-a", "tower-square-middle-b", "tower-square-top-b"]
+  },
+
+  "tileset": {
+    "name": "meadow",
+    "image": "assets/tiles/meadow.png",
+    "tsx": "assets/tiles/meadow.tsx",
+    "columns": 8,
+    "themes": {
+      "grass": {},
+      "sand": { "swatches": { "8,2": "#d6b47e", "9,2": "#d6b47e", "0,2": "#c7774e", "1,2": "#c7774e" } }
+    },
+    "plain": "tile",
+    "roads": ["tile-straight", "tile-corner-round", "tile-split", "tile-crossing", "tile-end"],
+    "decor": {
+      "tree_large":  { "model": "detail-tree-large",    "sprite": "deco_tree_large" },
+      "tree_small":  { "model": "detail-tree",          "sprite": "deco_tree_small" },
+      "crystal":     { "model": "detail-crystal-large", "sprite": "deco_crystal" },
+      "rocks_large": { "model": "detail-rocks-large",   "sprite": "deco_rocks_large" },
+      "rocks_small": { "model": "detail-rocks",         "sprite": "deco_rocks_small" }
+    }
   },
 
   "sprites": [
@@ -131,6 +152,12 @@
     { "name": "bomber_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [64, 64], "parts": [{ "model": "enemy-ufo-a", "scale": 0.7 }] },
     { "name": "jet_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [48, 48], "parts": [{ "model": "enemy-ufo-c", "scale": 0.5 }] },
     { "name": "sky_fortress_shadow", "pitchDeg": 0, "shadowOnly": true, "size": [96, 96], "parts": [{ "model": "enemy-ufo-d", "scale": 1.15 }] },
+
+    { "name": "deco_tree_large", "size": [64, 112], "anchor": [32, 32], "rotations": 4, "parts": [{ "model": "detail-tree-large", "scale": 1.3 }] },
+    { "name": "deco_tree_small", "size": [64, 96], "anchor": [32, 32], "rotations": 4, "parts": [{ "model": "detail-tree", "scale": 1.3 }] },
+    { "name": "deco_crystal", "size": [64, 96], "anchor": [32, 32], "rotations": 4, "parts": [{ "model": "detail-crystal-large", "scale": 1.2 }] },
+    { "name": "deco_rocks_large", "palette": "stone", "size": [64, 96], "anchor": [32, 32], "rotations": 4, "parts": [{ "model": "detail-rocks-large", "scale": 1.1 }] },
+    { "name": "deco_rocks_small", "palette": "stone", "size": [64, 96], "anchor": [32, 32], "rotations": 4, "parts": [{ "model": "detail-rocks", "scale": 1.2 }] },
 
     { "name": "proj_bullet", "pitchDeg": 0, "size": [24, 24], "yaw": 90, "shadow": false,
       "parts": [{ "model": "weapon-ammo-bullet", "scale": 0.8 }] },

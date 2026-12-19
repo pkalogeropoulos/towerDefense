@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -163,6 +164,58 @@ class ShippedDataTest {
             }
         }
         return names;
+    }
+
+    /**
+     * Every map uses the meadow tileset, its ground is plain ground or road from it, and every decoration names a
+     * rendered sprite (the game draws decorations as 3D sprites). Plain XML, no GPU needed.
+     */
+    @Test
+    void everyMapUsesTheMeadowTilesetAndItsDecorationsHaveSprites() throws Exception {
+        Map<Integer, Map<String, String>> tiles = tileProperties("tiles/meadow.tsx");
+        SpriteManifest manifest = manifest();
+        GameContent content = shippedContent();
+        for (LevelInfo info : ContentLoader.parseLevelList(read(ContentLoader.LEVELS_FILE), ContentLoader.LEVELS_FILE)) {
+            String map = ContentLoader.parseLevel(read(info.file()), info.file(), content).mapFile();
+            String xml = read(map);
+            assertTrue(xml.contains("source=\"../tiles/meadow.tsx\""), map + " must use the meadow tileset (gradlew convertMaps)");
+            for (int gid : layerGids(xml, "ground")) {
+                String kind = tiles.getOrDefault(gid - 1, Map.of()).get("kind");
+                assertTrue("plain".equals(kind) || "road".equals(kind), map + ": ground tile " + gid + " is not ground");
+            }
+            for (int gid : layerGids(xml, "decor")) {
+                if (gid == 0) continue;
+                String sprite = tiles.getOrDefault(gid - 1, Map.of()).get("sprite");
+                assertTrue(sprite != null && manifest.has(sprite), map + ": decoration " + gid + " has no rendered sprite");
+            }
+        }
+    }
+
+    /** Tile id to its Tiled properties, from a .tsx file. */
+    private static Map<Integer, Map<String, String>> tileProperties(String tsx) throws Exception {
+        var doc = javax.xml.parsers.DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(Path.of(tsx).toFile());
+        Map<Integer, Map<String, String>> result = new java.util.HashMap<>();
+        var tiles = doc.getElementsByTagName("tile");
+        for (int i = 0; i < tiles.getLength(); i++) {
+            var tile = (org.w3c.dom.Element) tiles.item(i);
+            Map<String, String> props = new java.util.HashMap<>();
+            var list = tile.getElementsByTagName("property");
+            for (int j = 0; j < list.getLength(); j++) {
+                var p = (org.w3c.dom.Element) list.item(j);
+                props.put(p.getAttribute("name"), p.getAttribute("value"));
+            }
+            result.put(Integer.parseInt(tile.getAttribute("id")), props);
+        }
+        return result;
+    }
+
+    /** The gids of a CSV tile layer (empty if the map has no such layer). */
+    private static List<Integer> layerGids(String xml, String layer) {
+        var m = java.util.regex.Pattern.compile("<layer[^>]*name=\"" + layer + "\"[^>]*>\\s*<data encoding=\"csv\">(.*?)</data>",
+                java.util.regex.Pattern.DOTALL).matcher(xml);
+        if (!m.find()) return List.of();
+        return java.util.Arrays.stream(m.group(1).split(",")).map(String::trim).filter(x -> !x.isEmpty())
+                .map(Integer::parseInt).toList();
     }
 
     /** A level file that isn't in levels.json can never be played: almost certainly a mistake. */

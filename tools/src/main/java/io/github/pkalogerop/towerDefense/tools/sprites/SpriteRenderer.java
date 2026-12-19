@@ -34,7 +34,8 @@ import javax.imageio.ImageIO;
  *       {@code palette} (e.g. one "alien" look for every enemy, one accent colour per tower);</li>
  *   <li>{@code sprites}: what to render (see {@link #render}).</li>
  *   <li>{@code output}: the folder for the PNGs (emptied of old PNGs first), and {@code manifest}: a JSON file
- *       telling the game each sprite's size, origin, frame count and stack height.</li>
+ *       telling the game each sprite's size, origin, frame count and stack height;</li>
+ *   <li>{@code tileset}: the map tileset built from the kit's ground tiles, see {@link TilesetBuilder}.</li>
  * </ul>
  *
  * <p>A sprite has a {@code name} (the PNG name), {@code parts} (stacked bottom to top), {@code size} [w, h] in
@@ -69,6 +70,8 @@ public final class SpriteRenderer {
     private final String defaultStyle;
     private final Path defaultOut;
     private final Path manifest;
+    private final Path root;
+    private final JsonValue tileset;
 
     public SpriteRenderer(Path jobFile) throws IOException {
         this(new JsonReader().parse(Files.readString(jobFile)), jobFile.toAbsolutePath().getParent().getParent());
@@ -87,6 +90,8 @@ public final class SpriteRenderer {
         defaultStyle = job.getString("style");
         defaultOut = root.resolve(job.getString("output"));
         manifest = job.has("manifest") ? root.resolve(job.getString("manifest")) : null;
+        this.root = root;
+        tileset = job.get("tileset");
         if (job.has("stacks")) {
             for (JsonValue s = job.get("stacks").child; s != null; s = s.next) stacks.put(s.name, s);
         }
@@ -270,6 +275,10 @@ public final class SpriteRenderer {
                 Files.writeString(renderer.manifest, manifestJson, StandardCharsets.UTF_8);
             }
             System.out.printf("Style %s: %d sprites -> %s%n", name, renderer.sprites.size(), outDir);
+            if (renderer.tileset != null && out == null) {
+                int tiles = TilesetBuilder.build(renderer, style, renderer.tileset, renderer.root);
+                System.out.printf("Tileset: %d tiles -> %s%n", tiles, renderer.tileset.getString("tsx"));
+            }
         }
         System.out.printf("Done in %.1f s%n", (System.currentTimeMillis() - start) / 1000f);
     }

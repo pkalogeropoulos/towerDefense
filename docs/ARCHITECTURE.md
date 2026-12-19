@@ -126,8 +126,10 @@ fonts and backgrounds into one texture with `PixmapPacker`.)
 Packing keeps each image's full 64×64 frame (no whitespace stripping) so measured pivots stay valid, and
 duplicates edge pixels into the padding to avoid seams on rotated sprites.
 
-The Tiled map uses its own tileset texture (`assets/tiles/terrain.png`), drawn by `OrthogonalTiledMapRenderer`
-with our shared batch.
+The Tiled map uses its own tileset texture (`assets/tiles/meadow.png`, generated from the 3D kit's ground
+tiles), drawn by `OrthogonalTiledMapRenderer` with our shared batch. Only the ground layer is drawn as tiles:
+decorations name a 3D sprite (`Level.getDecor()`), which `GameScreen` draws standing up, in the same
+back-to-front order as towers and enemies (a tree in front of a tower covers its foot, one behind it doesn't).
 
 ### 3D-rendered sprites (`tools` module, "meadow" style)
 

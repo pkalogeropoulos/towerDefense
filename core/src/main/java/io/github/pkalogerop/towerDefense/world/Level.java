@@ -29,7 +29,9 @@ import java.util.Map;
  *   <li>20 x 10 tiles of 64 x 64 pixels</li>
  *   <li>a tile layer named {@code ground}; tiles whose tileset property {@code buildable} is true accept towers</li>
  *   <li>an object layer named {@code path} with one or more NAMED polylines: the enemy routes, in walking order</li>
- *   <li>optionally a tile layer named {@code decor} (bushes, rocks): a tile with decoration blocks building</li>
+ *   <li>optionally a tile layer named {@code decor} (trees, rocks): a tile with decoration blocks building. A
+ *       decoration tile with a {@code sprite} property (the meadow tileset) is drawn by the game as that 3D
+ *       sprite, standing up in the 3/4 view, instead of as a flat tile: see {@link #getDecor()}</li>
  * </ul>
  */
 public class Level implements Disposable, BuildArea {
@@ -38,12 +40,18 @@ public class Level implements Disposable, BuildArea {
     public static final String PATH_LAYER = "path";
     public static final String DECOR_LAYER = "decor";
     public static final String BUILDABLE_PROPERTY = "buildable";
+    public static final String SPRITE_PROPERTY = "sprite";
+
+    /** A decoration drawn as a sprite on tile (col, row), row 0 at the bottom. */
+    public record Decor(int col, int row, String sprite) {
+    }
 
     private final String name;
     private final TiledMap map;
     private final Map<String, List<Vector2>> paths;
     /** Indexed [col][row], with row 0 at the BOTTOM (same as our world coordinates). */
     private final boolean[][] buildable;
+    private final List<Decor> decor;
 
     /** Loads a level from a .tmx file inside the assets folder, e.g. {@code "maps/level1.tmx"}. */
     public static Level load(String file) {
@@ -58,6 +66,7 @@ public class Level implements Disposable, BuildArea {
             checkSize();
             this.buildable = readBuildable();
             this.paths = readPaths();
+            this.decor = readDecor();
         } catch (RuntimeException e) {
             map.dispose(); // don't leak the texture when the map is rejected
             throw e;
@@ -97,6 +106,21 @@ public class Level implements Disposable, BuildArea {
             }
         }
         return result;
+    }
+
+    /** Decoration tiles that name a sprite, bottom row first. */
+    private List<Decor> readDecor() {
+        if (!(map.getLayers().get(DECOR_LAYER) instanceof TiledMapTileLayer layer)) return List.of();
+        List<Decor> result = new ArrayList<>();
+        for (int row = 0; row < TowerDefenseGame.MAP_ROWS; row++) {
+            for (int col = 0; col < TowerDefenseGame.MAP_COLS; col++) {
+                TiledMapTileLayer.Cell cell = layer.getCell(col, row);
+                if (cell == null || cell.getTile() == null) continue;
+                String sprite = cell.getTile().getProperties().get(SPRITE_PROPERTY, String.class);
+                if (sprite != null && !sprite.isBlank()) result.add(new Decor(col, row, sprite));
+            }
+        }
+        return Collections.unmodifiableList(result);
     }
 
     /**
@@ -141,6 +165,11 @@ public class Level implements Disposable, BuildArea {
      */
     public Map<String, List<Vector2>> getPaths() {
         return paths;
+    }
+
+    /** Decorations the game draws as sprites (they also block building, like every decoration). Read-only. */
+    public List<Decor> getDecor() {
+        return decor;
     }
 
     /** The first (default) route. */

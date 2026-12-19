@@ -14,12 +14,12 @@ All third-party assets are by **Kenney** ([kenney.nl](https://kenney.nl)) under
 
 | Pack | Used for | Source |
 |---|---|---|
-| Tower Defense (top-down) | terrain tiles, towers, enemies, bullets, effects | https://kenney.nl/assets/tower-defense-top-down |
+| Tower Defense (top-down) | effects, a few projectiles (the old tiles, towers and enemies are no longer used; removed in the clean-up step) | https://kenney.nl/assets/tower-defense-top-down |
 | Kenney Fonts | UI font *Kenney Future* | https://kenney.nl/assets/kenney-fonts |
 | Sci-Fi Sounds | shots, hits, explosions | https://kenney.nl/assets/sci-fi-sounds |
 | Interface Sounds | clicks, build, upgrade, sell, errors | https://kenney.nl/assets/interface-sounds |
 | Music Jingles | victory and defeat jingles | https://kenney.nl/assets/music-jingles |
-| Tower Defense Kit (3D, v2.1) | towers, turret heads, UFOs, projectiles (rendered by `gradlew renderSprites`, recoloured and re-shaded by our renderer) | https://kenney.nl/assets/tower-defense-kit |
+| Tower Defense Kit (3D, v2.1) | map tiles, trees, rocks, crystals, towers, turret heads, UFOs, projectiles (rendered by `gradlew renderSprites`, recoloured and re-shaded by our renderer) | https://kenney.nl/assets/tower-defense-kit |
 | Space Kit (3D, v2.0) | alien ground units, the Rocket/Frost/Fear turret heads (rendered the same way) | https://kenney.nl/assets/space-kit |
 
 The license files ship inside the downloaded packs (`raw/<pack>/License.txt`, `assets-src/<kit>/License.txt`); the Kenney Fonts download

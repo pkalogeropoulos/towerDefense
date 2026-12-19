@@ -34,3 +34,14 @@ tasks.register('renderSprites', JavaExec) {
   // The renderer draws in software and keeps big buffers for 32-angle sprite sets.
   maxHeapSize = '1g'
 }
+
+// One-time migration (already done for the shipped maps): rewrites maps that still use the old 2D tileset
+// to the meadow tileset, rebuilding the roads from their paths. Maps already converted are skipped.
+tasks.register('convertMaps', JavaExec) {
+  group = 'build'
+  description = 'Converts assets/maps/*.tmx from the old 2D tileset to the meadow tileset (see MapConverter)'
+  mainClass = 'io.github.pkalogerop.towerDefense.tools.maps.MapConverter'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.projectDir
+  args = ['assets/tiles/meadow.tsx'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
+}

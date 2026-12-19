@@ -23,6 +23,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.maps.MapLayers;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
 import io.github.pkalogerop.towerDefense.art.Sprite;
 import io.github.pkalogerop.towerDefense.art.SpriteManifest;
@@ -100,8 +101,7 @@ public class GameScreen extends BaseScreen {
     /** In the build preview the head faces down-right, towards the viewer. */
     private static final float PREVIEW_AIM_DEG = -45f;
     /** Back to front: things further up the screen (bigger y) are drawn first, so nearer ones overlap them. */
-    private static final Comparator<Object> BACK_TO_FRONT =
-            Comparator.comparingDouble(o -> -(o instanceof Tower t ? t.getPosition().y : ((Enemy) o).getPosition().y));
+    private static final Comparator<Object> BACK_TO_FRONT = Comparator.comparingDouble(o -> -depthY(o));
     private static final Color SLOWED_TINT = new Color(0.6f, 0.8f, 1f, 1f);
 
     /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
@@ -161,7 +161,9 @@ public class GameScreen extends BaseScreen {
     private final Map<String, TextureRegion> regions = new HashMap<>();
     /** Towers, enemies and projectiles: 3D-rendered sprites (with angle frames) and older 2D ones. */
     private final Sprites sprites;
-    /** Towers and ground enemies of this frame, sorted back to front (reused, no garbage per frame). */
+    /** Map layers drawn as tiles: all but the decorations, which are drawn as standing sprites instead. */
+    private final int[] tileLayers;
+    /** Towers, ground enemies and decorations of this frame, sorted back to front (reused, no garbage per frame). */
     private final List<Object> depthSorted = new ArrayList<>();
     /** Height each flying shot started at (its tower's head). Weak keys: finished shots drop out by themselves. */
     private final Map<Projectile, Float> shotStartHeight = new WeakHashMap<>();
@@ -228,6 +230,7 @@ public class GameScreen extends BaseScreen {
         roadMarks = RoadMarks.compute(level.getPaths(), data.waves(), MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
         // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
         mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
+        tileLayers = tileLayers(level);
 
         atlas = new TextureAtlas(ATLAS_FILE);
         sprites = new Sprites(atlas, SpriteManifest.load(Gdx.files.internal(SpriteManifest.FILE)));
@@ -252,6 +255,7 @@ public class GameScreen extends BaseScreen {
                 sprites.get(type.projectileSprite());
             }
             for (EnemyType type : game.content.enemies()) type.sprites().forEach(sprites::get);
+            for (Level.Decor d : level.getDecor()) sprites.get(d.sprite());
         } catch (RuntimeException e) {
             atlas.dispose();
             throw e;
@@ -622,7 +626,7 @@ public class GameScreen extends BaseScreen {
     protected void draw() {
         // Draw order = back to front: later things appear on top. The UI comes after all of this.
         mapRenderer.setView(camera);
-        mapRenderer.render();
+        mapRenderer.render(tileLayers);
 
         drawRoadMarks();
         drawGridAndHover();
@@ -740,11 +744,13 @@ public class GameScreen extends BaseScreen {
         for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawFlyerShadow(enemy);
 
         depthSorted.clear();
+        depthSorted.addAll(level.getDecor());
         depthSorted.addAll(world.getTowers());
         for (Enemy enemy : world.getEnemies()) if (!enemy.isFlying()) depthSorted.add(enemy);
         depthSorted.sort(BACK_TO_FRONT);
         for (Object o : depthSorted) {
             if (o instanceof Tower t) drawTower(t.getType(), t.getLevel(), t.getPosition(), t.getAimDeg());
+            else if (o instanceof Level.Decor d) drawDecor(d);
             else drawEnemy((Enemy) o);
         }
 
@@ -764,6 +770,32 @@ public class GameScreen extends BaseScreen {
         airEffects.draw(game.batch);
         for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawEnemy(enemy);
         game.batch.end();
+    }
+
+    /** Map y of something in the depth-sorted list: its ground point. */
+    private static float depthY(Object o) {
+        if (o instanceof Tower t) return t.getPosition().y;
+        if (o instanceof Level.Decor d) return d.row() * TILE_SIZE + TILE_SIZE / 2f;
+        return ((Enemy) o).getPosition().y;
+    }
+
+    /** Indexes of the map's layers to draw as tiles: every layer except the decorations. */
+    private static int[] tileLayers(Level level) {
+        MapLayers layers = level.getMap().getLayers();
+        List<Integer> keep = new ArrayList<>();
+        for (int i = 0; i < layers.size(); i++) {
+            if (!Level.DECOR_LAYER.equals(layers.get(i).getName()) || level.getDecor().isEmpty()) keep.add(i);
+        }
+        return keep.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * A decoration, standing on its tile. Each tile turns its decoration by a different quarter turn (fixed per
+     * tile), so a row of the same tree doesn't look copy-pasted.
+     */
+    private void drawDecor(Level.Decor d) {
+        float angle = 90f * ((d.col() * 7 + d.row() * 3) % 4);
+        sprites.get(d.sprite()).draw(game.batch, d.col() * TILE_SIZE + TILE_SIZE / 2f, d.row() * TILE_SIZE + TILE_SIZE / 2f, angle);
     }
 
     /** An aircraft's soft shadow on the ground, a little down-right of it (sun from the top left). */
