@@ -22,6 +22,9 @@ import javax.imageio.ImageIO;
  *   <li>{@code roads}: road pieces (straight, corner, split, crossing, end). Each is rendered at the 4 quarter
  *       turns; which map edges a piece's road touches is MEASURED from the image (see {@link #roadEdges}),
  *       and pieces that touch the same edges are kept once;</li>
+ *   <li>{@code variants}: per theme, plain ground with small details stamped on (flowers, tufts, pebbles...,
+ *       see {@code GroundDetails}): still plain, buildable ground, only livelier. Added last, so tile ids that
+ *       maps use never change;</li>
  *   <li>{@code decor}: decorations (trees, rocks). Their tiles only mark the map (and block building); the game
  *       draws the named 3D {@code sprite} in their place, standing up in the 3/4 view.</li>
  * </ul>
@@ -40,8 +43,12 @@ public final class TilesetBuilder {
     /** Edge order in a "roads" value: north (top of the screen), east, south, west. */
     static final String EDGES = "NESW";
 
-    /** One tile of the set, with its Tiled properties. */
-    record Tile(BufferedImage image, String kind, String theme, String roads, String decor, String sprite) {
+    /** One tile of the set, with its Tiled properties. {@code variant}: a plain tile with ground details. */
+    record Tile(BufferedImage image, String kind, String theme, String roads, String decor, String sprite, String variant) {
+
+        Tile(BufferedImage image, String kind, String theme, String roads, String decor, String sprite) {
+            this(image, kind, theme, roads, decor, sprite, "");
+        }
     }
 
     private TilesetBuilder() {
@@ -50,11 +57,13 @@ public final class TilesetBuilder {
     /** Renders the tiles, writes the PNG and the .tsx; returns how many tiles were written. */
     static int build(SpriteRenderer renderer, Style style, JsonValue section, Path root) throws IOException {
         List<Tile> tiles = new ArrayList<>();
+        java.util.Map<String, BufferedImage> plains = new java.util.HashMap<>();
         JsonReader reader = new JsonReader();
         for (JsonValue theme = section.get("themes").child; theme != null; theme = theme.next) {
             Style themed = style.withPitch(0).withColors(theme.get("swatches"), theme.get("materials"));
             BufferedImage plain = renderer.render(tileJson(reader, section.getString("plain"), 0), themed, 0).image();
             tiles.add(new Tile(plain, "plain", theme.name, "", "", ""));
+            plains.put(theme.name, plain);
             int px = plain.getWidth(); // tile size in pixels (TILE x resolution)
             int grass = plain.getRGB(px / 2, px / 2);
             int road = -1;
@@ -81,6 +90,18 @@ public final class TilesetBuilder {
         for (JsonValue d = decor == null ? null : decor.child; d != null; d = d.next) {
             BufferedImage img = renderer.render(tileJson(reader, d.getString("model"), 0), style.withPitch(0), 0).image();
             tiles.add(new Tile(img, "decor", "", "", d.name, d.getString("sprite")));
+        }
+        // Ground variants last, so adding some never changes the ids of the tiles maps already use.
+        JsonValue variants = section.get("variants");
+        for (JsonValue theme = variants == null ? null : variants.child; theme != null; theme = theme.next) {
+            BufferedImage plain = plains.get(theme.name);
+            if (plain == null) throw new IllegalArgumentException("variants for unknown theme " + theme.name);
+            int n = 0;
+            for (JsonValue v = theme.child; v != null; v = v.next) {
+                BufferedImage img = io.github.pkalogerop.towerDefense.tools.effects.GroundDetails.variant(
+                        plain, v.asString(), theme.name.hashCode() * 31L + n++);
+                tiles.add(new Tile(img, "plain", theme.name, "", "", "", v.asString()));
+            }
         }
 
         int columns = section.getInt("columns", 8);
@@ -161,6 +182,7 @@ public final class TilesetBuilder {
             if (!t.roads().isEmpty()) property(x, "roads", t.roads());
             if (!t.decor().isEmpty()) property(x, "decor", t.decor());
             if (!t.sprite().isEmpty()) property(x, "sprite", t.sprite());
+            if (!t.variant().isEmpty()) property(x, "variant", t.variant());
             if (t.kind().equals("plain")) x.append("   <property name=\"buildable\" type=\"bool\" value=\"true\"/>\n");
             x.append("  </properties>\n </tile>\n");
         }

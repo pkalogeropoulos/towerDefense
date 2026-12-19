@@ -46,11 +46,12 @@ Tick or delete entries as they're done or dropped.
 - [x] 2b: the game draws them (3/4 view, angle frames, growing towers, flying shadows)
 - [x] 2c: maps in the new style (rendered road tiles, converter for all 17 maps, 3D decorations)
 - [x] 2d-1: effects, projectiles and on-map markers in the toon style; hit flash, screen shake
-- [ ] 2d-2: livelier maps (grass variation, details, map edges)
+- [x] 2d-2: livelier maps (ground variants, drifting cloud shadows, framed edges)
 - [ ] 2d-3: HUD, shop, panels, menus in the meadow palette; title screen; map previews on level cards
 - [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
   flat-sprite code, the old tileset and its CREDITS notes
-- [ ] Maps look a bit empty: grass variation tiles (flowers, darker patches), more decor kinds, map edges.
+- [ ] Maps: more decor kinds (fences, crates, alien wreckage), real map borders (cliffs, forest edge), ambient
+      animals or butterflies; a "cloud shadows" switch in the settings.
 - [ ] Settings: a "screen shake" on/off switch (accessibility).
 
 

@@ -41,7 +41,7 @@ bullet_frost
   index: -1
 bullet_gun
   rotate: false
-  xy: 1641, 1549
+  xy: 1771, 1679
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -53,6 +53,13 @@ bullet_tesla
   orig: 40, 40
   offset: 0, 0
   index: -1
+fx_cloud
+  rotate: false
+  xy: 277, 1643
+  size: 128, 128
+  orig: 128, 128
+  offset: 0, 0
+  index: -1
 fx_contrail
   rotate: false
   xy: 813, 2525
@@ -62,63 +69,63 @@ fx_contrail
   index: -1
 fx_dust
   rotate: false
-  xy: 277, 1643
+  xy: 277, 1513
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_explosion
   rotate: false
-  xy: 277, 1513
+  xy: 717, 2333
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_flash
   rotate: false
-  xy: 717, 2333
+  xy: 927, 3303
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_frost
   rotate: false
-  xy: 927, 3303
+  xy: 943, 2865
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_ring
   rotate: false
-  xy: 943, 2865
+  xy: 959, 2573
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_scorch
   rotate: false
-  xy: 959, 2573
+  xy: 3165, 2281
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 fx_spark
   rotate: false
-  xy: 3165, 2281
+  xy: 3295, 2281
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: -1
 heavy_tank_body
   rotate: false
-  xy: 1771, 1679
+  xy: 1901, 1809
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 heavy_tank_turret
   rotate: false
-  xy: 1901, 1809
+  xy: 2031, 1939
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -139,7 +146,7 @@ missile_flak
   index: -1
 moto
   rotate: false
-  xy: 2031, 1939
+  xy: 2161, 2069
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -1770,112 +1777,112 @@ r3d/jet_shadow
   index: -1
 r3d/moto
   rotate: false
-  xy: 3295, 2281
+  xy: 3425, 2281
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/moto
   rotate: false
-  xy: 3425, 2281
+  xy: 3555, 2281
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/moto
   rotate: false
-  xy: 3555, 2281
+  xy: 991, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/moto
   rotate: false
-  xy: 991, 2135
+  xy: 991, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/moto
   rotate: false
-  xy: 991, 2005
+  xy: 1121, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/moto
   rotate: false
-  xy: 1121, 2135
+  xy: 991, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/moto
   rotate: false
-  xy: 991, 1875
+  xy: 1121, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/moto
   rotate: false
-  xy: 1121, 2005
+  xy: 1251, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/moto
   rotate: false
-  xy: 1251, 2135
+  xy: 991, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/moto
   rotate: false
-  xy: 991, 1745
+  xy: 1121, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/moto
   rotate: false
-  xy: 1121, 1875
+  xy: 1251, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/moto
   rotate: false
-  xy: 1251, 2005
+  xy: 1381, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/moto
   rotate: false
-  xy: 1381, 2135
+  xy: 991, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/moto
   rotate: false
-  xy: 991, 1615
+  xy: 1121, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/moto
   rotate: false
-  xy: 1121, 1745
+  xy: 1251, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/moto
   rotate: false
-  xy: 1251, 1875
+  xy: 1381, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
@@ -2169,112 +2176,112 @@ r3d/rocket_head
   index: 31
 r3d/scout
   rotate: false
-  xy: 1381, 2005
+  xy: 1511, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/scout
   rotate: false
-  xy: 1511, 2135
+  xy: 991, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/scout
   rotate: false
-  xy: 991, 1485
+  xy: 1121, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/scout
   rotate: false
-  xy: 1121, 1615
+  xy: 1251, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/scout
   rotate: false
-  xy: 1251, 1745
+  xy: 1381, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/scout
   rotate: false
-  xy: 1381, 1875
+  xy: 1511, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/scout
   rotate: false
-  xy: 1511, 2005
+  xy: 1641, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/scout
   rotate: false
-  xy: 1641, 2135
+  xy: 1121, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/scout
   rotate: false
-  xy: 1121, 1485
+  xy: 1251, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/scout
   rotate: false
-  xy: 1251, 1615
+  xy: 1381, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/scout
   rotate: false
-  xy: 1381, 1745
+  xy: 1511, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/scout
   rotate: false
-  xy: 1511, 1875
+  xy: 1641, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/scout
   rotate: false
-  xy: 1641, 2005
+  xy: 1771, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/scout
   rotate: false
-  xy: 1771, 2135
+  xy: 1251, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/scout
   rotate: false
-  xy: 1251, 1485
+  xy: 1381, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/scout
   rotate: false
-  xy: 1381, 1615
+  xy: 1511, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
@@ -2645,112 +2652,112 @@ r3d/snare_head
   index: 31
 r3d/soldier
   rotate: false
-  xy: 1511, 1745
+  xy: 1641, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/soldier
   rotate: false
-  xy: 1641, 1875
+  xy: 1771, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/soldier
   rotate: false
-  xy: 1771, 2005
+  xy: 1901, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/soldier
   rotate: false
-  xy: 1901, 2135
+  xy: 1381, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/soldier
   rotate: false
-  xy: 1381, 1485
+  xy: 1511, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/soldier
   rotate: false
-  xy: 1511, 1615
+  xy: 1641, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/soldier
   rotate: false
-  xy: 1641, 1745
+  xy: 1771, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/soldier
   rotate: false
-  xy: 1771, 1875
+  xy: 1901, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/soldier
   rotate: false
-  xy: 1901, 2005
+  xy: 2031, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/soldier
   rotate: false
-  xy: 2031, 2135
+  xy: 1511, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/soldier
   rotate: false
-  xy: 1511, 1485
+  xy: 1641, 1615
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/soldier
   rotate: false
-  xy: 1641, 1615
+  xy: 1771, 1745
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/soldier
   rotate: false
-  xy: 1771, 1745
+  xy: 1901, 1875
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/soldier
   rotate: false
-  xy: 1901, 1875
+  xy: 2031, 2005
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/soldier
   rotate: false
-  xy: 2031, 2005
+  xy: 2161, 2135
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/soldier
   rotate: false
-  xy: 2161, 2135
+  xy: 1641, 1485
   size: 128, 128
   orig: 128, 128
   offset: 0, 0
@@ -3114,14 +3121,14 @@ r3d/tesla_head
   index: 31
 rocket
   rotate: false
-  xy: 2161, 2069
+  xy: 2291, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 scout
   rotate: false
-  xy: 2291, 2199
+  xy: 681, 63
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -3135,14 +3142,14 @@ sky_fortress
   index: -1
 soldier
   rotate: false
-  xy: 681, 63
+  xy: 3993, 3479
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tank_body
   rotate: false
-  xy: 3993, 3479
+  xy: 1771, 1613
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
@@ -3163,105 +3170,105 @@ tower_base_cannon
   index: -1
 tower_base_fear
   rotate: false
-  xy: 2423, 2199
+  xy: 1771, 1547
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_flak
   rotate: false
-  xy: 2489, 2199
+  xy: 2423, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_frost
   rotate: false
-  xy: 2555, 2199
+  xy: 2489, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_gun
   rotate: false
-  xy: 2621, 2199
+  xy: 2555, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_rocket
   rotate: false
-  xy: 2687, 2199
+  xy: 2621, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_snare
   rotate: false
-  xy: 2753, 2199
+  xy: 2687, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_tesla
   rotate: false
-  xy: 2819, 2199
+  xy: 2753, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_cannon
   rotate: false
-  xy: 2885, 2199
+  xy: 2819, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_fear
   rotate: false
-  xy: 2951, 2199
+  xy: 2885, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_flak
   rotate: false
-  xy: 3017, 2199
+  xy: 2951, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_frost
   rotate: false
-  xy: 3083, 2199
+  xy: 3017, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_gun
   rotate: false
-  xy: 1641, 1483
+  xy: 3083, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_rocket
   rotate: false
-  xy: 1707, 1549
+  xy: 1837, 1679
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_snare
   rotate: false
-  xy: 1707, 1483
+  xy: 1837, 1613
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_tesla
   rotate: false
-  xy: 1837, 1679
+  xy: 1837, 1547
   size: 64, 64
   orig: 64, 64
   offset: 0, 0

@@ -53,6 +53,7 @@ public final class EffectsGenerator {
         e.put("bullet_fear", new Effect(64, g -> orb(g, 11, new Color(0xb48cf2), new Color(0x7a4fc9))));
         e.put("bullet_tesla", new Effect(20, g -> orb(g, 22, new Color(0xc9c2ff), new Color(0x8a7cf0))));
         e.put("net", new Effect(48, EffectsGenerator::net));
+        e.put("fx_cloud", new Effect(64, EffectsGenerator::cloud));
         return e;
     }
 
@@ -265,6 +266,19 @@ public final class EffectsGenerator {
         g.fill(circle(32, 32, r * 0.7));
         g.setColor(Color.WHITE);
         g.fill(circle(32 - r * 0.25, 32 - r * 0.3, r * 0.28));
+    }
+
+    /**
+     * A soft cloud shadow: a cluster of very blurry dark blobs. The game stretches it over several tiles and
+     * draws it faintly, drifting across the map.
+     */
+    static void cloud(Graphics2D g) {
+        double[][] blobs = {{32, 32, 16}, {20, 36, 11}, {44, 34, 12}, {30, 22, 11}, {40, 42, 9}, {22, 26, 8}};
+        for (int ring = 10; ring >= 1; ring--) { // stacked, ever smaller, faint layers: a soft falloff
+            double grow = 1 + ring * 0.09;
+            g.setColor(new Color(0, 0, 0, 22));
+            for (double[] b : blobs) g.fill(circle(b[0], b[1], b[2] * grow));
+        }
     }
 
     /** The Snare net: a rope rim and a criss-cross lattice with see-through holes, inked like the sprites. */

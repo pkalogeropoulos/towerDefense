@@ -137,7 +137,9 @@ gives sizes in game units plus `texelsPerUnit`, `Sprite` draws each image at its
 The Tiled map uses its own tileset texture (`assets/tiles/meadow.png`, generated from the 3D kit's ground
 tiles, 128 px per tile with 4 px of copied edge around each so scaled tiles never show seams). `GameScreen`
 draws the ground itself, each tile into its 64 x 64 cell (libGDX's map renderer would draw tiles at their
-pixel size). Only the ground layer is drawn as tiles:
+pixel size). Over the finished world, `effects.CloudShadows` drifts a few big, faint cloud shadows with the wind (seeded per
+level), and `GameScreen.drawMapFrame` darkens the map's edges a little and draws a navy line under the HUD.
+Only the ground layer is drawn as tiles:
 decorations name a 3D sprite (`Level.getDecor()`), which `GameScreen` draws standing up, in the same
 back-to-front order as towers and enemies (a tree in front of a tower covers its foot, one behind it doesn't).
 

@@ -96,6 +96,16 @@ class MapConverterTest {
     }
 
     @Test
+    void theConverterUsesThePlainTileNotItsVariants(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        java.nio.file.Path tsx = dir.resolve("t.tsx");
+        java.nio.file.Files.writeString(tsx, "<tileset>"
+                + "<tile id=\"0\"><properties><property name=\"kind\" value=\"plain\"/><property name=\"theme\" value=\"grass\"/></properties></tile>"
+                + "<tile id=\"5\"><properties><property name=\"kind\" value=\"plain\"/><property name=\"theme\" value=\"grass\"/>"
+                + "<property name=\"variant\" value=\"flowers\"/></properties></tile></tileset>");
+        assertEquals(1, MapConverter.readTileset(tsx).plain().get("grass"), "gid 1, not the flowers variant (gid 6)");
+    }
+
+    @Test
     void refusesWhenThePathsDontMatchTheOldRoads() {
         // The road tiles are on row 4, but a path named "airRoad" counts as a flight lane: no road from paths.
         assertThrows(IllegalStateException.class, () -> MapConverter.convert(oldMap(120, 94, "airRoad"), tileset()));

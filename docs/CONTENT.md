@@ -173,11 +173,19 @@ hand. Every tile has Tiled properties, visible in Tiled's tile properties panel:
 | `theme` | `grass` or `sand` (desert maps): every ground tile exists in both |
 | `roads` | for road pieces, the edges the road leaves through: `NS` = straight north-south, `ES` = a corner, `NESW` = a crossing, `N` = a dead end |
 | `sprite` | for decorations: the 3D sprite the game draws there, standing up (the tile picture is only for Tiled) |
+| `variant` | for plain ground with small details (flowers, tufts, clover, pebbles; in the desert pebbles, dry tufts, cacti, cracks): still plain, buildable ground, only livelier |
 
 To draw a road in Tiled, pick for each road tile the piece whose `roads` matches its neighbours. Roads are one
 tile wide and pieces join seamlessly; parallel roads may touch. The 17 shipped maps were converted from the old
 2D tileset by `gradlew tools:convertMaps` (`tools.maps.MapConverter`), which rebuilds every road from the
 ground paths; it skips maps that already use the meadow tileset.
+
+**Ground variety:** `gradlew tools:decorateMaps` (`tools.maps.MapDecorator`) sprinkles the ground variants over
+about a third of every map's plain ground, never the same variant next to itself. It is seeded by the map's
+file name (the same map always looks the same) and resets variants first, so run it again after editing a map
+in Tiled. It never touches roads or decorations, and variants are buildable: where you can build never
+changes. Variants are added at the end of the tileset (`variants` in render.json), so tile ids stay stable;
+to change one, replace it in the list rather than removing it.
 
 Road entrances and exits get subtle chevron marks automatically (`world.RoadMarks`): a path is marked when a
 ground (non-flying) group walks it, so flight lanes stay unmarked and aircraft can still surprise the player.

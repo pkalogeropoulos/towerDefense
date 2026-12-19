@@ -30,6 +30,7 @@ import io.github.pkalogerop.towerDefense.art.Sprite;
 import io.github.pkalogerop.towerDefense.art.SpriteManifest;
 import io.github.pkalogerop.towerDefense.art.Sprites;
 import io.github.pkalogerop.towerDefense.audio.SoundBank.Sfx;
+import io.github.pkalogerop.towerDefense.effects.CloudShadows;
 import io.github.pkalogerop.towerDefense.effects.Effects;
 import io.github.pkalogerop.towerDefense.effects.Lightning;
 import io.github.pkalogerop.towerDefense.data.ContentLoader;
@@ -135,6 +136,13 @@ public class GameScreen extends BaseScreen {
     private static final String FX_FROST = "fx_frost";
     private static final String FX_RING = "fx_ring";
     private static final String FX_DUST = "fx_dust";
+    private static final String FX_CLOUD = "fx_cloud";
+    /** Drifting cloud shadows over the map: on/off, how many, how dark. */
+    private static final boolean CLOUD_SHADOWS = true;
+    private static final int CLOUD_COUNT = 3;
+    private static final float CLOUD_ALPHA = 0.11f;
+    /** The map's frame: a soft darkening this wide along the edges, this dark at the very edge. */
+    private static final float VIGNETTE_WIDTH = 60f, VIGNETTE_ALPHA = 0.2f;
     /** The Snare Tower's net: its projectile sprite, also drawn over snared enemies. */
     private static final String NET_SPRITE = "net";
     /** A thrown net starts folded (small) and is fully open after this many world units of flight. */
@@ -215,6 +223,8 @@ public class GameScreen extends BaseScreen {
     private final Effects groundEffects = new Effects();
     /** Flashes and sparks: drawn above everything else in the world. */
     private final Effects airEffects = new Effects();
+    /** Cloud shadows drifting over the map (seeded by the level: the same sky every time). */
+    private final CloudShadows clouds;
     /** Tesla chain bolts, drawn with the ShapeRenderer above the sprites. */
     private final Lightning lightning = new Lightning();
     /** Game time in seconds, for animations such as the spinning nets. */
@@ -260,6 +270,7 @@ public class GameScreen extends BaseScreen {
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
         roadMarks = RoadMarks.compute(level.getPaths(), data.waves(), MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
         tileLayers = tileLayers(level);
+        clouds = new CloudShadows(levelIndex, CLOUD_COUNT, MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
 
         atlas = new TextureAtlas(ATLAS_FILE);
         sprites = new Sprites(atlas, SpriteManifest.load(Gdx.files.internal(SpriteManifest.FILE)));
@@ -267,7 +278,7 @@ public class GameScreen extends BaseScreen {
         for (EnemyType type : game.content.enemies()) {
             if (type.trailSprite() != null) names.add(type.trailSprite());
         }
-        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST, NET_SPRITE));
+        names.addAll(List.of(FX_FLASH, FX_SPARK, FX_SCORCH, FX_EXPLOSION, FX_FROST, FX_RING, FX_DUST, FX_CLOUD, NET_SPRITE));
         try {
             for (String name : names) {
                 TextureRegion region = atlas.findRegion(name);
@@ -622,6 +633,7 @@ public class GameScreen extends BaseScreen {
             airEffects.update(delta * speed);
             lightning.update(delta * speed);
             updateFeedback(delta * speed);
+            clouds.update(delta * speed);
             animTime += delta * speed;
             spawnTrails(delta * speed);
         }
@@ -673,6 +685,29 @@ public class GameScreen extends BaseScreen {
         drawBuildPreview();
         drawHpBars();
         if (shakeX != 0 || shakeY != 0) setCameraOffset(-shakeX, -shakeY); // back, for the next frame and the UI
+        drawMapFrame(); // after the shake: the frame stays put
+    }
+
+    /**
+     * Frames the map: a soft darkening along its edges (the corners, where two edges overlap, darkest), which
+     * keeps the eye on the action, and a thin navy line where the map meets the HUD.
+     */
+    private void drawMapFrame() {
+        float w = MAP_COLS * TILE_SIZE, h = MAP_ROWS * TILE_SIZE, v = VIGNETTE_WIDTH;
+        Color dark = new Color(Palette.NAVY.r, Palette.NAVY.g, Palette.NAVY.b, VIGNETTE_ALPHA);
+        Color clear = new Color(Palette.NAVY.r, Palette.NAVY.g, Palette.NAVY.b, 0f);
+        Gdx.gl.glEnable(GL20.GL_BLEND);
+        Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+        game.shapes.begin(ShapeType.Filled);
+        // Corner colours: bottom-left, bottom-right, top-right, top-left.
+        game.shapes.rect(0, 0, v, h, dark, clear, clear, dark);         // left
+        game.shapes.rect(w - v, 0, v, h, clear, dark, dark, clear);     // right
+        game.shapes.rect(0, 0, w, v, dark, dark, clear, clear);         // bottom
+        game.shapes.rect(0, h - v, w, v, clear, clear, dark, dark);     // top
+        game.shapes.setColor(Palette.NAVY);
+        game.shapes.rect(0, h - 2, w, 2);                               // the line under the HUD
+        game.shapes.end();
+        Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
     /** Moves the world camera by (dx, dy) and points the batch and shape renderer at it. */
@@ -842,6 +877,7 @@ public class GameScreen extends BaseScreen {
         }
         airEffects.draw(game.batch);
         for (Enemy enemy : world.getEnemies()) if (enemy.isFlying()) drawEnemy(enemy);
+        if (CLOUD_SHADOWS) clouds.draw(game.batch, regions.get(FX_CLOUD), CLOUD_ALPHA);
         game.batch.end();
     }
 

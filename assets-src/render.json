@@ -73,6 +73,10 @@
     },
     "plain": "tile",
     "roads": ["tile-straight", "tile-corner-round", "tile-split", "tile-crossing", "tile-end"],
+    "variants": {
+      "grass": ["flowers", "tufts", "clover", "pebbles", "clover", "meadow_mix", "flowers", "tufts"],
+      "sand": ["pebbles", "dry_tufts", "cactus", "cracks", "pebbles", "desert_mix"]
+    },
     "decor": {
       "tree_large":  { "model": "detail-tree-large",    "sprite": "deco_tree_large" },
       "tree_small":  { "model": "detail-tree",          "sprite": "deco_tree_small" },

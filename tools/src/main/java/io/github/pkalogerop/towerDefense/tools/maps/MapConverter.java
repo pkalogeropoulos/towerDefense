@@ -86,7 +86,9 @@ public final class MapConverter {
                 p.put(e.getAttribute("name"), e.getAttribute("value"));
             }
             switch (p.getOrDefault("kind", "")) {
-                case "plain" -> plain.put(p.get("theme"), gid);
+                case "plain" -> {
+                    if (!p.containsKey("variant")) plain.put(p.get("theme"), gid); // variants: see MapDecorator
+                }
                 case "road" -> roads.put(p.get("theme") + "/" + p.get("roads"), gid);
                 case "decor" -> decor.put(p.get("decor"), gid);
                 default -> {

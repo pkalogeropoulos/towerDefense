@@ -56,3 +56,14 @@ tasks.register('drawEffects', JavaExec) {
   workingDir = rootProject.projectDir
   args = ['assets-raw/sprites', '2'] // 2: twice the pixels, like the rendered sprites (render.json "resolution")
 }
+
+// Sprinkles ground variants (flowers, tufts, pebbles...) over the plain ground of every map. Deterministic per
+// map; re-run it after editing a map in Tiled (it resets variants first). Never changes roads or decorations.
+tasks.register('decorateMaps', JavaExec) {
+  group = 'build'
+  description = 'Sprinkles ground variants over assets/maps/*.tmx (see MapDecorator)'
+  mainClass = 'io.github.pkalogerop.towerDefense.tools.maps.MapDecorator'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.projectDir
+  args = ['assets/tiles/meadow.tsx'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
+}
