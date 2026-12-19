@@ -43,7 +43,7 @@
       "headPivotY": 32,
       "barrelLength": 22,
       "fireSound": "sounds/rocket_launch.ogg",
-      "sprites": { "base": "rocket_body", "head": "rocket_head", "projectile": "rocket" },
+      "sprites": { "base": "rocket_body", "head": "rocket_head", "projectile": "proj_rocket" },
       "levels": [
         { "cost": 150, "range": 3,    "fireRate": 0.6, "damage": 10, "splashRadius": 1 },
         { "cost": 110, "range": 3.25, "fireRate": 0.7, "damage": 15, "splashRadius": 1.1 },
@@ -59,7 +59,7 @@
       "headPivotY": 35,
       "barrelLength": 20,
       "fireSound": "sounds/frost_shot.ogg",
-      "sprites": { "base": "frost_body", "head": "frost_head", "projectile": "bullet_frost" },
+      "sprites": { "base": "frost_body", "head": "frost_head", "projectile": "proj_frost" },
       "levels": [
         { "cost": 90,  "range": 2.25, "fireRate": 1.5, "damage": 1,   "slow": { "factor": 0.6, "seconds": 2 } },
         { "cost": 70,  "range": 2.5,  "fireRate": 1.5, "damage": 1.5, "slow": { "factor": 0.5, "seconds": 2 } },

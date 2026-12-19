@@ -47,7 +47,8 @@ import javax.imageio.ImageIO;
  * {@code {"minY": n}} measures ignoring the lowest n pixels, {@code [x, y]} sets it by hand; written to the
  * manifest as {@code muzzleX} / {@code muzzleY}), {@code pitchDeg} (another camera tilt; ground tiles use 0 so they join
  * seamlessly on our flat grid), {@code palette} and {@code swatches} / {@code materials} (colour accents),
- * and {@code scale} (the whole sprite: every part and the stacking).
+ * {@code scale} (the whole sprite: every part and the stacking) and {@code tilt} (tip the whole stack forward:
+ * 90 lays it on its side, top pointing the way the sprite faces).
  *
  * <p>A part is a model name, or an object: {@code model}, {@code ghost} (takes up height, not drawn),
  * {@code y} (height to place it at; default: on top of the previous part), {@code scale}, {@code yaw},
@@ -204,6 +205,7 @@ public final class SpriteRenderer {
         }
         view = view.withColors(sprite.get("swatches"), sprite.get("materials"));
         float spriteScale = sprite.getFloat("scale", 1);
+        float tilt = sprite.getFloat("tilt", 0);
         if (sprite.has("pitchDeg")) view = view.withPitch(sprite.getFloat("pitchDeg"));
         Style colors = view;
         Colormap colormapFor = null;
@@ -237,7 +239,7 @@ public final class SpriteRenderer {
             }
             if (!ghost) {
                 parts.add(new Rasterizer.Part(model, partY, colormap, colors.materials(), scale, yaw,
-                        offset[0], offset[1], cx, cz));
+                        offset[0], offset[1], cx, cz, tilt));
             }
             y = partY + model.top() * scale;
         }

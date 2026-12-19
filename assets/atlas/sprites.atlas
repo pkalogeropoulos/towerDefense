@@ -1889,23 +1889,37 @@ r3d/proj_arrow
   index: -1
 r3d/proj_boulder
   rotate: false
-  xy: 1901, 1835
+  xy: 505, 21
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 r3d/proj_bullet
   rotate: false
-  xy: 505, 21
+  xy: 1071, 871
   size: 24, 24
   orig: 24, 24
   offset: 0, 0
   index: -1
 r3d/proj_cannonball
   rotate: false
-  xy: 1071, 871
+  xy: 1071, 845
   size: 24, 24
   orig: 24, 24
+  offset: 0, 0
+  index: -1
+r3d/proj_frost
+  rotate: false
+  xy: 1901, 1835
+  size: 32, 24
+  orig: 32, 24
+  offset: 0, 0
+  index: -1
+r3d/proj_rocket
+  rotate: false
+  xy: 1901, 1809
+  size: 32, 24
+  orig: 32, 24
   offset: 0, 0
   index: -1
 r3d/rocket_body

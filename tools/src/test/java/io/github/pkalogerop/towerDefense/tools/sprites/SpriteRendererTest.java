@@ -200,6 +200,32 @@ class SpriteRendererTest {
         assertEquals((39 - 15.5f) - 10, barrel[1], 1e-4, "at the barrel's middle row, measured up from the origin");
     }
 
+    @Test
+    void tiltingLaysAStackedModelOnItsSide() {
+        // Two cubes stacked: 1 wide, 2 tall. Seen straight down, upright it covers 1 x 1 tile; tipped forward
+        // 90 degrees it lies along the screen (forward = down the screen at yaw 0): 1 wide, 2 long.
+        ObjModel cube = ObjModel.parse(CUBE);
+        Colormap c = solid(0xFFFFFF);
+        Style top = plain(0);
+        List<Rasterizer.Part> upright = List.of(new Rasterizer.Part(cube, 0, c), new Rasterizer.Part(cube, 1, c));
+        List<Rasterizer.Part> lying = List.of(
+                new Rasterizer.Part(cube, 0, c, Map.of(), 1, 0, 0, 0, 0, 0, 90),
+                new Rasterizer.Part(cube, 1, c, Map.of(), 1, 0, 0, 0, 0, 0, 90));
+        assertEquals(64 * 64, opaque(Finisher.finish(Rasterizer.render(upright, 0, top, 256, 256, 128, 128), top, false, false)), 200);
+        BufferedImage img = Finisher.finish(Rasterizer.render(lying, 0, top, 256, 256, 128, 128), top, false, false);
+        assertEquals(64 * 128, opaque(img), 300, "twice as long");
+        assertEquals(255, img.getRGB(128, 128 + 100) >>> 24, "reaching down the screen (forward)");
+        assertEquals(0, img.getRGB(128, 128 - 50) >>> 24, "not up");
+    }
+
+    private static int opaque(BufferedImage img) {
+        int n = 0;
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) if ((img.getRGB(x, y) >>> 24) > 127) n++;
+        }
+        return n;
+    }
+
     private static int centre(Rasterizer.Part part, Style style) {
         return Finisher.finish(Rasterizer.render(List.of(part), 0, style, 128, 128, 64, 64), style, false, false)
                 .getRGB(64, 64) & 0xFFFFFF;

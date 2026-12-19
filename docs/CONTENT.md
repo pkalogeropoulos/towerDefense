@@ -221,7 +221,17 @@ Towers, enemies and most projectiles are **3D-rendered** in the game's "meadow" 
 | Gun, Cannon, Rocket, Frost, Fear, Tesla, Snare, Flak | `<id>_body` (3 levels) + `<id>_head` (32 angles) |
 | Soldier, Scout, Moto, Armored, Tank, Heavy Tank | alien trooper, rover, hover racer, speeder, mining craft, cargo hauler (16 angles) |
 | Bomber, Jet, Sky Fortress | UFOs of 3 sizes (+ `_shadow`); the Fortress is armed and has 16 angles |
-| projectiles | `proj_bullet` (Gun), `proj_cannonball` (Cannon), `proj_arrow` (Flak); the rest still 2D |
+| projectiles | `proj_bullet` (Gun), `proj_cannonball` (Cannon), `proj_rocket` (Rocket), `proj_frost` (Frost), `proj_arrow` (Flak); Fear and Tesla orbs and the Snare net are drawn effects (below) |
+
+**Effects** (`fx_*`: flash, sparks, scorch, explosion, ring, dust, contrail) and the Fear/Tesla orbs and Snare
+net are drawn in code in the same toon style (flat colour bands, navy outline): `gradlew drawEffects`
+(`tools.effects.EffectsGenerator`) writes them into `assets-raw/sprites`; then `gradlew packTextures`. Keep
+their key points when changing them: the flash's base 14 px above the bottom, the explosion's ~30 px radius.
+
+Feedback that is code, not images (constants in `GameScreen`): a hit enemy flashes white (`HIT_FLASH_*`),
+an enemy slowed by Frost gets a frosty white glaze while the slow lasts (`FROST_GLAZE*`),
+Rocket blasts and boss deaths shake the screen (`SHAKE_*`). Range circles, the selection ring, the
+"can't build" tile, health bars, road marks and Tesla lightning use the meadow colours of `art.Palette`.
 
 Plain 2D images:
 

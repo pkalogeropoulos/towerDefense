@@ -160,6 +160,10 @@ enemies **back to front** (by map y) so nearer, taller things overlap what stand
 fly from the muzzle (each head's measured barrel end, turned with the head) to the target's middle; aircraft come last, lifted `FLY_HEIGHT` above their
 ground shadow. All game rules still work on the flat map positions: only the drawing is 3/4.
 
+Everything else the game draws itself takes its colours from `art.Palette` (the meadow colours: navy
+outline, cream, coral, gold, green, violet), and the effect images are drawn in code in the same toon style
+(`tools.effects.EffectsGenerator`, `gradlew drawEffects`).
+
 It is a small software renderer (`Rasterizer`: orthographic camera, depth buffer, flat normals;
 `Finisher`: lines, outline, supersampling, shadow), so it needs no GPU or Blender and gives the same pixels
 everywhere. The kits themselves are not in git (download them again, see CREDITS.md); the rendered PNGs are.

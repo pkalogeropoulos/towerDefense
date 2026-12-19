@@ -25,6 +25,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.maps.MapLayers;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.art.Palette;
 import io.github.pkalogerop.towerDefense.art.Sprite;
 import io.github.pkalogerop.towerDefense.art.SpriteManifest;
 import io.github.pkalogerop.towerDefense.art.Sprites;
@@ -78,8 +79,18 @@ import java.util.WeakHashMap;
 public class GameScreen extends BaseScreen {
 
     private static final float HP_BAR_WIDTH = 32f;
-    private static final float HP_BAR_HEIGHT = 4f;
-    private static final Color SELECTION_COLOR = new Color(0.4f, 0.8f, 1f, 1f);
+    private static final float HP_BAR_HEIGHT = 5f;
+    /** Range circles: a dashed edge of this many dashes (and as many gaps), this thick. */
+    private static final int RANGE_DASHES = 36;
+    private static final float RANGE_EDGE_WIDTH = 2f;
+    /** The glow ring at a selected tower's foot: radius, and its height share (the tilted camera squashes it). */
+    private static final float SELECTION_RADIUS = 40f;
+    /** An enemy hit by a shot flashes white for this long (seconds), fading out. */
+    private static final float HIT_FLASH_SECONDS = 0.12f;
+    private static final float HIT_FLASH_ALPHA = 0.75f;
+    /** Screen shake: a Rocket blast, and the death of a boss (an enemy that can't be pushed back). */
+    private static final float SHAKE_BLAST = 3f, SHAKE_BLAST_SECONDS = 0.2f;
+    private static final float SHAKE_BOSS = 7f, SHAKE_BOSS_SECONDS = 0.4f;
 
     /** The muzzle-flash image points UP; libGDX's angle 0 points right. */
     private static final float FLASH_ANGLE_OFFSET = -90f;
@@ -105,7 +116,12 @@ public class GameScreen extends BaseScreen {
     private static final float PREVIEW_AIM_DEG = -45f;
     /** Back to front: things further up the screen (bigger y) are drawn first, so nearer ones overlap them. */
     private static final Comparator<Object> BACK_TO_FRONT = Comparator.comparingDouble(o -> -depthY(o));
-    private static final Color SLOWED_TINT = new Color(0.6f, 0.8f, 1f, 1f);
+    /**
+     * Enemies slowed by a Frost tower get a frosty glaze: their sprite drawn again in this icy white, ADDED on
+     * top at this strength, for as long as the slow lasts. Brightening (not darkening) keeps them readable.
+     */
+    private static final Color FROST_GLAZE = new Color(0.8f, 0.93f, 1f, 1f);
+    private static final float FROST_GLAZE_ALPHA = 0.45f;
 
     /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
     private static final String ATLAS_FILE = "atlas/sprites.atlas";
@@ -175,6 +191,10 @@ public class GameScreen extends BaseScreen {
     private final Map<Projectile, Vector2> shotStart = new WeakHashMap<>();
     /** Reused for the offset of the shot being drawn. */
     private final Vector2 shotOffset = new Vector2();
+    /** Seconds of white flash left per enemy that was just hit (weak keys: dead enemies drop out). */
+    private final Map<Enemy, Float> hitFlash = new WeakHashMap<>();
+    /** Screen shake: strength in world units, time left and total time of the current shake. */
+    private float shakeStrength, shakeTime, shakeDuration;
 
     // UI (Scene2D actors, added to the stage).
     private final Hud hud;
@@ -600,6 +620,7 @@ public class GameScreen extends BaseScreen {
             groundEffects.update(delta * speed);
             airEffects.update(delta * speed);
             lightning.update(delta * speed);
+            updateFeedback(delta * speed);
             animTime += delta * speed;
             spawnTrails(delta * speed);
         }
@@ -633,6 +654,13 @@ public class GameScreen extends BaseScreen {
     @Override
     protected void draw() {
         // Draw order = back to front: later things appear on top. The UI comes after all of this.
+        float shakeX = 0, shakeY = 0;
+        if (shakeTime > 0) { // nudge the camera at random, less and less as the shake ends
+            float k = shakeStrength * shakeTime / shakeDuration;
+            shakeX = MathUtils.random(-k, k);
+            shakeY = MathUtils.random(-k, k);
+            setCameraOffset(shakeX, shakeY);
+        }
         mapRenderer.setView(camera);
         mapRenderer.render(tileLayers);
 
@@ -644,6 +672,30 @@ public class GameScreen extends BaseScreen {
         lightning.draw(game.shapes);
         drawBuildPreview();
         drawHpBars();
+        if (shakeX != 0 || shakeY != 0) setCameraOffset(-shakeX, -shakeY); // back, for the next frame and the UI
+    }
+
+    /** Moves the world camera by (dx, dy) and points the batch and shape renderer at it. */
+    private void setCameraOffset(float dx, float dy) {
+        camera.position.add(dx, dy, 0);
+        camera.update();
+        game.batch.setProjectionMatrix(camera.combined);
+        game.shapes.setProjectionMatrix(camera.combined);
+    }
+
+    /** Hit flashes fade and the screen shake calms down, at game speed. */
+    private void updateFeedback(float delta) {
+        hitFlash.replaceAll((enemy, left) -> left - delta);
+        hitFlash.values().removeIf(left -> left <= 0);
+        shakeTime = Math.max(0, shakeTime - delta);
+    }
+
+    /** Starts a screen shake, unless a stronger one is already running. */
+    private void shake(float strength, float seconds) {
+        float current = shakeTime > 0 ? shakeStrength * shakeTime / shakeDuration : 0;
+        if (strength < current) return;
+        shakeStrength = strength;
+        shakeTime = shakeDuration = seconds;
     }
 
     /**
@@ -657,8 +709,8 @@ public class GameScreen extends BaseScreen {
         Gdx.gl.glBlendFunc(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
         game.shapes.begin(ShapeType.Filled);
         for (RoadMarks.Mark mark : roadMarks) {
-            if (mark.exit()) game.shapes.setColor(1f, 0.35f, 0.3f, alpha);
-            else game.shapes.setColor(1f, 1f, 1f, alpha);
+            Color c = mark.exit() ? Palette.CORAL : Palette.CREAM;
+            game.shapes.setColor(c.r, c.g, c.b, alpha);
             float cos = MathUtils.cosDeg(mark.angleDeg()), sin = MathUtils.sinDeg(mark.angleDeg());
             for (float along : new float[]{-MARK_GAP / 2, MARK_GAP / 2}) {
                 // A ">" whose tip is "along" units ahead of the mark centre, in the walking direction.
@@ -677,9 +729,15 @@ public class GameScreen extends BaseScreen {
         Gdx.gl.glEnable(GL20.GL_BLEND);
 
         if (buildType != null && hoverCol != -1 && !world.canBuild(hoverCol, hoverRow) && !isGameOver()) {
+            float x = hoverCol * TILE_SIZE, y = hoverRow * TILE_SIZE;
             game.shapes.begin(ShapeType.Filled);
-            game.shapes.setColor(1f, 0.2f, 0.2f, 0.35f);
-            game.shapes.rect(hoverCol * TILE_SIZE, hoverRow * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+            game.shapes.setColor(Palette.CORAL.r, Palette.CORAL.g, Palette.CORAL.b, 0.3f);
+            game.shapes.rect(x, y, TILE_SIZE, TILE_SIZE);
+            game.shapes.setColor(Palette.CORAL.r, Palette.CORAL.g, Palette.CORAL.b, 0.9f);
+            game.shapes.rectLine(x + 1, y + 1, x + TILE_SIZE - 1, y + 1, 2f); // a coral frame
+            game.shapes.rectLine(x + TILE_SIZE - 1, y + 1, x + TILE_SIZE - 1, y + TILE_SIZE - 1, 2f);
+            game.shapes.rectLine(x + TILE_SIZE - 1, y + TILE_SIZE - 1, x + 1, y + TILE_SIZE - 1, 2f);
+            game.shapes.rectLine(x + 1, y + TILE_SIZE - 1, x + 1, y + 1, 2f);
             game.shapes.end();
         }
 
@@ -712,29 +770,35 @@ public class GameScreen extends BaseScreen {
         game.shapes.end();
     }
 
-    /** The selected tower: its current range and a highlighted tile. */
+    /** The selected tower: its current range, and a golden glow ring around its foot. */
     private void drawSelection() {
         if (selectedTower == null || isGameOver()) return;
         Vector2 pos = selectedTower.getPosition();
-        drawRange(pos.x, pos.y, selectedTower.range(), SELECTION_COLOR);
+        drawRange(pos.x, pos.y, selectedTower.range(), Palette.CREAM, Palette.NAVY);
         Gdx.gl.glEnable(GL20.GL_BLEND);
         game.shapes.begin(ShapeType.Filled);
-        game.shapes.setColor(SELECTION_COLOR.r, SELECTION_COLOR.g, SELECTION_COLOR.b, 0.35f);
-        game.shapes.rect(selectedTower.getCol() * TILE_SIZE, selectedTower.getRow() * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+        float w = SELECTION_RADIUS * 2, h = w * TILT_COS; // a circle on the ground, seen at the camera's tilt
+        game.shapes.setColor(Palette.GOLD.r, Palette.GOLD.g, Palette.GOLD.b, 0.35f);
+        game.shapes.ellipse(pos.x - w / 2, pos.y - h / 2, w, h, 40);
+        game.shapes.setColor(Palette.GOLD.r, Palette.GOLD.g, Palette.GOLD.b, 0.5f);
+        game.shapes.ellipse(pos.x - w * 0.4f, pos.y - h * 0.4f, w * 0.8f, h * 0.8f, 40);
         game.shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
 
-    /** A translucent disc with a stronger outline. */
-    private void drawRange(float cx, float cy, float range, Color color) {
+    /** A soft translucent disc with a dashed edge, like a chalk circle on the ground. */
+    private void drawRange(float cx, float cy, float range, Color fill, Color edge) {
         Gdx.gl.glEnable(GL20.GL_BLEND);
         game.shapes.begin(ShapeType.Filled);
-        game.shapes.setColor(color.r, color.g, color.b, 0.12f);
+        game.shapes.setColor(fill.r, fill.g, fill.b, 0.16f);
         game.shapes.circle(cx, cy, range, 64);
-        game.shapes.end();
-        game.shapes.begin(ShapeType.Line);
-        game.shapes.setColor(color.r, color.g, color.b, 0.6f);
-        game.shapes.circle(cx, cy, range, 64);
+        game.shapes.setColor(edge.r, edge.g, edge.b, 0.75f);
+        float step = MathUtils.PI2 / (RANGE_DASHES * 2);
+        for (int i = 0; i < RANGE_DASHES * 2; i += 2) { // every other piece of the circle: dash, gap, dash...
+            float a0 = i * step, a1 = (i + 1) * step;
+            game.shapes.rectLine(cx + MathUtils.cos(a0) * range, cy + MathUtils.sin(a0) * range,
+                    cx + MathUtils.cos(a1) * range, cy + MathUtils.sin(a1) * range, RANGE_EDGE_WIDTH);
+        }
         game.shapes.end();
         Gdx.gl.glDisable(GL20.GL_BLEND);
     }
@@ -824,10 +888,20 @@ public class GameScreen extends BaseScreen {
 
     /** Each sprite layer, facing the direction of travel (aircraft lifted above their shadow). */
     private void drawEnemy(Enemy enemy) {
-        if (enemy.isSlowed()) game.batch.setColor(SLOWED_TINT); // icy blue while slowed by a Frost Tower
         Vector2 p = enemy.getPosition();
         float y = p.y + flyHeight(enemy);
         for (String name : enemy.getType().sprites()) sprites.get(name).draw(game.batch, p.x, y, enemy.getAngleDeg());
+        float glaze = enemy.isSlowed() ? FROST_GLAZE_ALPHA : 0f; // slowed by a Frost tower: frosty white
+        Float flash = hitFlash.get(enemy);
+        float hit = flash != null ? HIT_FLASH_ALPHA * flash / HIT_FLASH_SECONDS : 0f; // just hit: a white flash
+        if (glaze > 0 || hit > 0) {
+            // The same sprite again, ADDED on top: additive blending brightens it towards the colour.
+            game.batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE);
+            if (glaze > 0) drawLayersAgain(enemy, p.x, y, FROST_GLAZE.r, FROST_GLAZE.g, FROST_GLAZE.b, glaze);
+            if (hit > 0) drawLayersAgain(enemy, p.x, y, 1f, 1f, 1f, hit);
+            game.batch.setBlendFunction(GL20.GL_SRC_ALPHA, GL20.GL_ONE_MINUS_SRC_ALPHA);
+            game.batch.setColor(Color.WHITE);
+        }
         if (enemy.isSnared()) {
             // The net lies over the enemy and fades out during its last moments, as the enemy breaks free.
             float alpha = Math.min(1f, enemy.getSnareSecondsLeft() / NET_FADE_SECONDS);
@@ -838,6 +912,12 @@ public class GameScreen extends BaseScreen {
             game.batch.draw(net, p.x - w / 2, p.y + BODY_MIDDLE - h / 2, w / 2, h / 2, w, h, 1f, 1f, tilt);
         }
         game.batch.setColor(Color.WHITE);
+    }
+
+    /** Draws the enemy's sprite layers once more in the given colour (for the additive glaze and flash). */
+    private void drawLayersAgain(Enemy enemy, float x, float y, float r, float g, float b, float a) {
+        game.batch.setColor(r, g, b, a);
+        for (String name : enemy.getType().sprites()) sprites.get(name).draw(game.batch, x, y, enemy.getAngleDeg());
     }
 
     /** How far above its map position an enemy is drawn: aircraft fly, everything else is on the ground. */
@@ -890,30 +970,38 @@ public class GameScreen extends BaseScreen {
         float cx = hoverCol * TILE_SIZE + TILE_SIZE / 2f, cy = hoverRow * TILE_SIZE + TILE_SIZE / 2f;
         boolean affordable = world.canAfford(buildType.buildCost());
 
-        drawRange(cx, cy, buildType.levels().get(0).range(), affordable ? Color.WHITE : Color.RED);
+        drawRange(cx, cy, buildType.levels().get(0).range(), affordable ? Palette.CREAM : Palette.CORAL,
+                affordable ? Palette.NAVY : Palette.CORAL);
 
         game.batch.begin();
         // setColor tints everything drawn next: here 60% opacity, and red if unaffordable.
-        if (affordable) game.batch.setColor(1f, 1f, 1f, 0.6f); else game.batch.setColor(1f, 0.3f, 0.3f, 0.6f);
+        if (affordable) game.batch.setColor(1f, 1f, 1f, 0.6f); else game.batch.setColor(1f, 0.45f, 0.4f, 0.6f);
         drawTower(buildType, 1, previewPos.set(cx, cy), PREVIEW_AIM_DEG);
         game.batch.setColor(Color.WHITE); // the batch is shared: always reset
         game.batch.end();
     }
 
-    /** Small red/green bar above damaged enemies only. */
+    /**
+     * A small bar above damaged enemies only: navy outline, slate background, and health that turns from green
+     * to yellow to coral as it runs out.
+     */
     private void drawHpBars() {
         game.shapes.begin(ShapeType.Filled);
         for (Enemy enemy : world.getEnemies()) {
             float max = enemy.getType().maxHp();
             if (enemy.getHp() >= max) continue;
-            float x = enemy.getPosition().x - HP_BAR_WIDTH / 2, y = enemy.getPosition().y + flyHeight(enemy) + 26;
-            game.shapes.setColor(0.8f, 0.1f, 0.1f, 1f);
+            float share = Math.max(0f, enemy.getHp() / max);
+            float x = enemy.getPosition().x - HP_BAR_WIDTH / 2, y = enemy.getPosition().y + flyHeight(enemy) + 28;
+            game.shapes.setColor(Palette.NAVY);
+            game.shapes.rect(x - 1, y - 1, HP_BAR_WIDTH + 2, HP_BAR_HEIGHT + 2);
+            game.shapes.setColor(Palette.SLATE);
             game.shapes.rect(x, y, HP_BAR_WIDTH, HP_BAR_HEIGHT);
-            game.shapes.setColor(0.2f, 0.9f, 0.2f, 1f);
-            game.shapes.rect(x, y, HP_BAR_WIDTH * Math.max(0f, enemy.getHp() / max), HP_BAR_HEIGHT);
+            game.shapes.setColor(Palette.health(share));
+            game.shapes.rect(x, y, HP_BAR_WIDTH * share, HP_BAR_HEIGHT);
         }
         game.shapes.end();
     }
+
 
     // ------------------------------------------------------------------------------- game events
 
@@ -947,7 +1035,9 @@ public class GameScreen extends BaseScreen {
             Vector2 p = projectile.getPosition();
             float hy = p.y + shotOffset(projectile, shotOffset).y; // where the shot is drawn: on its target, not on the ground
             Projectile.Hit hit = projectile.getHit();
+            flashHit(projectile);
             if (hit.splashRadius() > 0) {
+                shake(SHAKE_BLAST, SHAKE_BLAST_SECONDS);
                 // Rocket: a fireball the size of the blast radius, plus a scorch mark.
                 game.sounds.play(Sfx.ROCKET_EXPLOSION);
                 float scale = hit.splashRadius() / EXPLOSION_IMAGE_RADIUS;
@@ -997,8 +1087,25 @@ public class GameScreen extends BaseScreen {
             airEffects.addCentered(regions.get(FX_RING), p.x, p.y, 0f, 0.35f, 0.4f, 1.3f, 1f, 0f);
         }
 
+        /** Everyone the shot hurt flashes white: its target, everyone in a blast, every link of a chain. */
+        private void flashHit(Projectile projectile) {
+            Projectile.Hit hit = projectile.getHit();
+            if (hit.splashRadius() > 0) {
+                for (Enemy e : world.getEnemies()) {
+                    if (projectile.getSource().canTarget(e) && e.getPosition().dst(projectile.getPosition()) <= hit.splashRadius()) {
+                        hitFlash.put(e, HIT_FLASH_SECONDS);
+                    }
+                }
+            } else if (!projectile.getChain().isEmpty()) {
+                for (Enemy e : projectile.getChain()) hitFlash.put(e, HIT_FLASH_SECONDS);
+            } else if (projectile.hasHit()) {
+                hitFlash.put(projectile.getTarget(), HIT_FLASH_SECONDS);
+            }
+        }
+
         @Override
         public void enemyKilled(Enemy enemy) {
+            if (enemy.getType().knockbackImmune()) shake(SHAKE_BOSS, SHAKE_BOSS_SECONDS); // a boss goes down
             game.sounds.play(Sfx.EXPLOSION);
             Vector2 p = enemy.getPosition();
             groundEffects.addCentered(regions.get(FX_SCORCH), p.x, p.y, MathUtils.random(360f), 3f, 1f, 1f, 1f, 0f);

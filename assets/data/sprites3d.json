@@ -48,6 +48,8 @@
   "deco_crystal": { "width": 64, "height": 96, "originX": 32.0, "originY": 32.0, "frames": 4, "top": 24.3, "pitch": 35.0 },
   "deco_rocks_large": { "width": 64, "height": 96, "originX": 32.0, "originY": 32.0, "frames": 4, "top": 16.7, "pitch": 35.0 },
   "deco_rocks_small": { "width": 64, "height": 96, "originX": 32.0, "originY": 32.0, "frames": 4, "top": 8.1, "pitch": 35.0 },
+  "proj_rocket": { "width": 32, "height": 24, "originX": 16.0, "originY": 12.0, "frames": 1, "top": 0.0, "pitch": 0.0 },
+  "proj_frost": { "width": 32, "height": 24, "originX": 16.0, "originY": 12.0, "frames": 1, "top": 0.0, "pitch": 0.0 },
   "proj_bullet": { "width": 24, "height": 24, "originX": 12.0, "originY": 12.0, "frames": 1, "top": 0.0, "pitch": 0.0 },
   "proj_cannonball": { "width": 24, "height": 24, "originX": 12.0, "originY": 12.0, "frames": 1, "top": 0.0, "pitch": 0.0 },
   "proj_arrow": { "width": 40, "height": 24, "originX": 20.0, "originY": 12.0, "frames": 1, "top": 0.0, "pitch": 0.0 },

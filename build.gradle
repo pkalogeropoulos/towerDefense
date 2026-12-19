@@ -50,7 +50,7 @@ tasks.register('packTextures') {
   }
 }
 // "gradlew renderSprites packTextures" must render first, then pack what was rendered.
-tasks.named('packTextures') { mustRunAfter ':tools:renderSprites' }
+tasks.named('packTextures') { mustRunAfter ':tools:renderSprites', ':tools:drawEffects' }
 
 allprojects {
   apply plugin: 'eclipse'

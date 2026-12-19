@@ -45,3 +45,14 @@ tasks.register('convertMaps', JavaExec) {
   workingDir = rootProject.projectDir
   args = ['assets/tiles/meadow.tsx'] + fileTree(rootProject.file('assets/maps')).include('*.tmx').files.collect { it.path }.sort()
 }
+
+// Redraws the effect images (explosions, sparks, puffs, rings, the Snare net, energy orbs) into
+// assets-raw/sprites in the toon style of the 3D sprites. Needs no 3D kit.
+tasks.register('drawEffects', JavaExec) {
+  group = 'build'
+  description = 'Draws the effect images into assets-raw/sprites (see EffectsGenerator)'
+  mainClass = 'io.github.pkalogerop.towerDefense.tools.effects.EffectsGenerator'
+  classpath = sourceSets.main.runtimeClasspath
+  workingDir = rootProject.projectDir
+  args = ['assets-raw/sprites']
+}

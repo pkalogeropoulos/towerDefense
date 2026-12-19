@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
 import com.badlogic.gdx.math.MathUtils;
+import io.github.pkalogerop.towerDefense.art.Palette;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -58,9 +59,9 @@ public class Lightning {
             float fade = bolt.timeLeft / DURATION; // 1 → 0: the bolt fades out
             for (int i = 0; i + 3 < bolt.points.length; i += 2) {
                 makeJagged(bolt.points[i], bolt.points[i + 1], bolt.points[i + 2], bolt.points[i + 3]);
-                shapes.setColor(0.45f, 0.8f, 1f, 0.35f * fade); // glow
+                shapes.setColor(Palette.VIOLET.r, Palette.VIOLET.g, Palette.VIOLET.b, 0.45f * fade); // glow: the Tesla's violet
                 drawPolyline(shapes, 6f);
-                shapes.setColor(0.95f, 0.98f, 1f, fade);        // core
+                shapes.setColor(0.97f, 0.96f, 1f, fade);                                           // white-hot core
                 drawPolyline(shapes, 2f);
             }
         }

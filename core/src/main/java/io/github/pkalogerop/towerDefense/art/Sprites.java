@@ -73,7 +73,8 @@ public final class Sprites {
                 throw new GdxRuntimeException("Atlas has " + found.size + " frames of '" + region + "', manifest says "
                         + e.frames() + ": run gradlew renderSprites packTextures");
             }
-            frames = found.toArray(TextureRegion.class);
+            frames = new TextureRegion[found.size];
+            for (int i = 0; i < found.size; i++) frames[i] = found.get(i);
         } else {
             TextureRegion r = find(region);
             if (r == null) throw missing(region);

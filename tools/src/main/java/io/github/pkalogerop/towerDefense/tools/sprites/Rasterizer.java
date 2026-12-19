@@ -27,13 +27,20 @@ public final class Rasterizer {
      * @param yawDeg     turned counter-clockwise (on screen) by this much, before the whole sprite turns
      * @param dx,dz      moved by this much (units) after scaling and turning
      * @param cx,cz      the model point that becomes its origin (to centre models built off-centre)
+     * @param tiltDeg    tipped forward around the x axis (after stacking): 90 lays an upright model on its
+     *                   side, top pointing forward (+z), e.g. a rocket that flies nose-first
      */
     public record Part(ObjModel model, float y, Colormap colormap, Map<String, Integer> materials, float scale,
-                       float yawDeg, float dx, float dz, float cx, float cz) {
+                       float yawDeg, float dx, float dz, float cx, float cz, float tiltDeg) {
 
         /** Unscaled, unmoved, at its own origin. */
         public Part(ObjModel model, float y, Colormap colormap) {
-            this(model, y, colormap, Map.of(), 1, 0, 0, 0, 0, 0);
+            this(model, y, colormap, Map.of(), 1, 0, 0, 0, 0, 0, 0);
+        }
+
+        public Part(ObjModel model, float y, Colormap colormap, Map<String, Integer> materials, float scale,
+                    float yawDeg, float dx, float dz, float cx, float cz) {
+            this(model, y, colormap, materials, scale, yawDeg, dx, dz, cx, cz, 0);
         }
     }
 
@@ -88,15 +95,20 @@ public final class Rasterizer {
         for (Part part : parts) {
             double partYaw = Math.toRadians(part.yawDeg());
             float pc = (float) Math.cos(partYaw), ps = (float) Math.sin(partYaw), k = part.scale();
+            double tilt = Math.toRadians(part.tiltDeg());
+            float tc = (float) Math.cos(tilt), ts = (float) Math.sin(tilt);
             for (ObjModel.Triangle t : part.model().triangles()) {
                 for (int i = 0; i < 3; i++) {
                     // Place the part: centre, scale, turn, move (all in the sprite's own space)...
-                    float px = (t.x()[i] - part.cx()) * k, pz = (t.z()[i] - part.cz()) * k;
+                    float px = (t.x()[i] - part.cx()) * k, pz0 = (t.z()[i] - part.cz()) * k;
+                    // Tip the stacked part forward around the x axis (top towards +z).
+                    float py0 = t.y()[i] * k + part.y();
+                    float py = py0 * tc - pz0 * ts, pz = py0 * ts + pz0 * tc;
                     float x = px * pc + pz * ps + part.dx(), z = -px * ps + pz * pc + part.dz();
                     // ...then turn the whole sprite around the vertical axis (counter-clockwise on screen).
                     wx[i] = x * cosA + z * sinA;
                     wz[i] = -x * sinA + z * cosA;
-                    wy[i] = t.y()[i] * k + part.y();
+                    wy[i] = py;
                     // Tilted orthographic camera: screen-up mixes "north" (-z) and height (y).
                     float up = -wz[i] * cosP + wy[i] * sinP;
                     sd[i] = wy[i] * cosP + wz[i] * sinP;
