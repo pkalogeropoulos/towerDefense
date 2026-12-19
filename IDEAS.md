@@ -51,6 +51,42 @@ Tick or delete entries as they're done or dropped.
 - [ ] Maps look a bit empty: grass variation tiles (flowers, darker patches), more decor kinds, map edges.
 - [ ] Still 2D: Rocket, Frost, Fear and Tesla projectiles, the Snare net, all effects. Render them too?
 
+## Roadmap to "top notch" (Dec 2026)
+Suggested order: 1 -> 2 -> 3 (prototype on 2-3 maps) -> itch.io release for feedback -> 4 and 5 based on what players say.
+
+### 1. Finish the look (redesign 2d + 2e)
+- [ ] Effects in the new style: explosions, frost sparks, Tesla orb, Snare net, Rocket missile are still flat 2D.
+      Render them from the kits or make soft particle effects in the meadow palette; hit flashes on enemies,
+      a small screen shake on big explosions.
+- [ ] Livelier maps: grass variation (flowers, darker patches, pebbles) and map borders (cliffs, fences,
+      forest edges) so the field doesn't just end.
+- [ ] UI in the meadow palette: HUD, shop, panels and menus; a title screen made from the 3D art.
+- [ ] Clean-up (2e): remove the old 2D art and the flat-sprite code.
+
+### 2. Game feel ("juice")
+- [ ] Towers bounce when built or upgraded, heads recoil when firing, enemies squash on hit.
+- [ ] Dust puffs under walking aliens, UFOs bob up and down.
+- [ ] Popping gold and kill numbers, an animated "Wave 5" banner, slow motion when the last enemy dies.
+- [ ] Sound: better shot and impact sounds, background music per world.
+
+### 3. A hook ("a tower defense where X"), needed before a paid Steam release
+- [ ] **Roguelite runs** (recommended): after each wave pick 1 of 3 upgrades ("Frost also slows aircraft",
+      "Cannons split into 3"), so every run plays differently. Builds on our data-driven towers, little new art.
+- [ ] Tower synergies: neighbouring towers boost each other (e.g. Tesla next to Frost: frozen enemies take
+      double lightning damage).
+- [ ] Alien tech: destroyed UFOs drop parts to spend on special tower upgrades between levels.
+
+### 4. Depth and replay value
+- [ ] Next-wave preview and targeting modes (first / strongest / fastest), see Gameplay below.
+- [ ] New enemies as Space Kit models: healer, shielded, splitter.
+- [ ] Endless mode with a high score per map; difficulty modes.
+- [ ] A boss level at the end of each world: a giant mothership with phases.
+
+### 5. Ready for players
+- [ ] Tutorial level with short hints (building, upgrading, anti-air).
+- [ ] Settings and accessibility: key rebinding, colour-blind-safe range circle, UI scaling.
+- [ ] Free itch.io release (see "Going public" above) to playtest with strangers before Steam.
+
 ## Balance to verify by playtesting
 - [ ] Levels 13–17 sit near the edge for the test bot (it needs 85–100% of the starting gold). A human who adapts
       (Frost/Snare at chokepoints, Cannons vs armored, Flak vs Sky Fortresses) should do better; check that
