@@ -126,8 +126,18 @@ fonts and backgrounds into one texture with `PixmapPacker`.)
 Packing keeps each image's full 64×64 frame (no whitespace stripping) so measured pivots stay valid, and
 duplicates edge pixels into the padding to avoid seams on rotated sprites.
 
+**Sharp on big screens.** The game world is 1280 x 720 units, stretched to the window (`FitViewport`): on a
+maximised 1080p or 1440p screen every image is shown 1.5-2x bigger than its design size. So all art has
+**twice the pixels it is drawn with** (`"resolution": 2` in render.json, `drawEffects ... 2`): the manifest
+gives sizes in game units plus `texelsPerUnit`, `Sprite` draws each image at its game size, and effects use
+`Sprites.FLAT_TEXELS_PER_UNIT`. The atlas (one 4096 page) and the tileset get **mipmaps** (pre-shrunk copies,
+`MipMapLinearLinear`), so the same images also stay clean in a small window. Fonts were already rendered at
+2x (`UiSkin.SUPERSAMPLE`).
+
 The Tiled map uses its own tileset texture (`assets/tiles/meadow.png`, generated from the 3D kit's ground
-tiles), drawn by `OrthogonalTiledMapRenderer` with our shared batch. Only the ground layer is drawn as tiles:
+tiles, 128 px per tile with 4 px of copied edge around each so scaled tiles never show seams). `GameScreen`
+draws the ground itself, each tile into its 64 x 64 cell (libGDX's map renderer would draw tiles at their
+pixel size). Only the ground layer is drawn as tiles:
 decorations name a 3D sprite (`Level.getDecor()`), which `GameScreen` draws standing up, in the same
 back-to-front order as towers and enemies (a tree in front of a tower covers its foot, one behind it doesn't).
 
@@ -146,7 +156,7 @@ back-to-front order as towers and enemies (a tree in front of a tower covers its
   under it lands), `rotations` (32 for turret heads, 16 for ground enemies; frames `name_00`, `name_01`, ...
   which the atlas groups into one list), `shadowOnly` (ground shadows for flyers), colour accents.
 
-Output: PNGs in `assets-raw/sprites/r3d/` (packed with the rest; region names `r3d/<name>`, one 2048 atlas
+Output: PNGs in `assets-raw/sprites/r3d/` (packed with the rest; region names `r3d/<name>`, one 4096 atlas
 page thanks to `combineSubdirectories`) and `assets/data/sprites3d.json`, the manifest the game reads: per
 sprite its size, origin (the ground point under it, in pixels from the bottom-left), frame count and `top`
 (how far above the origin the top of a tower body appears: where its head goes). Heads are rendered on

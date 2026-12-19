@@ -212,6 +212,8 @@ Towers, enemies and most projectiles are **3D-rendered** in the game's "meadow" 
    docs/ARCHITECTURE.md, "3D-rendered sprites").
 2. Run `gradlew renderSprites packTextures`: PNGs go to `assets-raw/sprites/r3d/`, their sizes, origins,
    frame counts and heights to `assets/data/sprites3d.json`.
+   Images get twice the pixels they are drawn with (`"resolution": 2`); sizes in render.json stay in game
+   units (a tile = 64).
 3. Use the sprite's name in JSON. A name that is in `sprites3d.json` is a 3D sprite; any other name is a plain
    2D atlas image (the effects and a few projectiles).
 4. Commit the PNGs, the manifest and the regenerated `assets/atlas/` files.

@@ -14,7 +14,7 @@ class SpriteManifestTest {
     private static final String JSON = """
             {
               "gun_body_1": { "width": 64, "height": 144, "originX": 32.0, "originY": 32.0, "frames": 1, "top": 38.5, "pitch": 35.0 },
-              "gun_head": { "width": 72, "height": 72, "originX": 36.0, "originY": 28.0, "frames": 32, "top": 24.3, "pitch": 35.0, "muzzleX": 25.5, "muzzleY": 15.0 }
+              "gun_head": { "width": 72, "height": 72, "originX": 36.0, "originY": 28.0, "frames": 32, "top": 24.3, "pitch": 35.0, "muzzleX": 25.5, "muzzleY": 15.0, "texelsPerUnit": 2 }
             }
             """;
 
@@ -30,6 +30,8 @@ class SpriteManifestTest {
         assertEquals(25.5f, m.get("gun_head").muzzleX());
         assertEquals(15f, m.get("gun_head").muzzleY());
         assertEquals(0f, body.muzzleX(), "not a head: no muzzle");
+        assertEquals(2, m.get("gun_head").texelsPerUnit());
+        assertEquals(1, body.texelsPerUnit(), "older manifests: one pixel per unit");
         assertNull(m.get("cannon_head"));
         assertFalse(m.has("cannon_head"));
     }
@@ -54,7 +56,7 @@ class SpriteManifestTest {
 
     @Test
     void theMuzzleTurnsWithTheHeadAndShortensUpAndDownTheScreen() {
-        Sprite head = new Sprite(new TextureRegion[] {new TextureRegion()}, 36, 28, 0, false, 0, 20, 10);
+        Sprite head = new Sprite(new TextureRegion[] {new TextureRegion()}, 36, 28, 0, false, 0, 20, 10, 1);
         com.badlogic.gdx.math.Vector2 m = new com.badlogic.gdx.math.Vector2();
         head.muzzle(0, 0.8f, m);
         assertEquals(20f, m.x, 1e-4f, "facing right: the barrel's full length to the right");
@@ -66,6 +68,26 @@ class SpriteManifestTest {
         assertEquals(10f - 16f, m.y, 1e-4f, "facing the viewer: below the barrel's height");
         assertTrue(head.hasMuzzle());
         assertFalse(new Sprite(new TextureRegion[] {new TextureRegion()}, 0, 0, 0, false, 0).hasMuzzle());
+    }
+
+    @Test
+    void aDetailedImageIsDrawnAtItsGameSize() {
+        // A 144 x 288 pixel image with 2 pixels per unit is a 72 x 144 sprite in the game.
+        TextureRegion region = new TextureRegion() { // a stand-in: no texture is needed to know the size
+            @Override
+            public int getRegionWidth() {
+                return 144;
+            }
+
+            @Override
+            public int getRegionHeight() {
+                return 288;
+            }
+        };
+        Sprite sprite = new Sprite(new TextureRegion[] {region}, 36, 28, 40, false, 0, 0, 0, 0.5f);
+        assertEquals(72f, sprite.width());
+        assertEquals(144f, sprite.height());
+        assertEquals(36f, sprite.originX(), "origin and top are already game units");
     }
 
     @Test

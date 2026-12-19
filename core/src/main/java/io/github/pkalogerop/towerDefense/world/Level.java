@@ -6,6 +6,7 @@ import com.badlogic.gdx.maps.MapProperties;
 import com.badlogic.gdx.maps.objects.PolylineMapObject;
 import com.badlogic.gdx.maps.tiled.TiledMap;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.maps.tiled.TmxMapLoader;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
@@ -53,9 +54,17 @@ public class Level implements Disposable, BuildArea {
     private final boolean[][] buildable;
     private final List<Decor> decor;
 
-    /** Loads a level from a .tmx file inside the assets folder, e.g. {@code "maps/level1.tmx"}. */
+    /**
+     * Loads a level from a .tmx file inside the assets folder, e.g. {@code "maps/level1.tmx"}. The tileset's
+     * images are more detailed than the 64-unit grid they are drawn on (sharp on big screens), so its texture
+     * gets mipmaps (pre-shrunk copies) to also look clean on small windows.
+     */
     public static Level load(String file) {
-        return new Level(file, new TmxMapLoader().load(file));
+        TmxMapLoader.Parameters p = new TmxMapLoader.Parameters();
+        p.generateMipMaps = true;
+        p.textureMinFilter = Texture.TextureFilter.MipMapLinearLinear;
+        p.textureMagFilter = Texture.TextureFilter.Linear;
+        return new Level(file, new TmxMapLoader().load(file, p));
     }
 
     /** Takes ownership of {@code map}: {@link #dispose()} will dispose it. */

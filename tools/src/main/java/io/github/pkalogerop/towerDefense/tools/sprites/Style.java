@@ -79,6 +79,17 @@ public record Style(float pitchDeg, float[] light, float[] bands, float[] bandLi
                 swatches, materials, hueShift, saturation, brightness, supersample, pixelsPerUnit);
     }
 
+    /**
+     * The same look at {@code k} times the resolution: k times more pixels per unit, and outlines, lines and
+     * shadows k times thicker, so a sprite rendered with it is the same picture, only sharper.
+     */
+    public Style scaledBy(float k) {
+        if (k == 1) return this;
+        return new Style(pitchDeg, light, bands, bandLight, shadeTint, shadeTintAmount, creaseDeg, lineDarken,
+                lineWidth * k, outlineWidth * k, outlineColor, shadowOffsetX * k, shadowOffsetY * k, shadowAlpha,
+                shadowBlur * k, swatches, materials, hueShift, saturation, brightness, supersample, pixelsPerUnit * k);
+    }
+
     /** The same style with some colours replaced (a sprite's own accent, e.g. an icy Frost tower). */
     public Style withColors(JsonValue spriteSwatches, JsonValue spriteMaterials) {
         if (spriteSwatches == null && spriteMaterials == null) return this;

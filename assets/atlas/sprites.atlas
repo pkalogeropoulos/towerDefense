@@ -1,3267 +1,3267 @@
 
 sprites.png
-size: 2048, 2048
+size: 4096, 4096
 format: RGBA8888
-filter: Linear, Linear
+filter: MipMapLinearLinear, Linear
 repeat: none
 armored
   rotate: false
-  xy: 67, 813
+  xy: 615, 63
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bomber
   rotate: false
-  xy: 331, 1453
+  xy: 3505, 3659
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_cannon
   rotate: false
-  xy: 101, 7
+  xy: 3993, 3545
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_fear
   rotate: false
-  xy: 397, 1453
-  size: 64, 64
-  orig: 64, 64
+  xy: 1, 9
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 bullet_frost
   rotate: false
-  xy: 815, 167
+  xy: 847, 2347
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_gun
   rotate: false
-  xy: 833, 101
+  xy: 1641, 1549
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 bullet_tesla
   rotate: false
-  xy: 75, 51
-  size: 20, 20
-  orig: 20, 20
+  xy: 667, 2421
+  size: 40, 40
+  orig: 40, 40
   offset: 0, 0
   index: -1
 fx_contrail
   rotate: false
-  xy: 2031, 2031
-  size: 16, 16
-  orig: 16, 16
+  xy: 813, 2525
+  size: 32, 32
+  orig: 32, 32
   offset: 0, 0
   index: -1
 fx_dust
   rotate: false
-  xy: 833, 35
-  size: 64, 64
-  orig: 64, 64
+  xy: 277, 1643
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_explosion
   rotate: false
-  xy: 881, 167
-  size: 64, 64
-  orig: 64, 64
+  xy: 277, 1513
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_flash
   rotate: false
-  xy: 899, 101
-  size: 64, 64
-  orig: 64, 64
+  xy: 717, 2333
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_frost
   rotate: false
-  xy: 899, 35
-  size: 64, 64
-  orig: 64, 64
+  xy: 927, 3303
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_ring
   rotate: false
-  xy: 857, 1425
-  size: 64, 64
-  orig: 64, 64
+  xy: 943, 2865
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_scorch
   rotate: false
-  xy: 857, 1359
-  size: 64, 64
-  orig: 64, 64
+  xy: 959, 2573
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 fx_spark
   rotate: false
-  xy: 857, 1293
-  size: 64, 64
-  orig: 64, 64
+  xy: 3165, 2281
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 heavy_tank_body
   rotate: false
-  xy: 857, 1227
+  xy: 1771, 1679
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 heavy_tank_turret
   rotate: false
-  xy: 865, 1161
+  xy: 1901, 1809
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 jet
   rotate: false
-  xy: 405, 1529
+  xy: 1967, 1839
   size: 40, 34
   orig: 40, 34
   offset: 0, 0
   index: -1
 missile_flak
   rotate: false
-  xy: 447, 1533
+  xy: 4079, 4065
   size: 12, 30
   orig: 12, 30
   offset: 0, 0
   index: -1
 moto
   rotate: false
-  xy: 873, 1095
+  xy: 2031, 1939
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 net
   rotate: false
-  xy: 1893, 1589
-  size: 48, 48
-  orig: 48, 48
+  xy: 439, 31
+  size: 96, 96
+  orig: 96, 96
   offset: 0, 0
   index: -1
 r3d/armored
   rotate: false
-  xy: 265, 1373
-  size: 72, 72
-  orig: 72, 72
+  xy: 3629, 3757
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/armored
   rotate: false
-  xy: 265, 1299
-  size: 72, 72
-  orig: 72, 72
+  xy: 3775, 3757
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/armored
   rotate: false
-  xy: 265, 1225
-  size: 72, 72
-  orig: 72, 72
+  xy: 3921, 3757
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/armored
   rotate: false
-  xy: 1, 643
-  size: 72, 72
-  orig: 72, 72
+  xy: 651, 3047
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/armored
   rotate: false
-  xy: 1, 569
-  size: 72, 72
-  orig: 72, 72
+  xy: 651, 2901
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/armored
   rotate: false
-  xy: 1, 495
-  size: 72, 72
-  orig: 72, 72
+  xy: 651, 2755
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/armored
   rotate: false
-  xy: 1, 421
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 1307
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/armored
   rotate: false
-  xy: 1, 347
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 1161
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/armored
   rotate: false
-  xy: 1, 273
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 1015
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/armored
   rotate: false
-  xy: 1, 199
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 869
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/armored
   rotate: false
-  xy: 1, 125
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 723
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/armored
   rotate: false
-  xy: 1, 51
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 577
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/armored
   rotate: false
-  xy: 133, 951
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 431
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/armored
   rotate: false
-  xy: 133, 877
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 285
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/armored
   rotate: false
-  xy: 331, 1519
-  size: 72, 72
-  orig: 72, 72
+  xy: 1, 139
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/armored
   rotate: false
-  xy: 199, 1129
-  size: 72, 72
-  orig: 72, 72
+  xy: 261, 1919
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/bomber
   rotate: false
-  xy: 141, 811
-  size: 64, 64
-  orig: 64, 64
+  xy: 131, 1645
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 r3d/bomber_shadow
   rotate: false
-  xy: 141, 745
-  size: 64, 64
-  orig: 64, 64
+  xy: 391, 2289
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: -1
 r3d/cannon_body
   rotate: false
-  xy: 1, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/cannon_body
   rotate: false
-  xy: 1, 1757
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 3517
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/cannon_body
   rotate: false
-  xy: 67, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/cannon_head
   rotate: false
-  xy: 199, 1055
-  size: 72, 72
-  orig: 72, 72
+  xy: 261, 1773
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/cannon_head
   rotate: false
-  xy: 67, 739
-  size: 72, 72
-  orig: 72, 72
+  xy: 521, 2563
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/cannon_head
   rotate: false
-  xy: 339, 1379
-  size: 72, 72
-  orig: 72, 72
+  xy: 521, 2417
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/cannon_head
   rotate: false
-  xy: 339, 1305
-  size: 72, 72
-  orig: 72, 72
+  xy: 131, 1499
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/cannon_head
   rotate: false
-  xy: 339, 1231
-  size: 72, 72
-  orig: 72, 72
+  xy: 391, 2143
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/cannon_head
   rotate: false
-  xy: 273, 1151
-  size: 72, 72
-  orig: 72, 72
+  xy: 667, 2609
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/cannon_head
   rotate: false
-  xy: 273, 1077
-  size: 72, 72
-  orig: 72, 72
+  xy: 667, 2463
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/cannon_head
   rotate: false
-  xy: 347, 1157
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 1353
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/cannon_head
   rotate: false
-  xy: 347, 1083
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 1207
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/cannon_head
   rotate: false
-  xy: 75, 665
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 1061
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/cannon_head
   rotate: false
-  xy: 75, 591
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 915
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/cannon_head
   rotate: false
-  xy: 75, 517
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 769
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/cannon_head
   rotate: false
-  xy: 75, 443
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 623
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/cannon_head
   rotate: false
-  xy: 75, 369
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 477
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/cannon_head
   rotate: false
-  xy: 75, 295
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 331
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/cannon_head
   rotate: false
-  xy: 75, 221
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 185
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/cannon_head
   rotate: false
-  xy: 75, 147
-  size: 72, 72
-  orig: 72, 72
+  xy: 407, 1997
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/cannon_head
   rotate: false
-  xy: 75, 73
-  size: 72, 72
-  orig: 72, 72
+  xy: 407, 1851
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/cannon_head
   rotate: false
-  xy: 207, 981
-  size: 72, 72
-  orig: 72, 72
+  xy: 407, 1705
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/cannon_head
   rotate: false
-  xy: 207, 907
-  size: 72, 72
-  orig: 72, 72
+  xy: 407, 1559
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/cannon_head
   rotate: false
-  xy: 281, 1003
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 1367
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/cannon_head
   rotate: false
-  xy: 281, 929
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 1221
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/cannon_head
   rotate: false
-  xy: 355, 1009
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 1075
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/cannon_head
   rotate: false
-  xy: 355, 935
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 929
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/cannon_head
   rotate: false
-  xy: 207, 833
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 783
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/cannon_head
   rotate: false
-  xy: 281, 855
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 637
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/cannon_head
   rotate: false
-  xy: 355, 861
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 491
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/cannon_head
   rotate: false
-  xy: 207, 759
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 345
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/cannon_head
   rotate: false
-  xy: 149, 671
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 199
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/cannon_head
   rotate: false
-  xy: 149, 597
-  size: 72, 72
-  orig: 72, 72
+  xy: 537, 2173
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/cannon_head
   rotate: false
-  xy: 149, 523
-  size: 72, 72
-  orig: 72, 72
+  xy: 553, 2027
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/cannon_head
   rotate: false
-  xy: 149, 449
-  size: 72, 72
-  orig: 72, 72
+  xy: 553, 1881
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/deco_crystal
   rotate: false
-  xy: 67, 1075
-  size: 64, 96
-  orig: 64, 96
+  xy: 131, 2163
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 0
 r3d/deco_crystal
   rotate: false
-  xy: 133, 1221
-  size: 64, 96
-  orig: 64, 96
+  xy: 261, 2453
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 1
 r3d/deco_crystal
   rotate: false
-  xy: 1965, 1951
-  size: 64, 96
-  orig: 64, 96
+  xy: 391, 2807
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 2
 r3d/deco_crystal
   rotate: false
-  xy: 199, 1399
-  size: 64, 96
-  orig: 64, 96
+  xy: 521, 3097
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 3
 r3d/deco_rocks_large
   rotate: false
-  xy: 265, 1545
-  size: 64, 96
-  orig: 64, 96
+  xy: 651, 3387
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 0
 r3d/deco_rocks_large
   rotate: false
-  xy: 331, 1691
-  size: 64, 96
-  orig: 64, 96
+  xy: 1, 1647
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 1
 r3d/deco_rocks_large
   rotate: false
-  xy: 1, 815
-  size: 64, 96
-  orig: 64, 96
+  xy: 131, 1969
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 2
 r3d/deco_rocks_large
   rotate: false
-  xy: 67, 977
-  size: 64, 96
-  orig: 64, 96
+  xy: 261, 2259
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 3
 r3d/deco_rocks_small
   rotate: false
-  xy: 133, 1123
-  size: 64, 96
-  orig: 64, 96
+  xy: 391, 2613
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 0
 r3d/deco_rocks_small
   rotate: false
-  xy: 199, 1301
-  size: 64, 96
-  orig: 64, 96
+  xy: 521, 2903
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 1
 r3d/deco_rocks_small
   rotate: false
-  xy: 265, 1447
-  size: 64, 96
-  orig: 64, 96
+  xy: 651, 3193
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 2
 r3d/deco_rocks_small
   rotate: false
-  xy: 331, 1593
-  size: 64, 96
-  orig: 64, 96
+  xy: 1, 1453
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 3
 r3d/deco_tree_large
   rotate: false
-  xy: 199, 1497
-  size: 64, 112
-  orig: 64, 112
+  xy: 391, 3001
+  size: 128, 224
+  orig: 128, 224
   offset: 0, 0
   index: 0
 r3d/deco_tree_large
   rotate: false
-  xy: 265, 1643
-  size: 64, 112
-  orig: 64, 112
+  xy: 521, 3291
+  size: 128, 224
+  orig: 128, 224
   offset: 0, 0
   index: 1
 r3d/deco_tree_large
   rotate: false
-  xy: 331, 1789
-  size: 64, 112
-  orig: 64, 112
+  xy: 651, 3581
+  size: 128, 224
+  orig: 128, 224
   offset: 0, 0
   index: 2
 r3d/deco_tree_large
   rotate: false
-  xy: 1, 913
-  size: 64, 112
-  orig: 64, 112
+  xy: 1, 1841
+  size: 128, 224
+  orig: 128, 224
   offset: 0, 0
   index: 3
 r3d/deco_tree_small
   rotate: false
-  xy: 1, 717
-  size: 64, 96
-  orig: 64, 96
+  xy: 131, 1775
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 0
 r3d/deco_tree_small
   rotate: false
-  xy: 67, 879
-  size: 64, 96
-  orig: 64, 96
+  xy: 261, 2065
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 1
 r3d/deco_tree_small
   rotate: false
-  xy: 133, 1025
-  size: 64, 96
-  orig: 64, 96
+  xy: 391, 2419
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 2
 r3d/deco_tree_small
   rotate: false
-  xy: 199, 1203
-  size: 64, 96
-  orig: 64, 96
+  xy: 521, 2709
+  size: 128, 192
+  orig: 128, 192
   offset: 0, 0
   index: 3
 r3d/fear_body
   rotate: false
-  xy: 1, 1611
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 3227
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/fear_body
   rotate: false
-  xy: 67, 1757
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 3517
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/fear_body
   rotate: false
-  xy: 133, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 261, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/fear_head
   rotate: false
-  xy: 149, 375
-  size: 72, 72
-  orig: 72, 72
+  xy: 553, 1735
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/fear_head
   rotate: false
-  xy: 149, 301
-  size: 72, 72
-  orig: 72, 72
+  xy: 553, 1589
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/fear_head
   rotate: false
-  xy: 149, 227
-  size: 72, 72
-  orig: 72, 72
+  xy: 683, 2173
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/fear_head
   rotate: false
-  xy: 149, 153
-  size: 72, 72
-  orig: 72, 72
+  xy: 699, 2027
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/fear_head
   rotate: false
-  xy: 149, 79
-  size: 72, 72
-  orig: 72, 72
+  xy: 699, 1881
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/fear_head
   rotate: false
-  xy: 167, 5
-  size: 72, 72
-  orig: 72, 72
+  xy: 699, 1735
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/fear_head
   rotate: false
-  xy: 413, 1379
-  size: 72, 72
-  orig: 72, 72
+  xy: 699, 1589
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/fear_head
   rotate: false
-  xy: 413, 1305
-  size: 72, 72
-  orig: 72, 72
+  xy: 147, 39
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/fear_head
   rotate: false
-  xy: 413, 1231
-  size: 72, 72
-  orig: 72, 72
+  xy: 293, 53
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/fear_head
   rotate: false
-  xy: 421, 1157
-  size: 72, 72
-  orig: 72, 72
+  xy: 3629, 3611
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/fear_head
   rotate: false
-  xy: 421, 1083
-  size: 72, 72
-  orig: 72, 72
+  xy: 3775, 3611
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/fear_head
   rotate: false
-  xy: 429, 1009
-  size: 72, 72
-  orig: 72, 72
+  xy: 3921, 3611
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/fear_head
   rotate: false
-  xy: 429, 935
-  size: 72, 72
-  orig: 72, 72
+  xy: 553, 1443
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/fear_head
   rotate: false
-  xy: 429, 861
-  size: 72, 72
-  orig: 72, 72
+  xy: 699, 1443
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/fear_head
   rotate: false
-  xy: 1935, 1799
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 1297
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/fear_head
   rotate: false
-  xy: 495, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 1151
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/fear_head
   rotate: false
-  xy: 569, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 1297
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/fear_head
   rotate: false
-  xy: 643, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 1005
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/fear_head
   rotate: false
-  xy: 717, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 1151
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/fear_head
   rotate: false
-  xy: 791, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 859
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/fear_head
   rotate: false
-  xy: 865, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 1005
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/fear_head
   rotate: false
-  xy: 939, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 713
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/fear_head
   rotate: false
-  xy: 1013, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 859
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/fear_head
   rotate: false
-  xy: 1087, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 567
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/fear_head
   rotate: false
-  xy: 1161, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 713
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/fear_head
   rotate: false
-  xy: 1235, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 421
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/fear_head
   rotate: false
-  xy: 1309, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 567
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/fear_head
   rotate: false
-  xy: 1383, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 275
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/fear_head
   rotate: false
-  xy: 1457, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 421
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/fear_head
   rotate: false
-  xy: 1531, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 439, 129
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/fear_head
   rotate: false
-  xy: 1605, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 275
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/fear_head
   rotate: false
-  xy: 1679, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 585, 129
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/flak_body
   rotate: false
-  xy: 1, 1465
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 2937
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/flak_body
   rotate: false
-  xy: 67, 1611
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 3227
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/flak_body
   rotate: false
-  xy: 133, 1757
-  size: 64, 144
-  orig: 64, 144
+  xy: 261, 3517
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/flak_head
   rotate: false
-  xy: 1753, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 1297
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/flak_head
   rotate: false
-  xy: 1827, 1787
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 1151
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/flak_head
   rotate: false
-  xy: 281, 759
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 1005
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/flak_head
   rotate: false
-  xy: 223, 671
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 859
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/flak_head
   rotate: false
-  xy: 223, 597
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 713
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/flak_head
   rotate: false
-  xy: 223, 523
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 567
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/flak_head
   rotate: false
-  xy: 223, 449
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 421
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/flak_head
   rotate: false
-  xy: 223, 375
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 275
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/flak_head
   rotate: false
-  xy: 223, 301
-  size: 72, 72
-  orig: 72, 72
+  xy: 731, 129
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/flak_head
   rotate: false
-  xy: 223, 227
-  size: 72, 72
-  orig: 72, 72
+  xy: 829, 2187
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/flak_head
   rotate: false
-  xy: 223, 153
-  size: 72, 72
-  orig: 72, 72
+  xy: 845, 2041
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/flak_head
   rotate: false
-  xy: 223, 79
-  size: 72, 72
-  orig: 72, 72
+  xy: 845, 1895
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/flak_head
   rotate: false
-  xy: 241, 5
-  size: 72, 72
-  orig: 72, 72
+  xy: 845, 1749
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/flak_head
   rotate: false
-  xy: 297, 685
-  size: 72, 72
-  orig: 72, 72
+  xy: 845, 1603
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/flak_head
   rotate: false
-  xy: 297, 611
-  size: 72, 72
-  orig: 72, 72
+  xy: 845, 1457
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/flak_head
   rotate: false
-  xy: 297, 537
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 1311
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/flak_head
   rotate: false
-  xy: 297, 463
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 1165
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/flak_head
   rotate: false
-  xy: 297, 389
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 1019
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/flak_head
   rotate: false
-  xy: 297, 315
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 873
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/flak_head
   rotate: false
-  xy: 297, 241
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 727
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/flak_head
   rotate: false
-  xy: 297, 167
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 581
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/flak_head
   rotate: false
-  xy: 297, 93
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 435
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/flak_head
   rotate: false
-  xy: 315, 19
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 289
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/flak_head
   rotate: false
-  xy: 355, 759
-  size: 72, 72
-  orig: 72, 72
+  xy: 877, 143
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/flak_head
   rotate: false
-  xy: 371, 685
-  size: 72, 72
-  orig: 72, 72
+  xy: 781, 3435
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/flak_head
   rotate: false
-  xy: 371, 611
-  size: 72, 72
-  orig: 72, 72
+  xy: 781, 3289
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/flak_head
   rotate: false
-  xy: 371, 537
-  size: 72, 72
-  orig: 72, 72
+  xy: 797, 3143
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/flak_head
   rotate: false
-  xy: 371, 463
-  size: 72, 72
-  orig: 72, 72
+  xy: 797, 2997
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/flak_head
   rotate: false
-  xy: 371, 389
-  size: 72, 72
-  orig: 72, 72
+  xy: 797, 2851
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/flak_head
   rotate: false
-  xy: 371, 315
-  size: 72, 72
-  orig: 72, 72
+  xy: 813, 2705
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/flak_head
   rotate: false
-  xy: 371, 241
-  size: 72, 72
-  orig: 72, 72
+  xy: 813, 2559
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/flak_head
   rotate: false
-  xy: 371, 167
-  size: 72, 72
-  orig: 72, 72
+  xy: 847, 2413
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/frost_body
   rotate: false
-  xy: 199, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 391, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/frost_body
   rotate: false
-  xy: 1, 1319
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 2647
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/frost_body
   rotate: false
-  xy: 67, 1465
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 2937
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/frost_head
   rotate: false
-  xy: 371, 93
-  size: 72, 72
-  orig: 72, 72
+  xy: 1023, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/frost_head
   rotate: false
-  xy: 389, 19
-  size: 72, 72
-  orig: 72, 72
+  xy: 1169, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/frost_head
   rotate: false
-  xy: 429, 787
-  size: 72, 72
-  orig: 72, 72
+  xy: 1315, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/frost_head
   rotate: false
-  xy: 445, 713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1461, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/frost_head
   rotate: false
-  xy: 445, 639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1607, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/frost_head
   rotate: false
-  xy: 445, 565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1753, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/frost_head
   rotate: false
-  xy: 445, 491
-  size: 72, 72
-  orig: 72, 72
+  xy: 1899, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/frost_head
   rotate: false
-  xy: 445, 417
-  size: 72, 72
-  orig: 72, 72
+  xy: 2045, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/frost_head
   rotate: false
-  xy: 445, 343
-  size: 72, 72
-  orig: 72, 72
+  xy: 2191, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/frost_head
   rotate: false
-  xy: 445, 269
-  size: 72, 72
-  orig: 72, 72
+  xy: 2337, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/frost_head
   rotate: false
-  xy: 445, 195
-  size: 72, 72
-  orig: 72, 72
+  xy: 2483, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/frost_head
   rotate: false
-  xy: 445, 121
-  size: 72, 72
-  orig: 72, 72
+  xy: 2629, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/frost_head
   rotate: false
-  xy: 463, 47
-  size: 72, 72
-  orig: 72, 72
+  xy: 2775, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/frost_head
   rotate: false
-  xy: 397, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2921, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/frost_head
   rotate: false
-  xy: 397, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 3067, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/frost_head
   rotate: false
-  xy: 471, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3213, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/frost_head
   rotate: false
-  xy: 545, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3359, 3579
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/frost_head
   rotate: false
-  xy: 471, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 927, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/frost_head
   rotate: false
-  xy: 619, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1073, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/frost_head
   rotate: false
-  xy: 545, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1219, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/frost_head
   rotate: false
-  xy: 693, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1365, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/frost_head
   rotate: false
-  xy: 619, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1511, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/frost_head
   rotate: false
-  xy: 767, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1657, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/frost_head
   rotate: false
-  xy: 693, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1803, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/frost_head
   rotate: false
-  xy: 841, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1949, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/frost_head
   rotate: false
-  xy: 767, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2095, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/frost_head
   rotate: false
-  xy: 915, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2241, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/frost_head
   rotate: false
-  xy: 841, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2387, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/frost_head
   rotate: false
-  xy: 989, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2533, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/frost_head
   rotate: false
-  xy: 915, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2679, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/frost_head
   rotate: false
-  xy: 1063, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2825, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/frost_head
   rotate: false
-  xy: 989, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2971, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/gun_body
   rotate: false
-  xy: 133, 1611
-  size: 64, 144
-  orig: 64, 144
+  xy: 261, 3227
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/gun_body
   rotate: false
-  xy: 199, 1757
-  size: 64, 144
-  orig: 64, 144
+  xy: 391, 3517
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/gun_body
   rotate: false
-  xy: 265, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 521, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/gun_head
   rotate: false
-  xy: 1137, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3117, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/gun_head
   rotate: false
-  xy: 1063, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 3263, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/gun_head
   rotate: false
-  xy: 1211, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1057, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/gun_head
   rotate: false
-  xy: 1137, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1203, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/gun_head
   rotate: false
-  xy: 1285, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1349, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/gun_head
   rotate: false
-  xy: 1211, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1495, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/gun_head
   rotate: false
-  xy: 1359, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1641, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/gun_head
   rotate: false
-  xy: 1285, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 1787, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/gun_head
   rotate: false
-  xy: 1433, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 1933, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/gun_head
   rotate: false
-  xy: 1359, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2079, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/gun_head
   rotate: false
-  xy: 1507, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2225, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/gun_head
   rotate: false
-  xy: 1433, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2371, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/gun_head
   rotate: false
-  xy: 1581, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2517, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/gun_head
   rotate: false
-  xy: 1507, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2663, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/gun_head
   rotate: false
-  xy: 1655, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 2809, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/gun_head
   rotate: false
-  xy: 1581, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 2955, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/gun_head
   rotate: false
-  xy: 1729, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3101, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/gun_head
   rotate: false
-  xy: 1655, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 3247, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/gun_head
   rotate: false
-  xy: 1803, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3409, 3433
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/gun_head
   rotate: false
-  xy: 1729, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 3393, 3287
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/gun_head
   rotate: false
-  xy: 1803, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 3555, 3465
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/gun_head
   rotate: false
-  xy: 405, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 3701, 3465
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/gun_head
   rotate: false
-  xy: 1877, 1713
-  size: 72, 72
-  orig: 72, 72
+  xy: 3847, 3465
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/gun_head
   rotate: false
-  xy: 1877, 1639
-  size: 72, 72
-  orig: 72, 72
+  xy: 943, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/gun_head
   rotate: false
-  xy: 1951, 1725
-  size: 72, 72
-  orig: 72, 72
+  xy: 1089, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/gun_head
   rotate: false
-  xy: 1951, 1651
-  size: 72, 72
-  orig: 72, 72
+  xy: 943, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/gun_head
   rotate: false
-  xy: 1951, 1577
-  size: 72, 72
-  orig: 72, 72
+  xy: 1235, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/gun_head
   rotate: false
-  xy: 487, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1089, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/gun_head
   rotate: false
-  xy: 561, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1381, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/gun_head
   rotate: false
-  xy: 635, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1235, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/gun_head
   rotate: false
-  xy: 709, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1527, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/gun_head
   rotate: false
-  xy: 783, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1381, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/heavy_tank
   rotate: false
-  xy: 495, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 781, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 0
 r3d/heavy_tank
   rotate: false
-  xy: 585, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 959, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 1
 r3d/heavy_tank
   rotate: false
-  xy: 675, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 1137, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 2
 r3d/heavy_tank
   rotate: false
-  xy: 765, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 1315, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 3
 r3d/heavy_tank
   rotate: false
-  xy: 855, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 1493, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 4
 r3d/heavy_tank
   rotate: false
-  xy: 945, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 1671, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 5
 r3d/heavy_tank
   rotate: false
-  xy: 1035, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 1849, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 6
 r3d/heavy_tank
   rotate: false
-  xy: 1125, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2027, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 7
 r3d/heavy_tank
   rotate: false
-  xy: 1215, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2205, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 8
 r3d/heavy_tank
   rotate: false
-  xy: 1305, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2383, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 9
 r3d/heavy_tank
   rotate: false
-  xy: 1395, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2561, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 10
 r3d/heavy_tank
   rotate: false
-  xy: 1485, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2739, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 11
 r3d/heavy_tank
   rotate: false
-  xy: 1575, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 2917, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 12
 r3d/heavy_tank
   rotate: false
-  xy: 1665, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 3095, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 13
 r3d/heavy_tank
   rotate: false
-  xy: 1755, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 3273, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 14
 r3d/heavy_tank
   rotate: false
-  xy: 1845, 1861
-  size: 88, 88
-  orig: 88, 88
+  xy: 3451, 3725
+  size: 176, 176
+  orig: 176, 176
   offset: 0, 0
   index: 15
 r3d/jet
   rotate: false
-  xy: 1, 1
-  size: 48, 48
-  orig: 48, 48
+  xy: 521, 2319
+  size: 96, 96
+  orig: 96, 96
   offset: 0, 0
   index: -1
 r3d/jet_shadow
   rotate: false
-  xy: 51, 1
-  size: 48, 48
-  orig: 48, 48
+  xy: 619, 2319
+  size: 96, 96
+  orig: 96, 96
   offset: 0, 0
   index: -1
 r3d/moto
   rotate: false
-  xy: 873, 1029
-  size: 64, 64
-  orig: 64, 64
+  xy: 3295, 2281
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/moto
   rotate: false
-  xy: 873, 963
-  size: 64, 64
-  orig: 64, 64
+  xy: 3425, 2281
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/moto
   rotate: false
-  xy: 873, 897
-  size: 64, 64
-  orig: 64, 64
+  xy: 3555, 2281
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/moto
   rotate: false
-  xy: 873, 831
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/moto
   rotate: false
-  xy: 889, 765
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/moto
   rotate: false
-  xy: 889, 699
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/moto
   rotate: false
-  xy: 889, 633
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/moto
   rotate: false
-  xy: 889, 567
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/moto
   rotate: false
-  xy: 889, 501
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/moto
   rotate: false
-  xy: 889, 435
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/moto
   rotate: false
-  xy: 889, 369
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/moto
   rotate: false
-  xy: 889, 303
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/moto
   rotate: false
-  xy: 889, 237
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/moto
   rotate: false
-  xy: 947, 171
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/moto
   rotate: false
-  xy: 965, 105
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/moto
   rotate: false
-  xy: 965, 39
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 15
 r3d/proj_arrow
   rotate: false
-  xy: 463, 21
-  size: 40, 24
-  orig: 40, 24
+  xy: 537, 1
+  size: 80, 48
+  orig: 80, 48
   offset: 0, 0
   index: -1
 r3d/proj_boulder
   rotate: false
-  xy: 505, 21
-  size: 24, 24
-  orig: 24, 24
+  xy: 3505, 3609
+  size: 48, 48
+  orig: 48, 48
   offset: 0, 0
   index: -1
 r3d/proj_bullet
   rotate: false
-  xy: 1071, 871
-  size: 24, 24
-  orig: 24, 24
+  xy: 3571, 3675
+  size: 48, 48
+  orig: 48, 48
   offset: 0, 0
   index: -1
 r3d/proj_cannonball
   rotate: false
-  xy: 1071, 845
-  size: 24, 24
-  orig: 24, 24
+  xy: 913, 2363
+  size: 48, 48
+  orig: 48, 48
   offset: 0, 0
   index: -1
 r3d/proj_frost
   rotate: false
-  xy: 1901, 1835
-  size: 32, 24
-  orig: 32, 24
+  xy: 2031, 1889
+  size: 64, 48
+  orig: 64, 48
   offset: 0, 0
   index: -1
 r3d/proj_rocket
   rotate: false
-  xy: 1901, 1809
-  size: 32, 24
-  orig: 32, 24
+  xy: 2161, 2019
+  size: 64, 48
+  orig: 64, 48
   offset: 0, 0
   index: -1
 r3d/rocket_body
   rotate: false
-  xy: 1, 1173
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 2357
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/rocket_body
   rotate: false
-  xy: 67, 1319
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 2647
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/rocket_body
   rotate: false
-  xy: 133, 1465
-  size: 64, 144
-  orig: 64, 144
+  xy: 261, 2937
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/rocket_head
   rotate: false
-  xy: 857, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1673, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/rocket_head
   rotate: false
-  xy: 931, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1527, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/rocket_head
   rotate: false
-  xy: 1005, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1819, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/rocket_head
   rotate: false
-  xy: 1079, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1673, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/rocket_head
   rotate: false
-  xy: 1153, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1965, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/rocket_head
   rotate: false
-  xy: 1227, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1819, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/rocket_head
   rotate: false
-  xy: 1301, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2111, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/rocket_head
   rotate: false
-  xy: 1375, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 1965, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/rocket_head
   rotate: false
-  xy: 1449, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2257, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/rocket_head
   rotate: false
-  xy: 1523, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2111, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/rocket_head
   rotate: false
-  xy: 1597, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2403, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/rocket_head
   rotate: false
-  xy: 1671, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2257, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/rocket_head
   rotate: false
-  xy: 1745, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2549, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/rocket_head
   rotate: false
-  xy: 1819, 1565
-  size: 72, 72
-  orig: 72, 72
+  xy: 2403, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/rocket_head
   rotate: false
-  xy: 463, 1491
-  size: 72, 72
-  orig: 72, 72
+  xy: 2695, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/rocket_head
   rotate: false
-  xy: 537, 1491
-  size: 72, 72
-  orig: 72, 72
+  xy: 2549, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/rocket_head
   rotate: false
-  xy: 487, 1417
-  size: 72, 72
-  orig: 72, 72
+  xy: 2841, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/rocket_head
   rotate: false
-  xy: 487, 1343
-  size: 72, 72
-  orig: 72, 72
+  xy: 2695, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/rocket_head
   rotate: false
-  xy: 487, 1269
-  size: 72, 72
-  orig: 72, 72
+  xy: 2987, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/rocket_head
   rotate: false
-  xy: 561, 1417
-  size: 72, 72
-  orig: 72, 72
+  xy: 2841, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/rocket_head
   rotate: false
-  xy: 561, 1343
-  size: 72, 72
-  orig: 72, 72
+  xy: 3133, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/rocket_head
   rotate: false
-  xy: 561, 1269
-  size: 72, 72
-  orig: 72, 72
+  xy: 2987, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/rocket_head
   rotate: false
-  xy: 495, 1195
-  size: 72, 72
-  orig: 72, 72
+  xy: 3279, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/rocket_head
   rotate: false
-  xy: 495, 1121
-  size: 72, 72
-  orig: 72, 72
+  xy: 3133, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/rocket_head
   rotate: false
-  xy: 503, 1047
-  size: 72, 72
-  orig: 72, 72
+  xy: 3279, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/rocket_head
   rotate: false
-  xy: 503, 973
-  size: 72, 72
-  orig: 72, 72
+  xy: 1073, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/rocket_head
   rotate: false
-  xy: 503, 899
-  size: 72, 72
-  orig: 72, 72
+  xy: 1219, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/rocket_head
   rotate: false
-  xy: 503, 825
-  size: 72, 72
-  orig: 72, 72
+  xy: 1365, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/rocket_head
   rotate: false
-  xy: 519, 751
-  size: 72, 72
-  orig: 72, 72
+  xy: 1511, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/rocket_head
   rotate: false
-  xy: 519, 677
-  size: 72, 72
-  orig: 72, 72
+  xy: 1657, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/rocket_head
   rotate: false
-  xy: 519, 603
-  size: 72, 72
-  orig: 72, 72
+  xy: 1803, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/rocket_head
   rotate: false
-  xy: 519, 529
-  size: 72, 72
-  orig: 72, 72
+  xy: 1949, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/scout
   rotate: false
-  xy: 923, 1293
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/scout
   rotate: false
-  xy: 923, 1227
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/scout
   rotate: false
-  xy: 931, 1161
-  size: 64, 64
-  orig: 64, 64
+  xy: 991, 1485
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/scout
   rotate: false
-  xy: 939, 1095
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/scout
   rotate: false
-  xy: 939, 1029
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/scout
   rotate: false
-  xy: 939, 963
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/scout
   rotate: false
-  xy: 939, 897
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/scout
   rotate: false
-  xy: 939, 831
-  size: 64, 64
-  orig: 64, 64
+  xy: 1641, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/scout
   rotate: false
-  xy: 955, 765
-  size: 64, 64
-  orig: 64, 64
+  xy: 1121, 1485
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/scout
   rotate: false
-  xy: 955, 699
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/scout
   rotate: false
-  xy: 955, 633
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/scout
   rotate: false
-  xy: 955, 567
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/scout
   rotate: false
-  xy: 955, 501
-  size: 64, 64
-  orig: 64, 64
+  xy: 1641, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/scout
   rotate: false
-  xy: 955, 435
-  size: 64, 64
-  orig: 64, 64
+  xy: 1771, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/scout
   rotate: false
-  xy: 955, 369
-  size: 64, 64
-  orig: 64, 64
+  xy: 1251, 1485
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/scout
   rotate: false
-  xy: 955, 303
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 15
 r3d/sky_fortress
   rotate: false
-  xy: 397, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 781, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 0
 r3d/sky_fortress
   rotate: false
-  xy: 495, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 975, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 1
 r3d/sky_fortress
   rotate: false
-  xy: 593, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 1169, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 2
 r3d/sky_fortress
   rotate: false
-  xy: 691, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 1363, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 3
 r3d/sky_fortress
   rotate: false
-  xy: 789, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 1557, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 4
 r3d/sky_fortress
   rotate: false
-  xy: 887, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 1751, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 5
 r3d/sky_fortress
   rotate: false
-  xy: 985, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 1945, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 6
 r3d/sky_fortress
   rotate: false
-  xy: 1083, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 2139, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 7
 r3d/sky_fortress
   rotate: false
-  xy: 1181, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 2333, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 8
 r3d/sky_fortress
   rotate: false
-  xy: 1279, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 2527, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 9
 r3d/sky_fortress
   rotate: false
-  xy: 1377, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 2721, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 10
 r3d/sky_fortress
   rotate: false
-  xy: 1475, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 2915, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 11
 r3d/sky_fortress
   rotate: false
-  xy: 1573, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 3109, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 12
 r3d/sky_fortress
   rotate: false
-  xy: 1671, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 3303, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 13
 r3d/sky_fortress
   rotate: false
-  xy: 1769, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 3497, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 14
 r3d/sky_fortress
   rotate: false
-  xy: 1867, 1951
-  size: 96, 96
-  orig: 96, 96
+  xy: 3691, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: 15
 r3d/sky_fortress_shadow
   rotate: false
-  xy: 397, 1853
-  size: 96, 96
-  orig: 96, 96
+  xy: 3885, 3903
+  size: 192, 192
+  orig: 192, 192
   offset: 0, 0
   index: -1
 r3d/snare_body
   rotate: false
-  xy: 199, 1611
-  size: 64, 144
-  orig: 64, 144
+  xy: 391, 3227
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/snare_body
   rotate: false
-  xy: 265, 1757
-  size: 64, 144
-  orig: 64, 144
+  xy: 521, 3517
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/snare_body
   rotate: false
-  xy: 331, 1903
-  size: 64, 144
-  orig: 64, 144
+  xy: 651, 3807
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/snare_head
   rotate: false
-  xy: 519, 455
-  size: 72, 72
-  orig: 72, 72
+  xy: 2095, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/snare_head
   rotate: false
-  xy: 519, 381
-  size: 72, 72
-  orig: 72, 72
+  xy: 2241, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/snare_head
   rotate: false
-  xy: 519, 307
-  size: 72, 72
-  orig: 72, 72
+  xy: 2387, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/snare_head
   rotate: false
-  xy: 519, 233
-  size: 72, 72
-  orig: 72, 72
+  xy: 2533, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/snare_head
   rotate: false
-  xy: 519, 159
-  size: 72, 72
-  orig: 72, 72
+  xy: 2679, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/snare_head
   rotate: false
-  xy: 537, 85
-  size: 72, 72
-  orig: 72, 72
+  xy: 2825, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/snare_head
   rotate: false
-  xy: 537, 11
-  size: 72, 72
-  orig: 72, 72
+  xy: 2971, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/snare_head
   rotate: false
-  xy: 569, 1121
-  size: 72, 72
-  orig: 72, 72
+  xy: 3117, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/snare_head
   rotate: false
-  xy: 577, 1047
-  size: 72, 72
-  orig: 72, 72
+  xy: 3263, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/snare_head
   rotate: false
-  xy: 577, 973
-  size: 72, 72
-  orig: 72, 72
+  xy: 3425, 3141
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/snare_head
   rotate: false
-  xy: 577, 899
-  size: 72, 72
-  orig: 72, 72
+  xy: 3425, 2995
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/snare_head
   rotate: false
-  xy: 577, 825
-  size: 72, 72
-  orig: 72, 72
+  xy: 3409, 2849
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/snare_head
   rotate: false
-  xy: 593, 751
-  size: 72, 72
-  orig: 72, 72
+  xy: 959, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/snare_head
   rotate: false
-  xy: 593, 677
-  size: 72, 72
-  orig: 72, 72
+  xy: 1105, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/snare_head
   rotate: false
-  xy: 593, 603
-  size: 72, 72
-  orig: 72, 72
+  xy: 1251, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/snare_head
   rotate: false
-  xy: 593, 529
-  size: 72, 72
-  orig: 72, 72
+  xy: 1397, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/snare_head
   rotate: false
-  xy: 593, 455
-  size: 72, 72
-  orig: 72, 72
+  xy: 1543, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/snare_head
   rotate: false
-  xy: 593, 381
-  size: 72, 72
-  orig: 72, 72
+  xy: 1689, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/snare_head
   rotate: false
-  xy: 593, 307
-  size: 72, 72
-  orig: 72, 72
+  xy: 1835, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/snare_head
   rotate: false
-  xy: 593, 233
-  size: 72, 72
-  orig: 72, 72
+  xy: 1981, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/snare_head
   rotate: false
-  xy: 593, 159
-  size: 72, 72
-  orig: 72, 72
+  xy: 2127, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/snare_head
   rotate: false
-  xy: 611, 85
-  size: 72, 72
-  orig: 72, 72
+  xy: 2273, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/snare_head
   rotate: false
-  xy: 611, 11
-  size: 72, 72
-  orig: 72, 72
+  xy: 2419, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/snare_head
   rotate: false
-  xy: 635, 1417
-  size: 72, 72
-  orig: 72, 72
+  xy: 2565, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/snare_head
   rotate: false
-  xy: 635, 1343
-  size: 72, 72
-  orig: 72, 72
+  xy: 2711, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/snare_head
   rotate: false
-  xy: 635, 1269
-  size: 72, 72
-  orig: 72, 72
+  xy: 2857, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/snare_head
   rotate: false
-  xy: 635, 1195
-  size: 72, 72
-  orig: 72, 72
+  xy: 3003, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/snare_head
   rotate: false
-  xy: 643, 1121
-  size: 72, 72
-  orig: 72, 72
+  xy: 3149, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/snare_head
   rotate: false
-  xy: 651, 1047
-  size: 72, 72
-  orig: 72, 72
+  xy: 3295, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/snare_head
   rotate: false
-  xy: 651, 973
-  size: 72, 72
-  orig: 72, 72
+  xy: 1089, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/snare_head
   rotate: false
-  xy: 651, 899
-  size: 72, 72
-  orig: 72, 72
+  xy: 1235, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/snare_head
   rotate: false
-  xy: 651, 825
-  size: 72, 72
-  orig: 72, 72
+  xy: 1381, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 r3d/soldier
   rotate: false
-  xy: 1013, 171
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 0
 r3d/soldier
   rotate: false
-  xy: 1031, 105
-  size: 64, 64
-  orig: 64, 64
+  xy: 1641, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 1
 r3d/soldier
   rotate: false
-  xy: 1031, 39
-  size: 64, 64
-  orig: 64, 64
+  xy: 1771, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 2
 r3d/soldier
   rotate: false
-  xy: 989, 1425
-  size: 64, 64
-  orig: 64, 64
+  xy: 1901, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 3
 r3d/soldier
   rotate: false
-  xy: 989, 1359
-  size: 64, 64
-  orig: 64, 64
+  xy: 1381, 1485
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 4
 r3d/soldier
   rotate: false
-  xy: 989, 1293
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 5
 r3d/soldier
   rotate: false
-  xy: 989, 1227
-  size: 64, 64
-  orig: 64, 64
+  xy: 1641, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 6
 r3d/soldier
   rotate: false
-  xy: 997, 1161
-  size: 64, 64
-  orig: 64, 64
+  xy: 1771, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 7
 r3d/soldier
   rotate: false
-  xy: 1005, 1095
-  size: 64, 64
-  orig: 64, 64
+  xy: 1901, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 8
 r3d/soldier
   rotate: false
-  xy: 1005, 1029
-  size: 64, 64
-  orig: 64, 64
+  xy: 2031, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 9
 r3d/soldier
   rotate: false
-  xy: 1005, 963
-  size: 64, 64
-  orig: 64, 64
+  xy: 1511, 1485
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 10
 r3d/soldier
   rotate: false
-  xy: 1005, 897
-  size: 64, 64
-  orig: 64, 64
+  xy: 1641, 1615
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 11
 r3d/soldier
   rotate: false
-  xy: 1005, 831
-  size: 64, 64
-  orig: 64, 64
+  xy: 1771, 1745
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 12
 r3d/soldier
   rotate: false
-  xy: 1021, 765
-  size: 64, 64
-  orig: 64, 64
+  xy: 1901, 1875
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 13
 r3d/soldier
   rotate: false
-  xy: 1021, 699
-  size: 64, 64
-  orig: 64, 64
+  xy: 2031, 2005
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 14
 r3d/soldier
   rotate: false
-  xy: 1021, 633
-  size: 64, 64
-  orig: 64, 64
+  xy: 2161, 2135
+  size: 128, 128
+  orig: 128, 128
   offset: 0, 0
   index: 15
 r3d/tank
   rotate: false
-  xy: 667, 751
-  size: 72, 72
-  orig: 72, 72
+  xy: 1527, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/tank
   rotate: false
-  xy: 667, 677
-  size: 72, 72
-  orig: 72, 72
+  xy: 1673, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/tank
   rotate: false
-  xy: 667, 603
-  size: 72, 72
-  orig: 72, 72
+  xy: 1819, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/tank
   rotate: false
-  xy: 667, 529
-  size: 72, 72
-  orig: 72, 72
+  xy: 1965, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/tank
   rotate: false
-  xy: 667, 455
-  size: 72, 72
-  orig: 72, 72
+  xy: 2111, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/tank
   rotate: false
-  xy: 667, 381
-  size: 72, 72
-  orig: 72, 72
+  xy: 2257, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/tank
   rotate: false
-  xy: 667, 307
-  size: 72, 72
-  orig: 72, 72
+  xy: 2403, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/tank
   rotate: false
-  xy: 667, 233
-  size: 72, 72
-  orig: 72, 72
+  xy: 2549, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/tank
   rotate: false
-  xy: 667, 159
-  size: 72, 72
-  orig: 72, 72
+  xy: 2695, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/tank
   rotate: false
-  xy: 685, 85
-  size: 72, 72
-  orig: 72, 72
+  xy: 2841, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/tank
   rotate: false
-  xy: 685, 11
-  size: 72, 72
-  orig: 72, 72
+  xy: 2987, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/tank
   rotate: false
-  xy: 709, 1417
-  size: 72, 72
-  orig: 72, 72
+  xy: 3133, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/tank
   rotate: false
-  xy: 709, 1343
-  size: 72, 72
-  orig: 72, 72
+  xy: 3279, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/tank
   rotate: false
-  xy: 709, 1269
-  size: 72, 72
-  orig: 72, 72
+  xy: 3441, 2703
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/tank
   rotate: false
-  xy: 709, 1195
-  size: 72, 72
-  orig: 72, 72
+  xy: 3425, 2557
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/tank
   rotate: false
-  xy: 717, 1121
-  size: 72, 72
-  orig: 72, 72
+  xy: 993, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/tesla_body
   rotate: false
-  xy: 1, 1027
-  size: 64, 144
-  orig: 64, 144
+  xy: 1, 2067
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 1
 r3d/tesla_body
   rotate: false
-  xy: 67, 1173
-  size: 64, 144
-  orig: 64, 144
+  xy: 131, 2357
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 2
 r3d/tesla_body
   rotate: false
-  xy: 133, 1319
-  size: 64, 144
-  orig: 64, 144
+  xy: 261, 2647
+  size: 128, 288
+  orig: 128, 288
   offset: 0, 0
   index: 3
 r3d/tesla_head
   rotate: false
-  xy: 725, 1047
-  size: 72, 72
-  orig: 72, 72
+  xy: 1139, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 0
 r3d/tesla_head
   rotate: false
-  xy: 725, 973
-  size: 72, 72
-  orig: 72, 72
+  xy: 1285, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 1
 r3d/tesla_head
   rotate: false
-  xy: 725, 899
-  size: 72, 72
-  orig: 72, 72
+  xy: 1431, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 2
 r3d/tesla_head
   rotate: false
-  xy: 725, 825
-  size: 72, 72
-  orig: 72, 72
+  xy: 1577, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 3
 r3d/tesla_head
   rotate: false
-  xy: 741, 751
-  size: 72, 72
-  orig: 72, 72
+  xy: 1723, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 4
 r3d/tesla_head
   rotate: false
-  xy: 741, 677
-  size: 72, 72
-  orig: 72, 72
+  xy: 1869, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 5
 r3d/tesla_head
   rotate: false
-  xy: 741, 603
-  size: 72, 72
-  orig: 72, 72
+  xy: 2015, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 6
 r3d/tesla_head
   rotate: false
-  xy: 741, 529
-  size: 72, 72
-  orig: 72, 72
+  xy: 2161, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 7
 r3d/tesla_head
   rotate: false
-  xy: 741, 455
-  size: 72, 72
-  orig: 72, 72
+  xy: 2307, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 8
 r3d/tesla_head
   rotate: false
-  xy: 741, 381
-  size: 72, 72
-  orig: 72, 72
+  xy: 2453, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 9
 r3d/tesla_head
   rotate: false
-  xy: 741, 307
-  size: 72, 72
-  orig: 72, 72
+  xy: 2599, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 10
 r3d/tesla_head
   rotate: false
-  xy: 741, 233
-  size: 72, 72
-  orig: 72, 72
+  xy: 2745, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 11
 r3d/tesla_head
   rotate: false
-  xy: 741, 159
-  size: 72, 72
-  orig: 72, 72
+  xy: 2891, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 12
 r3d/tesla_head
   rotate: false
-  xy: 759, 85
-  size: 72, 72
-  orig: 72, 72
+  xy: 3037, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 13
 r3d/tesla_head
   rotate: false
-  xy: 759, 11
-  size: 72, 72
-  orig: 72, 72
+  xy: 3183, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 14
 r3d/tesla_head
   rotate: false
-  xy: 783, 1417
-  size: 72, 72
-  orig: 72, 72
+  xy: 3329, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 15
 r3d/tesla_head
   rotate: false
-  xy: 783, 1343
-  size: 72, 72
-  orig: 72, 72
+  xy: 3475, 2411
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 16
 r3d/tesla_head
   rotate: false
-  xy: 783, 1269
-  size: 72, 72
-  orig: 72, 72
+  xy: 975, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 17
 r3d/tesla_head
   rotate: false
-  xy: 783, 1195
-  size: 72, 72
-  orig: 72, 72
+  xy: 1121, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 18
 r3d/tesla_head
   rotate: false
-  xy: 791, 1121
-  size: 72, 72
-  orig: 72, 72
+  xy: 1267, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 19
 r3d/tesla_head
   rotate: false
-  xy: 799, 1047
-  size: 72, 72
-  orig: 72, 72
+  xy: 1413, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 20
 r3d/tesla_head
   rotate: false
-  xy: 799, 973
-  size: 72, 72
-  orig: 72, 72
+  xy: 1559, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 21
 r3d/tesla_head
   rotate: false
-  xy: 799, 899
-  size: 72, 72
-  orig: 72, 72
+  xy: 1705, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 22
 r3d/tesla_head
   rotate: false
-  xy: 799, 825
-  size: 72, 72
-  orig: 72, 72
+  xy: 1851, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 23
 r3d/tesla_head
   rotate: false
-  xy: 815, 751
-  size: 72, 72
-  orig: 72, 72
+  xy: 1997, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 24
 r3d/tesla_head
   rotate: false
-  xy: 815, 677
-  size: 72, 72
-  orig: 72, 72
+  xy: 2143, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 25
 r3d/tesla_head
   rotate: false
-  xy: 815, 603
-  size: 72, 72
-  orig: 72, 72
+  xy: 2289, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 26
 r3d/tesla_head
   rotate: false
-  xy: 815, 529
-  size: 72, 72
-  orig: 72, 72
+  xy: 2435, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 27
 r3d/tesla_head
   rotate: false
-  xy: 815, 455
-  size: 72, 72
-  orig: 72, 72
+  xy: 2581, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 28
 r3d/tesla_head
   rotate: false
-  xy: 815, 381
-  size: 72, 72
-  orig: 72, 72
+  xy: 2727, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 29
 r3d/tesla_head
   rotate: false
-  xy: 815, 307
-  size: 72, 72
-  orig: 72, 72
+  xy: 2873, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 30
 r3d/tesla_head
   rotate: false
-  xy: 815, 233
-  size: 72, 72
-  orig: 72, 72
+  xy: 3019, 2265
+  size: 144, 144
+  orig: 144, 144
   offset: 0, 0
   index: 31
 rocket
   rotate: false
-  xy: 923, 1425
+  xy: 2161, 2069
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 scout
   rotate: false
-  xy: 923, 1359
+  xy: 2291, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 sky_fortress
   rotate: false
-  xy: 1935, 1873
+  xy: 537, 51
   size: 76, 76
   orig: 76, 76
   offset: 0, 0
   index: -1
 soldier
   rotate: false
-  xy: 955, 237
+  xy: 681, 63
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tank_body
   rotate: false
-  xy: 1021, 567
+  xy: 3993, 3479
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tank_turret
   rotate: false
-  xy: 1021, 501
+  xy: 2357, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_cannon
   rotate: false
-  xy: 1021, 435
+  xy: 747, 63
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_fear
   rotate: false
-  xy: 1021, 369
+  xy: 2423, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_flak
   rotate: false
-  xy: 1021, 303
+  xy: 2489, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_frost
   rotate: false
-  xy: 1021, 237
+  xy: 2555, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_gun
   rotate: false
-  xy: 1079, 171
+  xy: 2621, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_rocket
   rotate: false
-  xy: 1097, 105
+  xy: 2687, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_snare
   rotate: false
-  xy: 1097, 39
+  xy: 2753, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_base_tesla
   rotate: false
-  xy: 1055, 1425
+  xy: 2819, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_cannon
   rotate: false
-  xy: 1055, 1359
+  xy: 2885, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_fear
   rotate: false
-  xy: 1055, 1293
+  xy: 2951, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_flak
   rotate: false
-  xy: 1055, 1227
+  xy: 3017, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_frost
   rotate: false
-  xy: 1063, 1161
+  xy: 3083, 2199
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_gun
   rotate: false
-  xy: 1071, 1095
+  xy: 1641, 1483
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_rocket
   rotate: false
-  xy: 1071, 1029
+  xy: 1707, 1549
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_snare
   rotate: false
-  xy: 1071, 963
+  xy: 1707, 1483
   size: 64, 64
   orig: 64, 64
   offset: 0, 0
   index: -1
 tower_head_tesla
   rotate: false
-  xy: 1071, 897
+  xy: 1837, 1679
   size: 64, 64
   orig: 64, 64
   offset: 0, 0

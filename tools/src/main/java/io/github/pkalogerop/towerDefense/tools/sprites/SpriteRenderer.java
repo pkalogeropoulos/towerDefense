@@ -35,7 +35,10 @@ import javax.imageio.ImageIO;
  *   <li>{@code sprites}: what to render (see {@link #render}).</li>
  *   <li>{@code output}: the folder for the PNGs (emptied of old PNGs first), and {@code manifest}: a JSON file
  *       telling the game each sprite's size, origin, frame count and stack height;</li>
- *   <li>{@code tileset}: the map tileset built from the kit's ground tiles, see {@link TilesetBuilder}.</li>
+ *   <li>{@code tileset}: the map tileset built from the kit's ground tiles, see {@link TilesetBuilder};</li>
+ *   <li>{@code resolution}: texels per game unit (default 1). At 2 every image has twice the pixels it is
+ *       drawn with, so it stays sharp when the 1280 x 720 game is shown on a 1080p or 1440p screen; the game
+ *       scales it down (with mipmaps) on small windows.</li>
  * </ul>
  *
  * <p>A sprite has a {@code name} (the PNG name), {@code parts} (stacked bottom to top), {@code size} [w, h] in
@@ -75,6 +78,8 @@ public final class SpriteRenderer {
     private final Path manifest;
     private final Path root;
     private final JsonValue tileset;
+    /** Texels per game unit: 2 = every image has twice the pixels it is drawn with (sharp on big screens). */
+    private final int resolution;
 
     public SpriteRenderer(Path jobFile) throws IOException {
         this(new JsonReader().parse(Files.readString(jobFile)), jobFile.toAbsolutePath().getParent().getParent());
@@ -95,6 +100,7 @@ public final class SpriteRenderer {
         manifest = job.has("manifest") ? root.resolve(job.getString("manifest")) : null;
         this.root = root;
         tileset = job.get("tileset");
+        resolution = job.getInt("resolution", 1);
         if (job.has("stacks")) {
             for (JsonValue s = job.get("stacks").child; s != null; s = s.next) stacks.put(s.name, s);
         }
@@ -123,6 +129,11 @@ public final class SpriteRenderer {
         return styles;
     }
 
+    /** Texels per game unit of every rendered image. */
+    public int resolution() {
+        return resolution;
+    }
+
     /**
      * Renders every sprite of the job with {@code style} into {@code outDir} (after deleting the PNGs already
      * there, so renamed sprites leave nothing behind); returns the manifest JSON.
@@ -144,15 +155,22 @@ public final class SpriteRenderer {
                 if (first == null) first = r;
             }
             if (json.length() > 2) json.append(",\n");
+            // Everything in the manifest is in game units (one tile = 64), whatever the image resolution.
             json.append(String.format(Locale.ROOT,
-                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f, \"pitch\": %.1f",
-                    name, first.image.getWidth(), first.image.getHeight(), first.originX, first.originY,
-                    Math.max(1, rotations), first.top, first.pitch));
+                    "  \"%s\": { \"width\": %d, \"height\": %d, \"originX\": %.1f, \"originY\": %.1f, \"frames\": %d, \"top\": %.1f, \"pitch\": %.1f, \"texelsPerUnit\": %d",
+                    name, first.image.getWidth() / resolution, first.image.getHeight() / resolution, first.originX,
+                    first.originY, Math.max(1, rotations), first.top, first.pitch, resolution));
             JsonValue muzzleSpec = sprite.get("muzzle");
             if (muzzleSpec != null && !(muzzleSpec.isBoolean() && !muzzleSpec.asBoolean())) {
-                float[] m = muzzleSpec.isArray() ? muzzleSpec.asFloatArray() // set by hand (a head with no barrel)
-                        : muzzle(first.image, first.originX, first.originY,
-                                muzzleSpec.isObject() ? muzzleSpec.getFloat("minY", Float.NEGATIVE_INFINITY) : Float.NEGATIVE_INFINITY);
+                float[] m;
+                if (muzzleSpec.isArray()) {
+                    m = muzzleSpec.asFloatArray(); // set by hand (a head with no barrel), in game units
+                } else { // measured on the image, in its texels, then back to game units
+                    float minY = muzzleSpec.isObject() ? muzzleSpec.getFloat("minY", Float.NEGATIVE_INFINITY) : Float.NEGATIVE_INFINITY;
+                    m = muzzle(first.image, first.originX * resolution, first.originY * resolution, minY * resolution);
+                    m[0] /= resolution;
+                    m[1] /= resolution;
+                }
                 json.append(String.format(Locale.ROOT, ", \"muzzleX\": %.1f, \"muzzleY\": %.1f", m[0], m[1]));
             }
             json.append(" }");
@@ -192,11 +210,15 @@ public final class SpriteRenderer {
     public record Rendered(BufferedImage image, float originX, float originY, float top, float pitch) {
     }
 
-    /** One sprite, turned {@code angleDeg} counter-clockwise from facing right. */
+    /**
+     * One sprite, turned {@code angleDeg} counter-clockwise from facing right. Sizes in the job are in game units;
+     * the image has {@code resolution} times as many pixels. The returned origin and top are in game units.
+     */
     public Rendered render(JsonValue sprite, Style style, float angleDeg) throws IOException {
         int[] size = sprite.has("size") ? sprite.get("size").asIntArray() : new int[] {64, 64};
         float[] anchor = sprite.has("anchor") ? sprite.get("anchor").asFloatArray()
                 : new float[] {size[0] / 2f, size[1] / 2f};
+        int k = resolution;
         Style view = style;
         if (sprite.has("palette")) {
             JsonValue palette = palettes.get(sprite.getString("palette"));
@@ -244,10 +266,11 @@ public final class SpriteRenderer {
             y = partY + model.top() * scale;
         }
         float yaw = sprite.getFloat("yaw", 0) + angleDeg;
-        Rasterizer.Frame frame = Rasterizer.render(parts, yaw, view, size[0], size[1], anchor[0], anchor[1]);
+        Style hd = view.scaledBy(k);
+        Rasterizer.Frame frame = Rasterizer.render(parts, yaw, hd, size[0] * k, size[1] * k, anchor[0] * k, anchor[1] * k);
         BufferedImage image = sprite.getBoolean("shadowOnly", false)
-                ? Finisher.shadowOnly(frame, view)
-                : Finisher.finish(frame, view, sprite.getBoolean("outline", true), sprite.getBoolean("shadow", true));
+                ? Finisher.shadowOnly(frame, hd)
+                : Finisher.finish(frame, hd, sprite.getBoolean("outline", true), sprite.getBoolean("shadow", true));
         float top = (float) (y * Math.sin(Math.toRadians(view.pitchDeg())) * view.pixelsPerUnit());
         return new Rendered(image, anchor[0], anchor[1], top, view.pitchDeg());
     }

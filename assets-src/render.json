@@ -6,6 +6,7 @@
   "output": "assets-raw/sprites/r3d",
   "manifest": "assets/data/sprites3d.json",
   "style": "meadow",
+  "resolution": 2,
 
   "styles": {
     "meadow": {

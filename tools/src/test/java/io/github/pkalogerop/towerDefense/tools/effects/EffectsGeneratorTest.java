@@ -19,6 +19,7 @@ class EffectsGeneratorTest {
         assertEquals(64, EffectsGenerator.render(effects.get("fx_explosion")).getWidth());
         assertEquals(16, EffectsGenerator.render(effects.get("fx_contrail")).getWidth());
         assertEquals(48, EffectsGenerator.render(effects.get("net")).getHeight());
+        assertEquals(128, EffectsGenerator.render(effects.get("fx_explosion"), 2).getWidth(), "twice the pixels at resolution 2");
     }
 
     @Test

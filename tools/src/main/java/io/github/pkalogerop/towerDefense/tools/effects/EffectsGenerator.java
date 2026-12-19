@@ -60,28 +60,38 @@ public final class EffectsGenerator {
     record Effect(int size, Consumer<Graphics2D> draw) {
     }
 
+    /** Command line: {@code [folder] [resolution]}; resolution 2 = twice the pixels (the game draws them at half). */
     public static void main(String[] args) throws IOException {
         Path out = Path.of(args.length > 0 ? args[0] : "assets-raw/sprites");
+        int resolution = args.length > 1 ? Integer.parseInt(args[1]) : 1;
         Files.createDirectories(out);
         for (Map.Entry<String, Effect> e : effects().entrySet()) {
-            ImageIO.write(render(e.getValue()), "png", out.resolve(e.getKey() + ".png").toFile());
+            ImageIO.write(render(e.getValue(), resolution), "png", out.resolve(e.getKey() + ".png").toFile());
         }
-        System.out.printf("Effects: %d images -> %s%n", effects().size(), out);
+        System.out.printf("Effects: %d images at %dx -> %s%n", effects().size(), resolution, out);
     }
 
-    /** Draws an effect big, then shrinks it to its size (premultiplied box average: no dark fringes). */
     static BufferedImage render(Effect effect) {
-        int big = effect.size() * SS;
+        return render(effect, 1);
+    }
+
+    /**
+     * Draws an effect big, then shrinks it to {@code size * resolution} pixels (premultiplied box average: no
+     * dark fringes). Sizes in this class are game units; resolution 2 gives twice the pixels for sharp big screens.
+     */
+    static BufferedImage render(Effect effect, int resolution) {
+        int px = effect.size() * resolution;
+        int big = px * SS;
         BufferedImage canvas = new BufferedImage(big, big, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = canvas.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-        g.scale(SS * effect.size() / 64.0, SS * effect.size() / 64.0); // every drawing works in a 64 x 64 space
+        g.scale(SS * px / 64.0, SS * px / 64.0); // every drawing works in a 64 x 64 space
         effect.draw().accept(g);
         g.dispose();
-        BufferedImage out = new BufferedImage(effect.size(), effect.size(), BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < effect.size(); y++) {
-            for (int x = 0; x < effect.size(); x++) {
+        BufferedImage out = new BufferedImage(px, px, BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < px; y++) {
+            for (int x = 0; x < px; x++) {
                 double a = 0, r = 0, gr = 0, b = 0;
                 for (int dy = 0; dy < SS; dy++) {
                     for (int dx = 0; dx < SS; dx++) {

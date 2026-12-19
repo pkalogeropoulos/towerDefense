@@ -29,16 +29,17 @@ tasks.register('packTextures') {
   outputs.dir(output)
   doLast {
     def settings = new TexturePacker.Settings()
-    // 2048: room for the 3D-rendered sprites (32 angles per turret head, 16 per enemy; see tools/).
-    settings.maxWidth = 2048
-    settings.maxHeight = 2048
+    // 4096: room for the 3D-rendered sprites (32 angles per turret head, 16 per enemy; see tools/) at 2x resolution.
+    settings.maxWidth = 4096
+    settings.maxHeight = 4096
     // 2px gap between images, filled with copies of their edge pixels ("duplicatePadding"), so filtering
     // never samples a neighbour's pixels: that is what causes thin lines around scaled/rotated sprites.
     settings.paddingX = 2
     settings.paddingY = 2
     settings.duplicatePadding = true
-    // Linear = smooth when rotated or scaled (our turrets and enemies rotate all the time).
-    settings.filterMin = Texture.TextureFilter.Linear
+    // The images have twice the pixels they are drawn with (sharp on 1080p/1440p screens, see render.json
+    // "resolution"). Mipmaps = pre-shrunk copies, so they also stay clean on small windows; Linear = smooth.
+    settings.filterMin = Texture.TextureFilter.MipMapLinearLinear
     settings.filterMag = Texture.TextureFilter.Linear
     // Keep each image's full 64x64 frame, so our pivot measurements (e.g. HEAD_PIVOT_Y) stay valid.
     settings.stripWhitespaceX = false

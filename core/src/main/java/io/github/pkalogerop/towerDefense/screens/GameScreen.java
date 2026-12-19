@@ -13,7 +13,7 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer.ShapeType;
-import com.badlogic.gdx.maps.tiled.renderers.OrthogonalTiledMapRenderer;
+import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
 import com.badlogic.gdx.math.Interpolation;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
@@ -155,8 +155,11 @@ public class GameScreen extends BaseScreen {
     private static final float MARK_ALPHA = 0.3f;
     private static final float MARK_PULSE = 0.07f;
     private static final float MARK_PULSE_SPEED = 1.6f;
-    /** The flash flame's rounded base is 14 px above the bottom of its image: that point sits on the barrel end. */
-    private static final float FLASH_BASE_Y = 14f;
+    /**
+     * The flash flame's rounded base is 14 units above the bottom of its image: that point sits on the barrel end.
+     * In the image's own pixels (it has FLAT_TEXELS_PER_UNIT pixels per unit), which is how effects take pivots.
+     */
+    private static final float FLASH_BASE_Y = 14f * Sprites.FLAT_TEXELS_PER_UNIT;
     private static final float FIRE_SOUND_VOLUME = 0.35f;
 
     private static final float MESSAGE_SECONDS = 1.5f;
@@ -170,8 +173,6 @@ public class GameScreen extends BaseScreen {
     private final GameWorld world;
     /** Subtle entrance/exit marks on the roads (never on flight lanes). */
     private final List<RoadMarks.Mark> roadMarks;
-    /** Draws the Tiled map. Shares our SpriteBatch, so it does not own (or dispose) it. */
-    private final OrthogonalTiledMapRenderer mapRenderer;
 
     /**
      * One texture holding every sprite, plus where each one is. This screen loaded it, so it disposes it.
@@ -258,8 +259,6 @@ public class GameScreen extends BaseScreen {
         world = new GameWorld(level.getPaths(), level, data.waves(),
                 data.startingLives(), data.startingGold(), data.waveClearBonus());
         roadMarks = RoadMarks.compute(level.getPaths(), data.waves(), MAP_COLS * TILE_SIZE, MAP_ROWS * TILE_SIZE);
-        // Unit scale 1: one map pixel = one world unit, so a 64px tile spans 64 world units like our grid.
-        mapRenderer = new OrthogonalTiledMapRenderer(level.getMap(), 1f, game.batch);
         tileLayers = tileLayers(level);
 
         atlas = new TextureAtlas(ATLAS_FILE);
@@ -663,8 +662,7 @@ public class GameScreen extends BaseScreen {
             shakeY = MathUtils.random(-k, k);
             setCameraOffset(shakeX, shakeY);
         }
-        mapRenderer.setView(camera);
-        mapRenderer.render(tileLayers);
+        drawGround();
 
         drawRoadMarks();
         drawGridAndHover();
@@ -854,14 +852,36 @@ public class GameScreen extends BaseScreen {
         return ((Enemy) o).getPosition().y;
     }
 
-    /** Indexes of the map's layers to draw as tiles: every layer except the decorations. */
+    /** Indexes of the map's tile layers to draw as tiles: every tile layer except the decorations. */
     private static int[] tileLayers(Level level) {
         MapLayers layers = level.getMap().getLayers();
         List<Integer> keep = new ArrayList<>();
         for (int i = 0; i < layers.size(); i++) {
+            if (!(layers.get(i) instanceof TiledMapTileLayer)) continue; // e.g. the path objects
             if (!Level.DECOR_LAYER.equals(layers.get(i).getName()) || level.getDecor().isEmpty()) keep.add(i);
         }
         return keep.stream().mapToInt(Integer::intValue).toArray();
+    }
+
+    /**
+     * The map's ground: every tile drawn into its 64 x 64 cell. The tileset's images have more pixels than that
+     * (sharp on big screens), so they are drawn at the grid size, not at their pixel size, which is what libGDX's
+     * own map renderer would do.
+     */
+    private void drawGround() {
+        MapLayers layers = level.getMap().getLayers();
+        game.batch.begin();
+        for (int index : tileLayers) {
+            TiledMapTileLayer layer = (TiledMapTileLayer) layers.get(index);
+            for (int row = 0; row < MAP_ROWS; row++) {
+                for (int col = 0; col < MAP_COLS; col++) {
+                    TiledMapTileLayer.Cell cell = layer.getCell(col, row);
+                    if (cell == null || cell.getTile() == null) continue;
+                    game.batch.draw(cell.getTile().getTextureRegion(), col * TILE_SIZE, row * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                }
+            }
+        }
+        game.batch.end();
     }
 
     /**
@@ -911,7 +931,8 @@ public class GameScreen extends BaseScreen {
             game.batch.setColor(1f, 1f, 1f, alpha);
             float tilt = System.identityHashCode(enemy) % 90; // each net lies a bit differently, and stays put
             TextureRegion net = regions.get(NET_SPRITE);
-            float w = net.getRegionWidth(), h = net.getRegionHeight();
+            float w = net.getRegionWidth() / (float) Sprites.FLAT_TEXELS_PER_UNIT;
+            float h = net.getRegionHeight() / (float) Sprites.FLAT_TEXELS_PER_UNIT;
             game.batch.draw(net, p.x - w / 2, p.y + BODY_MIDDLE - h / 2, w / 2, h / 2, w, h, 1f, 1f, tilt);
         }
         game.batch.setColor(Color.WHITE);
@@ -1183,7 +1204,6 @@ public class GameScreen extends BaseScreen {
         world.setEvents(null); // no more callbacks into a disposed screen
         if (game.profiler.isEnabled() && debugPanel.isVisible()) game.profiler.disable(); // only if WE turned it on
         super.dispose();       // the stage
-        mapRenderer.dispose(); // does NOT dispose game.batch: we passed it in, so the renderer doesn't own it
         level.dispose();       // frees the map and its tileset texture
         atlas.dispose();       // the one sprite texture
     }

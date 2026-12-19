@@ -31,9 +31,11 @@ public final class SpriteManifest {
      * @param pitch  camera tilt it was rendered with; 0 = seen straight down
      * @param muzzleX,muzzleY turret heads: where the barrel ends when facing right, in pixels from the origin
      *                        (y up); 0, 0 if not measured
+     * @param texelsPerUnit   image pixels per game unit: 2 = the image is twice as detailed as it is drawn
+     *                        (all other numbers here are game units, whatever this is)
      */
     public record Entry(int width, int height, float originX, float originY, int frames, float top, float pitch,
-                        float muzzleX, float muzzleY) {
+                        float muzzleX, float muzzleY, int texelsPerUnit) {
     }
 
     private final Map<String, Entry> entries;
@@ -51,7 +53,7 @@ public final class SpriteManifest {
         for (JsonValue e = new JsonReader().parse(json).child; e != null; e = e.next) {
             entries.put(e.name, new Entry(e.getInt("width"), e.getInt("height"), e.getFloat("originX"),
                     e.getFloat("originY"), e.getInt("frames", 1), e.getFloat("top", 0), e.getFloat("pitch", 0),
-                    e.getFloat("muzzleX", 0), e.getFloat("muzzleY", 0)));
+                    e.getFloat("muzzleX", 0), e.getFloat("muzzleY", 0), e.getInt("texelsPerUnit", 1)));
         }
         return new SpriteManifest(entries);
     }

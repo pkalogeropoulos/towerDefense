@@ -38,14 +38,29 @@ class TilesetBuilderTest {
     }
 
     @Test
+    void everyTileIsSurroundedByCopiesOfItsOwnEdge() {
+        BufferedImage red = tile(""), blue = tile("NESW");
+        BufferedImage sheet = TilesetBuilder.sheet(List.of(
+                new TilesetBuilder.Tile(red, "plain", "grass", "", "", ""),
+                new TilesetBuilder.Tile(blue, "road", "grass", "NESW", "", "")), 2);
+        int e = TilesetBuilder.EXTRUDE, cell = 64 + 2 * e;
+        assertEquals(2 * cell, sheet.getWidth());
+        assertEquals(red.getRGB(0, 0), sheet.getRGB(0, 0), "the corner repeats into the margin");
+        assertEquals(red.getRGB(63, 30), sheet.getRGB(e + 64 + e - 1, e + 30), "the right edge repeats to the right");
+        assertEquals(blue.getRGB(0, 30), sheet.getRGB(cell, e + 30), "the next tile starts with its own edge");
+    }
+
+    @Test
     void writesTiledPropertiesForEveryTile() {
         BufferedImage img = tile("");
         List<TilesetBuilder.Tile> tiles = List.of(
                 new TilesetBuilder.Tile(img, "plain", "grass", "", "", ""),
                 new TilesetBuilder.Tile(img, "road", "grass", "NS", "", ""),
                 new TilesetBuilder.Tile(img, "decor", "", "", "tree_large", "deco_tree_large"));
-        String tsx = TilesetBuilder.tsx("meadow", tiles, 8, new BufferedImage(512, 64, BufferedImage.TYPE_INT_ARGB), "meadow.png");
+        String tsx = TilesetBuilder.tsx("meadow", tiles, 8, new BufferedImage(512, 64, BufferedImage.TYPE_INT_ARGB), "meadow.png", 128);
         assertTrue(tsx.contains("tilecount=\"3\" columns=\"8\""));
+        assertTrue(tsx.contains("tilewidth=\"128\" tileheight=\"128\" spacing=\"8\" margin=\"4\""), "hi-res tiles, extruded");
+        assertTrue(tsx.contains("tilerendersize=\"grid\""), "Tiled draws them at the map's grid size");
         assertTrue(tsx.contains("<image source=\"meadow.png\" width=\"512\" height=\"64\"/>"));
         assertTrue(tsx.contains("<property name=\"buildable\" type=\"bool\" value=\"true\"/>"), "plain ground is buildable");
         assertEquals(1, tsx.split("buildable", -1).length - 1, "only plain ground is buildable");

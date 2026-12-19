@@ -18,8 +18,13 @@ import java.util.Map;
  */
 public final class Sprites {
 
-    /** The older 2D sprites (Kenney top-down projectiles) point up; angle 0 is right. */
+    /** Flat (2D) images point up; angle 0 is right. */
     private static final float FLAT_SPRITE_OFFSET_DEG = -90f;
+    /**
+     * Pixels per game unit of the plain atlas images (effects, orbs, the net: {@code gradlew drawEffects ... 2}):
+     * twice the detail they are drawn with, like the rendered sprites, so they stay sharp on big screens.
+     */
+    public static final int FLAT_TEXELS_PER_UNIT = 2;
 
     private final TextureAtlas atlas;
     private final SpriteManifest manifest;
@@ -62,8 +67,9 @@ public final class Sprites {
         if (e == null) {
             TextureRegion region = find(name);
             if (region == null) throw missing(name);
-            return new Sprite(new TextureRegion[] {region}, region.getRegionWidth() / 2f,
-                    region.getRegionHeight() / 2f, 0, true, FLAT_SPRITE_OFFSET_DEG);
+            float unit = 1f / FLAT_TEXELS_PER_UNIT;
+            return new Sprite(new TextureRegion[] {region}, region.getRegionWidth() * unit / 2f,
+                    region.getRegionHeight() * unit / 2f, 0, true, FLAT_SPRITE_OFFSET_DEG, 0, 0, unit);
         }
         String region = SpriteManifest.ATLAS_PREFIX + name;
         TextureRegion[] frames;
@@ -82,7 +88,8 @@ public final class Sprites {
         }
         // Seen straight down and a single image (projectiles): rotating it is fine. Tilted: never rotate.
         boolean spins = e.frames() == 1 && e.pitch() == 0;
-        return new Sprite(frames, e.originX(), e.originY(), e.top(), spins, 0f, e.muzzleX(), e.muzzleY());
+        return new Sprite(frames, e.originX(), e.originY(), e.top(), spins, 0f, e.muzzleX(), e.muzzleY(),
+                1f / e.texelsPerUnit());
     }
 
     /**

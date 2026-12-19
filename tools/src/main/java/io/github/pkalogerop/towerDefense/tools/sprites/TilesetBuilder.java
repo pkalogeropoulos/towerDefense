@@ -2,7 +2,6 @@ package io.github.pkalogerop.towerDefense.tools.sprites;
 
 import com.badlogic.gdx.utils.JsonReader;
 import com.badlogic.gdx.utils.JsonValue;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -31,7 +30,13 @@ import javax.imageio.ImageIO;
  */
 public final class TilesetBuilder {
 
+    /** A map tile in game units. The tileset's images have {@code resolution} times as many pixels. */
     static final int TILE = 64;
+    /**
+     * Pixels of copied edge around every tile in the sheet: when the game scales tiles (filtering, mipmaps), a
+     * tile may sample a little beyond its border; it then finds its own edge, not its neighbour (no seams).
+     */
+    static final int EXTRUDE = 4;
     /** Edge order in a "roads" value: north (top of the screen), east, south, west. */
     static final String EDGES = "NESW";
 
@@ -50,7 +55,8 @@ public final class TilesetBuilder {
             Style themed = style.withPitch(0).withColors(theme.get("swatches"), theme.get("materials"));
             BufferedImage plain = renderer.render(tileJson(reader, section.getString("plain"), 0), themed, 0).image();
             tiles.add(new Tile(plain, "plain", theme.name, "", "", ""));
-            int grass = plain.getRGB(TILE / 2, TILE / 2);
+            int px = plain.getWidth(); // tile size in pixels (TILE x resolution)
+            int grass = plain.getRGB(px / 2, px / 2);
             int road = -1;
             List<BufferedImage> pieces = new ArrayList<>();
             for (JsonValue r = section.get("roads").child; r != null; r = r.next) {
@@ -61,9 +67,9 @@ public final class TilesetBuilder {
             // The road colour: the middle of the piece that has road everywhere around its centre (a crossing),
             // or else simply the middle of the first piece.
             for (BufferedImage p : pieces) {
-                if (roadEdges(p, grass, p.getRGB(TILE / 2, TILE / 2)).length() == 4) road = p.getRGB(TILE / 2, TILE / 2);
+                if (roadEdges(p, grass, p.getRGB(px / 2, px / 2)).length() == 4) road = p.getRGB(px / 2, px / 2);
             }
-            if (road == -1) road = pieces.get(0).getRGB(TILE / 2, TILE / 2);
+            if (road == -1) road = pieces.get(0).getRGB(px / 2, px / 2);
             Set<String> seen = new LinkedHashSet<>();
             for (BufferedImage p : pieces) {
                 String edges = roadEdges(p, grass, road);
@@ -78,18 +84,36 @@ public final class TilesetBuilder {
         }
 
         int columns = section.getInt("columns", 8);
-        int rows = (tiles.size() + columns - 1) / columns;
-        BufferedImage sheet = new BufferedImage(columns * TILE, rows * TILE, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = sheet.createGraphics();
-        for (int i = 0; i < tiles.size(); i++) g.drawImage(tiles.get(i).image(), (i % columns) * TILE, (i / columns) * TILE, null);
-        g.dispose();
+        BufferedImage sheet = sheet(tiles, columns);
         Path image = root.resolve(section.getString("image"));
         Path tsx = root.resolve(section.getString("tsx"));
         Files.createDirectories(image.getParent());
         ImageIO.write(sheet, "png", image.toFile());
         Files.writeString(tsx, tsx(section.getString("name", "meadow"), tiles, columns, sheet,
-                tsx.getParent().relativize(image).toString().replace('\\', '/')), StandardCharsets.UTF_8);
+                tsx.getParent().relativize(image).toString().replace('\\', '/'), tiles.get(0).image().getWidth()),
+                StandardCharsets.UTF_8);
         return tiles.size();
+    }
+
+    /**
+     * The tiles in a grid, each surrounded by {@link #EXTRUDE} pixels that repeat its own edge: tile i's image
+     * starts at margin + col * (size + spacing), with margin = EXTRUDE and spacing = 2 * EXTRUDE.
+     */
+    static BufferedImage sheet(List<Tile> tiles, int columns) {
+        int size = tiles.get(0).image().getWidth(), cell = size + 2 * EXTRUDE;
+        int rows = (tiles.size() + columns - 1) / columns;
+        BufferedImage sheet = new BufferedImage(columns * cell, rows * cell, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < tiles.size(); i++) {
+            BufferedImage t = tiles.get(i).image();
+            int x0 = (i % columns) * cell, y0 = (i / columns) * cell;
+            for (int y = -EXTRUDE; y < size + EXTRUDE; y++) {
+                for (int x = -EXTRUDE; x < size + EXTRUDE; x++) {
+                    int sx = Math.max(0, Math.min(size - 1, x)), sy = Math.max(0, Math.min(size - 1, y));
+                    sheet.setRGB(x0 + EXTRUDE + x, y0 + EXTRUDE + y, t.getRGB(sx, sy));
+                }
+            }
+        }
+        return sheet;
     }
 
     /** A sprite description for one ground tile: straight down, no outline or shadow, turned {@code yaw}. */
@@ -118,12 +142,16 @@ public final class TilesetBuilder {
         return dr * dr + dg * dg + db * db;
     }
 
-    static String tsx(String name, List<Tile> tiles, int columns, BufferedImage sheet, String imagePath) {
+    /**
+     * The Tiled tileset. Its tiles may have more pixels than the map grid (sharp on big screens):
+     * {@code tilerendersize="grid"} tells Tiled to draw them at the map's tile size, as the game does.
+     */
+    static String tsx(String name, List<Tile> tiles, int columns, BufferedImage sheet, String imagePath, int tilePx) {
         StringBuilder x = new StringBuilder();
         x.append("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
         x.append("<!-- Generated by gradlew renderSprites (tools: TilesetBuilder) from the 3D kits; do not edit by hand. -->\n");
-        x.append(String.format("<tileset version=\"1.10\" tiledversion=\"1.11.0\" name=\"%s\" tilewidth=\"%d\" tileheight=\"%d\" tilecount=\"%d\" columns=\"%d\">%n",
-                name, TILE, TILE, tiles.size(), columns));
+        x.append(String.format("<tileset version=\"1.10\" tiledversion=\"1.11.0\" name=\"%s\" tilewidth=\"%d\" tileheight=\"%d\" spacing=\"%d\" margin=\"%d\" tilecount=\"%d\" columns=\"%d\" tilerendersize=\"grid\" fillmode=\"stretch\">%n",
+                name, tilePx, tilePx, 2 * EXTRUDE, EXTRUDE, tiles.size(), columns));
         x.append(String.format(" <image source=\"%s\" width=\"%d\" height=\"%d\"/>%n", imagePath, sheet.getWidth(), sheet.getHeight()));
         for (int i = 0; i < tiles.size(); i++) {
             Tile t = tiles.get(i);

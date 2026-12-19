@@ -23,6 +23,8 @@ public final class Sprite {
     private final boolean spins;
     private final float spinOffsetDeg;
     private final float muzzleX, muzzleY;
+    /** Game units per image pixel: 0.5 for images with twice the detail they are drawn with. */
+    private final float unitsPerTexel;
 
     /**
      * @param top           pixels above the origin where something stacked on this sprite goes (tower: its head)
@@ -30,12 +32,16 @@ public final class Sprite {
      * @param spinOffsetDeg added to the angle when rotating (images that point up instead of right: -90)
      */
     public Sprite(TextureRegion[] frames, float originX, float originY, float top, boolean spins, float spinOffsetDeg) {
-        this(frames, originX, originY, top, spins, spinOffsetDeg, 0, 0);
+        this(frames, originX, originY, top, spins, spinOffsetDeg, 0, 0, 1);
     }
 
-    /** @param muzzleX,muzzleY turret heads: where the barrel ends when facing right (pixels from the origin, y up) */
+    /**
+     * @param muzzleX,muzzleY turret heads: where the barrel ends when facing right (game units from the origin, y up)
+     * @param unitsPerTexel   game units per image pixel (0.5: a 2x-detailed image drawn at half its pixel size).
+     *                        Origin, top and muzzle are game units.
+     */
     public Sprite(TextureRegion[] frames, float originX, float originY, float top, boolean spins, float spinOffsetDeg,
-                  float muzzleX, float muzzleY) {
+                  float muzzleX, float muzzleY, float unitsPerTexel) {
         if (frames.length == 0) throw new IllegalArgumentException("A sprite needs at least one frame");
         this.frames = frames.clone();
         this.originX = originX;
@@ -45,6 +51,7 @@ public final class Sprite {
         this.spinOffsetDeg = spinOffsetDeg;
         this.muzzleX = muzzleX;
         this.muzzleY = muzzleY;
+        this.unitsPerTexel = unitsPerTexel;
     }
 
     /** The image to show when facing {@code angleDeg}. */
@@ -59,8 +66,8 @@ public final class Sprite {
 
     public void draw(Batch batch, float x, float y, float angleDeg, float scale) {
         TextureRegion r = frame(angleDeg);
-        batch.draw(r, x - originX, y - originY, originX, originY, r.getRegionWidth(), r.getRegionHeight(),
-                scale, scale, spins ? angleDeg + spinOffsetDeg : 0f);
+        batch.draw(r, x - originX, y - originY, originX, originY, r.getRegionWidth() * unitsPerTexel,
+                r.getRegionHeight() * unitsPerTexel, scale, scale, spins ? angleDeg + spinOffsetDeg : 0f);
     }
 
     /** True if the renderer measured where this head's barrel ends. */
@@ -94,11 +101,13 @@ public final class Sprite {
         return top;
     }
 
+    /** Width in game units. */
     public float width() {
-        return frames[0].getRegionWidth();
+        return frames[0].getRegionWidth() * unitsPerTexel;
     }
 
+    /** Height in game units. */
     public float height() {
-        return frames[0].getRegionHeight();
+        return frames[0].getRegionHeight() * unitsPerTexel;
     }
 }
