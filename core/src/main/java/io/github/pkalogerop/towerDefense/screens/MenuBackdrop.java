@@ -14,6 +14,7 @@ import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Disposable;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.art.DepthOrder;
 import io.github.pkalogerop.towerDefense.art.MapDrawing;
 import io.github.pkalogerop.towerDefense.art.Palette;
 import io.github.pkalogerop.towerDefense.art.Sprite;
@@ -22,7 +23,6 @@ import io.github.pkalogerop.towerDefense.world.Level;
 import io.github.pkalogerop.towerDefense.world.Path;
 import io.github.pkalogerop.towerDefense.world.TowerType;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
@@ -175,7 +175,7 @@ final class MenuBackdrop implements Disposable {
         sorted.addAll(level.getDecor());
         sorted.addAll(towers);
         sorted.addAll(walkers);
-        sorted.sort(Comparator.comparingDouble(o -> -groundY(o)));
+        sorted.sort((a, b) -> DepthOrder.compare(groundY(a), along(a), groundY(b), along(b)));
         for (Object o : sorted) {
             if (o instanceof Level.Decor d) MapDrawing.drawDecor(batch, game.sprites, d);
             else if (o instanceof Placed t) drawTower(batch, t);
@@ -215,6 +215,11 @@ final class MenuBackdrop implements Disposable {
             }
         }
         game.sprites.get(t.type().headSprite()).draw(batch, t.x(), t.y() + body.top(), aim);
+    }
+
+    /** Tie-breaker at equal heights: how far along its road a walker is (see DepthOrder). */
+    private static float along(Object o) {
+        return o instanceof Walker w ? w.distance : 0f;
     }
 
     private float groundY(Object o) {

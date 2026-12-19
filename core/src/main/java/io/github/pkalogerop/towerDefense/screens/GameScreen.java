@@ -23,6 +23,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.utils.Align;
 import io.github.pkalogerop.towerDefense.TowerDefenseGame;
+import io.github.pkalogerop.towerDefense.art.DepthOrder;
 import io.github.pkalogerop.towerDefense.art.MapDrawing;
 import io.github.pkalogerop.towerDefense.art.Palette;
 import io.github.pkalogerop.towerDefense.art.Sprite;
@@ -114,7 +115,8 @@ public class GameScreen extends BaseScreen {
     /** In the build preview the head faces down-right, towards the viewer. */
     private static final float PREVIEW_AIM_DEG = -45f;
     /** Back to front: things further up the screen (bigger y) are drawn first, so nearer ones overlap them. */
-    private static final Comparator<Object> BACK_TO_FRONT = Comparator.comparingDouble(o -> -depthY(o));
+    private static final Comparator<Object> BACK_TO_FRONT =
+            (a, b) -> DepthOrder.compare(depthY(a), depthTie(a), depthY(b), depthTie(b));
     /**
      * Enemies slowed by a Frost tower get a frosty glaze: their sprite drawn again in this icy white, ADDED on
      * top at this strength, for as long as the slow lasts. Brightening (not darkening) keeps them readable.
@@ -877,6 +879,11 @@ public class GameScreen extends BaseScreen {
     }
 
     /** Map y of something in the depth-sorted list: its ground point. */
+    /** Tie-breaker for things at the same height: how far along its road an enemy is (see DepthOrder). */
+    private static float depthTie(Object o) {
+        return o instanceof Enemy e ? e.getDistanceTravelled() : 0f;
+    }
+
     private static float depthY(Object o) {
         if (o instanceof Tower t) return t.getPosition().y;
         if (o instanceof Level.Decor d) return MapDrawing.depthY(d);
