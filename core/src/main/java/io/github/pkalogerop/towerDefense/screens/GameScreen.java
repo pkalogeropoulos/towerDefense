@@ -120,8 +120,10 @@ public class GameScreen extends BaseScreen {
      * Enemies slowed by a Frost tower get a frosty glaze: their sprite drawn again in this icy white, ADDED on
      * top at this strength, for as long as the slow lasts. Brightening (not darkening) keeps them readable.
      */
-    private static final Color FROST_GLAZE = new Color(0.8f, 0.93f, 1f, 1f);
-    private static final float FROST_GLAZE_ALPHA = 0.45f;
+    private static final Color FROST_GLAZE = new Color(0.85f, 0.95f, 1f, 1f);
+    private static final float FROST_GLAZE_ALPHA = 0.8f;
+    /** The glaze shimmers a little (plus or minus this much, this many times per second) so it catches the eye. */
+    private static final float FROST_SHIMMER = 0.12f, FROST_SHIMMER_SPEED = 2.5f;
 
     /** All sprites, packed by the Gradle task packTextures from assets-raw/sprites. */
     private static final String ATLAS_FILE = "atlas/sprites.atlas";
@@ -891,7 +893,8 @@ public class GameScreen extends BaseScreen {
         Vector2 p = enemy.getPosition();
         float y = p.y + flyHeight(enemy);
         for (String name : enemy.getType().sprites()) sprites.get(name).draw(game.batch, p.x, y, enemy.getAngleDeg());
-        float glaze = enemy.isSlowed() ? FROST_GLAZE_ALPHA : 0f; // slowed by a Frost tower: frosty white
+        float glaze = enemy.isSlowed() // slowed by a Frost tower: frosty white, gently shimmering
+                ? FROST_GLAZE_ALPHA + FROST_SHIMMER * MathUtils.sin(animTime * FROST_SHIMMER_SPEED * MathUtils.PI2) : 0f;
         Float flash = hitFlash.get(enemy);
         float hit = flash != null ? HIT_FLASH_ALPHA * flash / HIT_FLASH_SECONDS : 0f; // just hit: a white flash
         if (glaze > 0 || hit > 0) {
