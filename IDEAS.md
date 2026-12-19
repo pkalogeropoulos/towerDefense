@@ -49,9 +49,21 @@ Tick or delete entries as they're done or dropped.
 - [ ] 2d-2: livelier maps (grass variation, details, map edges)
 - [ ] 2d-3: HUD, shop, panels, menus in the meadow palette; title screen; map previews on level cards
 - [ ] 2e: clean-up once nothing uses the old art: old 2D tower/enemy/bullet sprites, `headPivotY` and other
-      flat-sprite code, the old tileset and its CREDITS notes
+  flat-sprite code, the old tileset and its CREDITS notes
 - [ ] Maps look a bit empty: grass variation tiles (flowers, darker patches), more decor kinds, map edges.
 - [ ] Settings: a "screen shake" on/off switch (accessibility).
+
+
+## Additional towers to consider
+- lazer beam that shoots in a straight line only (with high damage)
+- fire pit that burns everything in its radius
+- flight scrambler that makes airplanes go to the ground
+
+## Additional game mechanics/functionalities to consider
+- phantom enemies, these enemies can come from every part of the map and do not respect the path. They all have to get from the same exit though
+- maps that waves are non-stop and you have to hold for a number of minutes
+- reverse maps. Start with many towers and upgrades and slowly subtract
+
 
 ## Roadmap to "top notch" (Dec 2026)
 Suggested order: 1 -> 2 -> 3 (prototype on 2-3 maps) -> itch.io release for feedback -> 4 and 5 based on what players say.
